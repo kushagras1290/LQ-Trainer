@@ -2128,7 +2128,12 @@ def generate_pdf_report(session_id):
     duration = session.get("duration", 0)
     
     pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.set_margins(left=15, top=15, right=15)
     pdf.add_page()
+    
+    # Calculate effective width for multi_cell
+    effective_width = pdf.w - pdf.l_margin - pdf.r_margin
     
     # Header
     pdf.set_font("Arial", "B", 22)
@@ -2203,7 +2208,8 @@ def generate_pdf_report(session_id):
     pdf.set_font("Arial", "", 10)
     pdf.set_text_color(80, 80, 80)
     summary = sanitize_text(grading.get("summary", "N/A"))
-    pdf.multi_cell(0, 5, summary)
+    pdf.set_x(pdf.l_margin)
+    pdf.multi_cell(effective_width, 5, summary)
     pdf.ln(5)
     
     # Scores
@@ -2256,7 +2262,8 @@ def generate_pdf_report(session_id):
     pdf.set_font("Arial", "", 10)
     pdf.set_text_color(80, 80, 80)
     for s in grading.get("strengths", []):
-        pdf.multi_cell(0, 5, sanitize_text(f"  + {s}"))
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(effective_width, 5, sanitize_text(f"  + {s}"))
     pdf.ln(3)
     
     # Improvements
@@ -2266,7 +2273,8 @@ def generate_pdf_report(session_id):
     pdf.set_font("Arial", "", 10)
     pdf.set_text_color(80, 80, 80)
     for i in grading.get("improvements", []):
-        pdf.multi_cell(0, 5, sanitize_text(f"  - {i}"))
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(effective_width, 5, sanitize_text(f"  - {i}"))
     pdf.ln(5)
     
     # Recommended Action
@@ -2275,7 +2283,8 @@ def generate_pdf_report(session_id):
     pdf.cell(0, 8, "Recommended Action", ln=True)
     pdf.set_font("Arial", "", 10)
     pdf.set_text_color(80, 80, 80)
-    pdf.multi_cell(0, 5, sanitize_text(grading.get("recommended_action", "N/A")))
+    pdf.set_x(pdf.l_margin)
+    pdf.multi_cell(effective_width, 5, sanitize_text(grading.get("recommended_action", "N/A")))
     
     # Transcript on new page
     pdf.add_page()
@@ -2285,7 +2294,8 @@ def generate_pdf_report(session_id):
     pdf.set_font("Arial", "", 9)
     pdf.set_text_color(100, 100, 100)
     transcript = session.get("transcript", "No transcript available")
-    pdf.multi_cell(0, 4, sanitize_text(transcript))
+    pdf.set_x(pdf.l_margin)
+    pdf.multi_cell(effective_width, 4, sanitize_text(transcript))
     
     pdf_path = reports_dir / f"{session_id}.pdf"
     pdf.output(str(pdf_path))
