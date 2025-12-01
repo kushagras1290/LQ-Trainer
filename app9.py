@@ -557,6 +557,32 @@ HTML_PAGE = r"""
             line-height: 1.6;
         }
         
+        /* Trainee Name Input */
+        .trainee-input {
+            width: 100%;
+            margin-bottom: 24px;
+        }
+        
+        .trainee-input input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        
+        .trainee-input input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .trainee-input input::placeholder {
+            color: #999;
+        }
+        
         /* Gemstone Selection */
         .gemstone-selection {
             width: 100%;
@@ -1019,7 +1045,12 @@ HTML_PAGE = r"""
             <!-- Setup Area -->
             <div id="setupArea">
                 <h2 class="setup-title">Start a Training Session</h2>
-                <p class="setup-description">Select a gemstone customer type and practice your sales skills</p>
+                <p class="setup-description">Enter your name and select a customer type</p>
+                
+                <!-- Trainee Name Input -->
+                <div class="trainee-input">
+                    <input type="text" id="traineeName" placeholder="Enter your name" maxlength="50">
+                </div>
                 
                 <!-- Gemstone Selection -->
                 <div class="gemstone-selection">
@@ -1030,7 +1061,7 @@ HTML_PAGE = r"""
                 </div>
                 
                 <button class="start-btn" id="startBtn" disabled onclick="startSession()">
-                    <span id="startBtnText">Select a gemstone</span>
+                    <span id="startBtnText">Enter name & select customer</span>
                 </button>
                 
                 
@@ -1145,10 +1176,17 @@ HTML_PAGE = r"""
         function updateStartButton() {
             const btn = document.getElementById('startBtn');
             const text = document.getElementById('startBtnText');
+            const traineeName = document.getElementById('traineeName').value.trim();
             
-            if (!selectedPersonality) {
+            if (!traineeName && !selectedPersonality) {
                 btn.disabled = true;
-                text.textContent = 'Select a gemstone';
+                text.textContent = 'Enter name & select customer';
+            } else if (!traineeName) {
+                btn.disabled = true;
+                text.textContent = 'Enter your name';
+            } else if (!selectedPersonality) {
+                btn.disabled = true;
+                text.textContent = 'Select a customer';
             } else {
                 btn.disabled = false;
                 text.textContent = 'Start Call';
@@ -1251,13 +1289,19 @@ HTML_PAGE = r"""
         }
         
         async function startVoiceSession() {
+            const traineeName = document.getElementById('traineeName').value.trim();
+            if (!traineeName) {
+                showStatus('Please enter your name', 'error');
+                return;
+            }
+            
             showStatus('Connecting...', 'info');
             
             try {
                 const tokenResponse = await fetch('/api/session/create', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ personality: selectedPersonality })
+                    body: JSON.stringify({ personality: selectedPersonality, trainee_name: traineeName })
                 });
                 
                 const tokenData = await tokenResponse.json();
@@ -1640,8 +1684,8 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
                     container.innerHTML = data.reports.slice(0, 5).map(r => `
                         <div class="report-item">
                             <div class="report-info">
-                                <div class="name">${r.personality}</div>
-                                <div class="meta">${r.date} • ${r.duration}</div>
+                                <div class="name">${r.trainee_name}</div>
+                                <div class="meta">${r.personality} • ${r.date} • ${r.duration}</div>
                             </div>
                             <span class="report-score ${r.score >= 80 ? 'high' : r.score >= 50 ? 'medium' : 'low'}">${r.score}/100</span>
                             <a href="/api/report/${r.session_id}" target="_blank" class="report-link">PDF</a>
@@ -1658,6 +1702,9 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
         // Initialize
         renderGemstoneCards();
         loadReports();
+        
+        // Listen for trainee name input
+        document.getElementById('traineeName').addEventListener('input', updateStartButton);
     </script>
 </body>
 </html>
@@ -1693,6 +1740,7 @@ def create_session():
     try:
         data = request.json
         personality_key = data.get("personality")
+        trainee_name = data.get("trainee_name", "Unknown")
         
         if personality_key not in PERSONALITIES:
             return jsonify({"success": False, "error": "Invalid personality"})
@@ -1723,6 +1771,7 @@ def create_session():
         sessions[session_id] = {
             "id": session_id,
             "personality": personality_key,
+            "trainee_name": trainee_name,
             "status": "active",
             "created_at": datetime.datetime.now().isoformat(),
             "transcript": None,
@@ -2126,6 +2175,7 @@ def generate_pdf_report(session_id):
     grading = session.get("grading", {})
     personality = PERSONALITIES[session["personality"]]
     duration = session.get("duration", 0)
+    trainee_name = session.get("trainee_name", "Unknown")
     
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
@@ -2139,6 +2189,11 @@ def generate_pdf_report(session_id):
     pdf.set_font("Arial", "B", 22)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 12, "Lead Qualification Report", ln=True, align="C")
+    
+    # Trainee Name
+    pdf.set_font("Arial", "B", 14)
+    pdf.set_text_color(102, 126, 234)
+    pdf.cell(0, 8, sanitize_text(f"Trainee: {trainee_name}"), ln=True, align="C")
     
     pdf.set_font("Arial", "", 10)
     pdf.set_text_color(120, 120, 120)
@@ -2310,6 +2365,7 @@ def get_report(session_id):
         return jsonify({"error": "Session not found"}), 404
     
     session = sessions[session_id]
+    trainee_name = session.get("trainee_name", "Unknown").replace(" ", "_")
     
     report_path = reports_dir / f"{session_id}.pdf"
     
@@ -2322,7 +2378,7 @@ def get_report(session_id):
         except Exception as e:
             return jsonify({"error": f"Failed to generate report: {str(e)}"}), 500
     
-    return send_file(report_path, as_attachment=True, download_name=f"training_report_{session_id}.pdf")
+    return send_file(report_path, as_attachment=True, download_name=f"report_{trainee_name}_{session_id}.pdf")
 
 
 @app.route("/api/reports")
@@ -2334,6 +2390,7 @@ def list_reports():
             duration = session.get("duration", 0)
             reports.append({
                 "session_id": sid,
+                "trainee_name": session.get("trainee_name", "Unknown"),
                 "personality": PERSONALITIES[session["personality"]]["name"],
                 "score": int(session["grading"].get("overall_score", 0)),
                 "date": session.get("created_at", "")[:10],
@@ -2344,3 +2401,4 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
