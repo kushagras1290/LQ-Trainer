@@ -2148,13 +2148,11 @@ Return ONLY this JSON (no markdown):
 
 
 def sanitize_text(text):
-    """Sanitize text for PDF - replace unicode chars with ASCII equivalents"""
+    """Sanitize text for PDF - keep unicode, just clean problematic chars"""
     if not text:
         return ""
+    # Only replace chars that cause issues, keep unicode intact
     replacements = {
-        '₹': 'Rs.',
-        '€': 'EUR',
-        '£': 'GBP',
         '—': '-',
         '–': '-',
         '"': '"',
@@ -2162,11 +2160,54 @@ def sanitize_text(text):
         ''': "'",
         ''': "'",
         '…': '...',
-        '•': '*',
+        '\x00': '',  # null bytes
     }
-    for unicode_char, ascii_char in replacements.items():
-        text = text.replace(unicode_char, ascii_char)
-    return text.encode('latin-1', 'replace').decode('latin-1')
+    for old_char, new_char in replacements.items():
+        text = text.replace(old_char, new_char)
+    return text
+
+
+def setup_pdf_with_unicode():
+    """Create PDF with Unicode font support"""
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.set_margins(left=15, top=15, right=15)
+    
+    # Try multiple Unicode font locations (common on Linux/Ubuntu)
+    font_paths = [
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/TTF/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/freefont/FreeSans.ttf", "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
+        ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf", "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"),
+    ]
+    
+    for font_regular, font_bold in font_paths:
+        if Path(font_regular).exists():
+            try:
+                # fpdf2 style with uni=True
+                pdf.add_font("UniFont", "", font_regular, uni=True)
+                if Path(font_bold).exists():
+                    pdf.add_font("UniFont", "B", font_bold, uni=True)
+                else:
+                    pdf.add_font("UniFont", "B", font_regular, uni=True)
+                return pdf, "UniFont"
+            except TypeError:
+                # Older fpdf without uni parameter
+                try:
+                    pdf.add_font("UniFont", "", font_regular)
+                    if Path(font_bold).exists():
+                        pdf.add_font("UniFont", "B", font_bold)
+                    else:
+                        pdf.add_font("UniFont", "B", font_regular)
+                    return pdf, "UniFont"
+                except Exception:
+                    continue
+            except Exception:
+                continue
+    
+    # Fallback to Helvetica (built-in, limited unicode)
+    return pdf, "Helvetica"
 
 
 def generate_pdf_report(session_id):
@@ -2177,25 +2218,23 @@ def generate_pdf_report(session_id):
     duration = session.get("duration", 0)
     trainee_name = session.get("trainee_name", "Unknown")
     
-    pdf = FPDF()
-    pdf.set_auto_page_break(auto=True, margin=15)
-    pdf.set_margins(left=15, top=15, right=15)
+    pdf, font_name = setup_pdf_with_unicode()
     pdf.add_page()
     
     # Calculate effective width for multi_cell
     effective_width = pdf.w - pdf.l_margin - pdf.r_margin
     
     # Header
-    pdf.set_font("Arial", "B", 22)
+    pdf.set_font(font_name, "B", 22)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 12, "Lead Qualification Report", ln=True, align="C")
     
     # Trainee Name
-    pdf.set_font("Arial", "B", 14)
+    pdf.set_font(font_name, "B", 14)
     pdf.set_text_color(102, 126, 234)
     pdf.cell(0, 8, sanitize_text(f"Trainee: {trainee_name}"), ln=True, align="C")
     
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     pdf.set_text_color(120, 120, 120)
     pdf.cell(0, 6, sanitize_text(personality['name']), ln=True, align="C")
     pdf.cell(0, 6, f"Session: {session_id} | Duration: {duration//60}m {duration%60}s | Date: {session.get('created_at', '')[:10]}", ln=True, align="C")
@@ -2203,7 +2242,7 @@ def generate_pdf_report(session_id):
     
     # Overall Score
     overall_score = grading.get("overall_score", 0)
-    pdf.set_font("Arial", "B", 48)
+    pdf.set_font(font_name, "B", 48)
     if overall_score >= 75:
         pdf.set_text_color(39, 174, 96)
     elif overall_score >= 50:
@@ -2212,14 +2251,14 @@ def generate_pdf_report(session_id):
         pdf.set_text_color(231, 76, 60)
     pdf.cell(0, 20, f"{int(overall_score)}", ln=True, align="C")
     
-    pdf.set_font("Arial", "", 11)
+    pdf.set_font(font_name, "", 11)
     pdf.set_text_color(120, 120, 120)
     pdf.cell(0, 6, "Overall Score", ln=True, align="C")
     pdf.ln(5)
     
     # Lead Status Badge
     lead_status = grading.get("lead_status", "UNKNOWN")
-    pdf.set_font("Arial", "B", 14)
+    pdf.set_font(font_name, "B", 14)
     if lead_status == "HOT":
         pdf.set_text_color(231, 76, 60)
     elif lead_status == "WARM":
@@ -2234,10 +2273,10 @@ def generate_pdf_report(session_id):
     # Customer Profile
     customer_profile = session.get("customer_profile", {})
     
-    pdf.set_font("Arial", "B", 11)
+    pdf.set_font(font_name, "B", 11)
     pdf.set_text_color(128, 0, 128)
     pdf.cell(0, 8, "Customer Profile (Hidden Metadata)", ln=True, align="C")
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     pdf.set_text_color(100, 100, 100)
     
     if customer_profile:
@@ -2257,10 +2296,10 @@ def generate_pdf_report(session_id):
     pdf.ln(5)
     
     # Summary
-    pdf.set_font("Arial", "B", 12)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 8, "Summary", ln=True)
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     summary = sanitize_text(grading.get("summary", "N/A"))
     pdf.set_x(pdf.l_margin)
@@ -2268,7 +2307,7 @@ def generate_pdf_report(session_id):
     pdf.ln(5)
     
     # Scores
-    pdf.set_font("Arial", "B", 12)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 8, "Performance Breakdown", ln=True)
     
@@ -2283,7 +2322,7 @@ def generate_pdf_report(session_id):
         "closing_handoff": "Closing & Handoff"
     }
     
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     for key, label in labels.items():
         score = scores.get(key, 0)
         if score >= 75:
@@ -2297,10 +2336,10 @@ def generate_pdf_report(session_id):
     pdf.ln(5)
     
     # What Was Discovered
-    pdf.set_font("Arial", "B", 12)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 8, "Information Discovered", ln=True)
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     
     discovered = grading.get("discovered", {})
@@ -2311,10 +2350,10 @@ def generate_pdf_report(session_id):
     pdf.ln(5)
     
     # Strengths
-    pdf.set_font("Arial", "B", 12)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(39, 174, 96)
     pdf.cell(0, 8, "Strengths", ln=True)
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     for s in grading.get("strengths", []):
         pdf.set_x(pdf.l_margin)
@@ -2322,10 +2361,10 @@ def generate_pdf_report(session_id):
     pdf.ln(3)
     
     # Improvements
-    pdf.set_font("Arial", "B", 12)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(231, 76, 60)
     pdf.cell(0, 8, "Areas to Improve", ln=True)
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     for i in grading.get("improvements", []):
         pdf.set_x(pdf.l_margin)
@@ -2333,24 +2372,45 @@ def generate_pdf_report(session_id):
     pdf.ln(5)
     
     # Recommended Action
-    pdf.set_font("Arial", "B", 12)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(52, 152, 219)
     pdf.cell(0, 8, "Recommended Action", ln=True)
-    pdf.set_font("Arial", "", 10)
+    pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     pdf.set_x(pdf.l_margin)
     pdf.multi_cell(effective_width, 5, sanitize_text(grading.get("recommended_action", "N/A")))
     
-    # Transcript on new page
+    # Transcript on new page - handle long transcripts properly
     pdf.add_page()
-    pdf.set_font("Arial", "B", 12)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 8, "Conversation Transcript", ln=True)
-    pdf.set_font("Arial", "", 9)
-    pdf.set_text_color(100, 100, 100)
+    pdf.ln(3)
+    
     transcript = session.get("transcript", "No transcript available")
-    pdf.set_x(pdf.l_margin)
-    pdf.multi_cell(effective_width, 4, sanitize_text(transcript))
+    transcript = sanitize_text(transcript)
+    
+    # Split transcript into lines and render each
+    lines = transcript.split('\n')
+    for line in lines:
+        line = line.strip()
+        if not line:
+            pdf.ln(2)
+            continue
+        
+        # Color code by speaker
+        if line.startswith("Customer:") or line.startswith("AI:"):
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_text_color(102, 126, 234)
+        elif line.startswith("Sales Rep:") or line.startswith("User:"):
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_text_color(39, 174, 96)
+        else:
+            pdf.set_font(font_name, "", 9)
+            pdf.set_text_color(80, 80, 80)
+        
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(effective_width, 4, line)
     
     pdf_path = reports_dir / f"{session_id}.pdf"
     pdf.output(str(pdf_path))
