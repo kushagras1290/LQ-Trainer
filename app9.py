@@ -455,7 +455,7 @@ HTML_PAGE = r"""
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>GemPundit Sales Training v3.0</title>
+    <title>Gempundit LQ Training</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -487,7 +487,7 @@ HTML_PAGE = r"""
         }
         
         .logo {
-            font-size: 4.0rem;
+            font-size: 2.5rem;
             font-weight: 700;
             color: #ff8b7e;
             margin-bottom: 16px;
@@ -1021,7 +1021,7 @@ HTML_PAGE = r"""
         @media (max-width: 640px) {
             .container { padding: 10px; }
             .main-card { padding: 32px 24px; max-width: 100%; }
-            .logo { font-size: 1.8rem; }
+            .logo { font-size: 1.5rem; }
             .subtitle { font-size: 0.85rem; }
             .voice-orb { width: 150px; height: 150px; }
             .session-timer { font-size: 2rem; }
@@ -1037,8 +1037,8 @@ HTML_PAGE = r"""
 <body>
     <div class="container">
         <header class="header">
-            <div class="logo">GemPundit Sales Training</div>
-            <p class="subtitle">Practice selling astrological gemstones to AI customers</p>
+            <div class="logo">Gempundit LQ Training</div>
+            <p class="subtitle">Practice selling astrological gemstones to Customers.</p>
         </header>
         
         <div class="main-card">
@@ -2147,11 +2147,11 @@ Return ONLY this JSON (no markdown):
         return jsonify({"success": False, "error": str(e)})
 
 
-def sanitize_text(text):
+def sanitize_text(text, ascii_only=False):
     """Sanitize text for PDF - keep unicode, just clean problematic chars"""
     if not text:
         return ""
-    # Only replace chars that cause issues, keep unicode intact
+    # Replace chars that cause issues
     replacements = {
         '—': '-',
         '–': '-',
@@ -2164,6 +2164,11 @@ def sanitize_text(text):
     }
     for old_char, new_char in replacements.items():
         text = text.replace(old_char, new_char)
+    
+    if ascii_only:
+        # For ASCII-only fonts, replace unicode chars
+        text = text.encode('ascii', 'replace').decode('ascii')
+    
     return text
 
 
@@ -2173,41 +2178,81 @@ def setup_pdf_with_unicode():
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.set_margins(left=15, top=15, right=15)
     
-    # Try multiple Unicode font locations (common on Linux/Ubuntu)
+    # Check for local font first (bundled with app)
+    local_font = Path("fonts/NotoSans-Regular.ttf")
+    local_font_bold = Path("fonts/NotoSans-Bold.ttf")
+    
+    # Try local bundled font
+    if local_font.exists():
+        try:
+            pdf.add_font("UniFont", "", str(local_font), uni=True)
+            if local_font_bold.exists():
+                pdf.add_font("UniFont", "B", str(local_font_bold), uni=True)
+            else:
+                pdf.add_font("UniFont", "B", str(local_font), uni=True)
+            return pdf, "UniFont"
+        except Exception:
+            pass
+    
+    # Try system fonts (Linux)
     font_paths = [
         ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-        ("/usr/share/fonts/TTF/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"),
-        ("/usr/share/fonts/truetype/freefont/FreeSans.ttf", "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
-        ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
         ("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf", "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"),
     ]
     
     for font_regular, font_bold in font_paths:
         if Path(font_regular).exists():
             try:
-                # fpdf2 style with uni=True
                 pdf.add_font("UniFont", "", font_regular, uni=True)
                 if Path(font_bold).exists():
                     pdf.add_font("UniFont", "B", font_bold, uni=True)
                 else:
                     pdf.add_font("UniFont", "B", font_regular, uni=True)
                 return pdf, "UniFont"
-            except TypeError:
-                # Older fpdf without uni parameter
-                try:
-                    pdf.add_font("UniFont", "", font_regular)
-                    if Path(font_bold).exists():
-                        pdf.add_font("UniFont", "B", font_bold)
-                    else:
-                        pdf.add_font("UniFont", "B", font_regular)
-                    return pdf, "UniFont"
-                except Exception:
-                    continue
             except Exception:
                 continue
     
-    # Fallback to Helvetica (built-in, limited unicode)
+    # Fallback to Helvetica (built-in, ASCII only)
     return pdf, "Helvetica"
+
+
+def download_fonts():
+    """Download Noto Sans font for Unicode support (run once on startup)"""
+    fonts_dir = Path("fonts")
+    fonts_dir.mkdir(exist_ok=True)
+    
+    font_file = fonts_dir / "NotoSans-Regular.ttf"
+    if font_file.exists():
+        return True
+    
+    try:
+        import urllib.request
+        # Try multiple CDN sources
+        urls = [
+            ("https://cdn.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf",
+             "https://cdn.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf"),
+            ("https://raw.githubusercontent.com/googlefonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf",
+             "https://raw.githubusercontent.com/googlefonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Bold.ttf"),
+        ]
+        
+        for url_regular, url_bold in urls:
+            try:
+                urllib.request.urlretrieve(url_regular, str(font_file))
+                urllib.request.urlretrieve(url_bold, str(fonts_dir / "NotoSans-Bold.ttf"))
+                print("[INFO] Downloaded Unicode fonts successfully")
+                return True
+            except Exception:
+                continue
+        
+        print("[WARN] Could not download fonts. PDF will use ASCII only.")
+        return False
+    except Exception as e:
+        print(f"[WARN] Could not download fonts: {e}. PDF will use ASCII only.")
+        return False
+
+
+# Download fonts on startup
+download_fonts()
 
 
 def generate_pdf_report(session_id):
@@ -2219,7 +2264,12 @@ def generate_pdf_report(session_id):
     trainee_name = session.get("trainee_name", "Unknown")
     
     pdf, font_name = setup_pdf_with_unicode()
+    ascii_only = font_name == "Helvetica"  # Track if using ASCII-only font
     pdf.add_page()
+    
+    # Helper for this PDF
+    def clean(text):
+        return sanitize_text(text, ascii_only=ascii_only)
     
     # Calculate effective width for multi_cell
     effective_width = pdf.w - pdf.l_margin - pdf.r_margin
@@ -2232,11 +2282,11 @@ def generate_pdf_report(session_id):
     # Trainee Name
     pdf.set_font(font_name, "B", 14)
     pdf.set_text_color(102, 126, 234)
-    pdf.cell(0, 8, sanitize_text(f"Trainee: {trainee_name}"), ln=True, align="C")
+    pdf.cell(0, 8, clean(f"Trainee: {trainee_name}"), ln=True, align="C")
     
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(120, 120, 120)
-    pdf.cell(0, 6, sanitize_text(personality['name']), ln=True, align="C")
+    pdf.cell(0, 6, clean(personality['name']), ln=True, align="C")
     pdf.cell(0, 6, f"Session: {session_id} | Duration: {duration//60}m {duration%60}s | Date: {session.get('created_at', '')[:10]}", ln=True, align="C")
     pdf.ln(8)
     
@@ -2280,11 +2330,11 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(100, 100, 100)
     
     if customer_profile:
-        intent = sanitize_text(customer_profile.get("intent", "Not detected"))
-        language = sanitize_text(customer_profile.get("language", "Not detected"))
-        personality_type = sanitize_text(customer_profile.get("personality", "Not detected"))
-        background = sanitize_text(customer_profile.get("background", "Not detected"))
-        budget = sanitize_text(customer_profile.get("hidden_budget", "Not detected"))
+        intent = clean(customer_profile.get("intent", "Not detected"))
+        language = clean(customer_profile.get("language", "Not detected"))
+        personality_type = clean(customer_profile.get("personality", "Not detected"))
+        background = clean(customer_profile.get("background", "Not detected"))
+        budget = clean(customer_profile.get("hidden_budget", "Not detected"))
         
         pdf.cell(0, 6, f"Intent: {intent} | Language: {language}", ln=True, align="C")
         pdf.cell(0, 6, f"Personality Type: {personality_type}", ln=True, align="C")
@@ -2301,7 +2351,7 @@ def generate_pdf_report(session_id):
     pdf.cell(0, 8, "Summary", ln=True)
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
-    summary = sanitize_text(grading.get("summary", "N/A"))
+    summary = clean(grading.get("summary", "N/A"))
     pdf.set_x(pdf.l_margin)
     pdf.multi_cell(effective_width, 5, summary)
     pdf.ln(5)
@@ -2343,10 +2393,10 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(80, 80, 80)
     
     discovered = grading.get("discovered", {})
-    pdf.cell(0, 5, sanitize_text(f"  Purpose: {discovered.get('purpose', 'Unknown')}"), ln=True)
-    pdf.cell(0, 5, sanitize_text(f"  Budget: {discovered.get('budget', 'Unknown')}"), ln=True)
-    pdf.cell(0, 5, sanitize_text(f"  Timeline: {discovered.get('timeline', 'Unknown')}"), ln=True)
-    pdf.cell(0, 5, sanitize_text(f"  Preferences: {discovered.get('preferences', 'Unknown')}"), ln=True)
+    pdf.cell(0, 5, clean(f"  Purpose: {discovered.get('purpose', 'Unknown')}"), ln=True)
+    pdf.cell(0, 5, clean(f"  Budget: {discovered.get('budget', 'Unknown')}"), ln=True)
+    pdf.cell(0, 5, clean(f"  Timeline: {discovered.get('timeline', 'Unknown')}"), ln=True)
+    pdf.cell(0, 5, clean(f"  Preferences: {discovered.get('preferences', 'Unknown')}"), ln=True)
     pdf.ln(5)
     
     # Strengths
@@ -2357,7 +2407,7 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(80, 80, 80)
     for s in grading.get("strengths", []):
         pdf.set_x(pdf.l_margin)
-        pdf.multi_cell(effective_width, 5, sanitize_text(f"  + {s}"))
+        pdf.multi_cell(effective_width, 5, clean(f"  + {s}"))
     pdf.ln(3)
     
     # Improvements
@@ -2368,7 +2418,7 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(80, 80, 80)
     for i in grading.get("improvements", []):
         pdf.set_x(pdf.l_margin)
-        pdf.multi_cell(effective_width, 5, sanitize_text(f"  - {i}"))
+        pdf.multi_cell(effective_width, 5, clean(f"  - {i}"))
     pdf.ln(5)
     
     # Recommended Action
@@ -2378,7 +2428,7 @@ def generate_pdf_report(session_id):
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     pdf.set_x(pdf.l_margin)
-    pdf.multi_cell(effective_width, 5, sanitize_text(grading.get("recommended_action", "N/A")))
+    pdf.multi_cell(effective_width, 5, clean(grading.get("recommended_action", "N/A")))
     
     # Transcript on new page - handle long transcripts properly
     pdf.add_page()
@@ -2388,7 +2438,7 @@ def generate_pdf_report(session_id):
     pdf.ln(3)
     
     transcript = session.get("transcript", "No transcript available")
-    transcript = sanitize_text(transcript)
+    transcript = clean(transcript)
     
     # Split transcript into lines and render each
     lines = transcript.split('\n')
@@ -2461,4 +2511,3 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
