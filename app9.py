@@ -1037,8 +1037,8 @@ HTML_PAGE = r"""
 <body>
     <div class="container">
         <header class="header">
-            <div class="logo">Gempundit LQ Training</div>
-            <p class="subtitle">Practice selling astrological gemstones to Customers.</p>
+            <div class="logo">Gempundit LQ Assesment</div>
+            <p class="subtitle">Practice Lead qualification on customers.</p>
         </header>
         
         <div class="main-card">
@@ -2511,3 +2511,4 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
