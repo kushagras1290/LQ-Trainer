@@ -1729,29 +1729,44 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         }
         
         function detectHandoffAcceptance(customerResponse) {
-            // Acceptance phrases - customer agrees to handoff
+            // Acceptance phrases - customer must EXPLICITLY agree to handoff
             const acceptancePatterns = [
-                /\b(yes|yeah|sure|ok|okay|fine|great|good|perfect|sounds good|that works|that's fine|alright)\b/i,
-                /\b(please|thank you|thanks|appreciate|grateful)\b/i,
-                /\b(when|what time|how soon|how long)\b/i,  // Questions about logistics = acceptance
-                /\b(looking forward|excited|can't wait|await)\b/i,  // "looking forward" = clear acceptance
-                /\b(go ahead|proceed|let's do|i'm ready)\b/i,
-                /\b(would be|will be|that'll be).*(?:good|great|helpful|nice)\b/i,
-                /^(please go ahead)/i  // Customer saying "please go ahead" is clear acceptance
+                /^(yes|yeah|sure|ok|okay|fine|alright|please)\b/i,  // Must START with agreement
+                /\b(yes,?\s*(?:please|that'?s?\s*fine|sounds good|go ahead))/i,
+                /\b(sure,?\s*(?:go ahead|that'?s?\s*fine|sounds good))/i,
+                /\b(okay,?\s*(?:please|go ahead|that'?s?\s*fine|sounds good))/i,
+                /\b(that\s*(?:sounds|would be)\s*(?:good|great|fine|perfect))\b/i,
+                /\b(please\s*(?:do|go ahead|connect|transfer))\b/i,
+                /\b(looking forward\s*to\s*(?:it|that|speaking))/i,
+                /\b(when\s*will\s*they\s*contact)/i,
+                /\b(what\s*(?:time|are the|is the)\s*next\s*steps?)/i,
+                /^(go ahead)/i
             ];
             
             // Rejection/hesitation phrases - customer declines or wants to continue
             const rejectionPatterns = [
                 /\b(no|nah|not now|not yet|maybe later|not interested|don't want|don't need)\b/i,
-                /^(wait|hold on)/i,  // Only if starts with "Wait" or "Hold on" (interruption)
-                /\b(first let me|can i|let me think)\b/i,
-                /\b(but|however|although)\b/i,
-                /\b(i have (?:questions?|concerns?|doubts?))\b/i,
+                /\b(wait|hold on|hang on|one moment)\b/i,
+                /\b(but|however|although|though)\b/i,
+                /\b(first\s*(?:let me|i want to|i need to|can i))\b/i,
+                /\b(can\s*(?:i ask|you (?:tell|explain|show)))/i,
+                /\b(i have (?:questions?|concerns?|doubts?))/i,
                 /\b(tell me more|want to know|need to understand|can you explain)\b/i,
-                /\b(expensive|costly|cheaper|discount)\b/i,
-                /\b(still (?:thinking|comparing|checking|looking))\b/i,
-                /\b(i'll (?:think|decide|check|see|get back))\b/i,
-                /\b(hmm|uh|i'm not sure)\b/i
+                /\b(what about|how about|what if)\b/i,
+                /\b(expensive|costly|too much|cheaper|discount|price)\b/i,
+                /\b(still (?:thinking|comparing|checking|looking|deciding))\b/i,
+                /\b(i'll (?:think|decide|check|see|get back|call back))\b/i,
+                /\b(let me (?:think|check|see|decide))\b/i,
+                /\b(hmm|uh|i'm not sure|not sure)\b/i,
+                /\b(before (?:i|we|that))/i,
+                /\b(actually|so|anyway|by the way)\b/i,
+                /\b(i'd (?:prefer|rather|like to))\b/i,  // "I'd prefer to see options first"
+                /\b(could you (?:show|explain|tell|provide))/i,  // Asking for more info = rejection
+                /\b(show me|give me|provide)\b/i,  // Wants to see more
+                /\b(more (?:details?|info|information|options?))\b/i,
+                /\b((?:get|see|understand) (?:more|better|details?))\b/i,
+                /\b(proceed|continue|discuss)\b/i,  // "then we can proceed" = not ready yet
+                /\b(options? (?:first|before|and))\b/i  // "see options first"
             ];
             
             // Check for rejection first (higher priority)
@@ -2144,7 +2159,84 @@ Store these inferences in customer_profile.
 
 === EVALUATION CRITERIA (STRICT GRADING) ===
 
-Score each category 0-100. BE HARSH - deduct points for every mistake.
+🚨 CRITICAL: BEFORE SCORING, CHECK FOR PROFESSIONALISM RED FLAGS 🚨
+
+Search the entire transcript for these INSTANT FAIL phrases:
+- "I don't care" → Professionalism = 0-10/100
+- "I'm not able to answer you anything" → Professionalism = 10-20/100
+- "just send me X" (demanding tone) → Professionalism max 30/100
+- "whatever" (dismissive) → Deduct 40 points
+- "I already told you" → Deduct 40 points
+
+If ANY instant fail phrase found:
+→ Professionalism score = 0-20/100
+→ Add to critical_errors with EXACT QUOTE
+→ Add to improvements as #1 priority with EXACT QUOTE
+
+🚨 ALSO CHECK FOR INAPPROPRIATE HANDOFF:
+
+IF agent offered handoff (look for "transfer", "connect you to", "specialist will contact"):
+
+Step 1 - Count qualification criteria met (0-7) - BE STRICT:
+
+1. □ Budget discovered?
+   - TRUE only if: Customer stated SPECIFIC number/range ("₹50,000", "₹30K-50K", "around ₹1 lakh")
+   - FALSE if: No numbers mentioned, or agent DEMANDED budget but didn't get it
+   - Check: Look for customer saying "my budget is", "I can spend", "around ₹X-Y"
+
+2. □ Purpose understood?
+   - TRUE only if: Agent ASKED and customer ANSWERED why they want it
+   - FALSE if: Agent assumed or never asked
+   - Check: Did agent ask "what's the purpose?" and customer respond with specific reason?
+
+3. □ Preferences identified?
+   - TRUE only if: Customer stated stone type, size/ratti, color, treatment preferences
+   - FALSE if: Customer mentioned preferences but agent argued or ignored
+   - Check: Did customer specify "Burmese ruby, 3-6 ratti, natural unheated"?
+
+4. □ Timeline discussed?
+   - TRUE only if: Agent ASKED when customer needs it, customer gave timeframe
+   - FALSE if: Never discussed or vague
+   - Check: Did customer say "2 weeks", "next month", "before anniversary"?
+
+5. □ Questions answered?
+   - TRUE only if: Customer asked questions AND agent answered them satisfactorily
+   - FALSE if: Customer still asking questions when handoff offered
+   - FALSE if: Agent said "I can't answer" or "I'm not able to"
+   - Check: Review customer's questions - were they all answered or still pending?
+
+6. □ Value built?
+   - TRUE only if: Agent explained quality, authenticity, certificates, why GemPundit
+   - FALSE if: Agent just demanded budget without building value
+   - Check: Did agent educate customer on product benefits/quality?
+
+7. □ Customer satisfied?
+   - TRUE only if: Customer expressed readiness to proceed, no more questions
+   - FALSE if: Customer still asking "could you show me", "I'd prefer to see"
+   - FALSE if: Customer said "I'd rather understand first"
+   - Check: Customer's last message before handoff - positive/ready or still inquiring?
+
+Step 2 - Score based on criteria met:
+- 0-2 criteria → Closing & Handoff = 0-20/100 (UNQUALIFIED DUMP)
+- 3-4 criteria → Closing & Handoff = 30-50/100 (PARTIAL, lazy)
+- 5-6 criteria → Closing & Handoff = 60-80/100 (Good attempt)
+- 7 criteria → Closing & Handoff = 80-100/100 (PROPER qualified handoff)
+
+Step 3 - Check for escape tactic pattern:
+- Agent refused to help / couldn't answer → immediately offered handoff?
+  → If YES: Closing & Handoff = 0-10/100 regardless of criteria
+
+Examples of UNQUALIFIED handoff (0-2 criteria met):
+- "Just send me budget and I'll transfer your call" ← NO budget discovered yet, demanding
+- Customer asking questions → "Let me connect you to specialist" ← Questions unanswered
+- No needs/timeline discussed → "I'll have sales team contact you" ← Not qualified
+
+Add to critical_errors if handoff offered with <3 criteria met:
+"Offered handoff to UNQUALIFIED lead - only X/7 criteria met: [list missing criteria]"
+
+IMPORTANT: In handoff_qualification JSON output, for EACH criterion explain WHY it's true/false with evidence from transcript.
+
+Now score each category 0-100. BE HARSH - deduct points for every mistake.
 
 1. OPENING (0-100) - STRICT
    ✓ Professional greeting with NAME introduction
@@ -2208,26 +2300,132 @@ Score each category 0-100. BE HARSH - deduct points for every mistake.
    ✗ Deduct 25 points if became defensive or pushy
    ✗ Deduct 15 points if gave generic answers without specifics
 
-7. PROFESSIONALISM (0-100) - NON-NEGOTIABLE
-   ✓ Polite language throughout
+7. PROFESSIONALISM (0-100) - NON-NEGOTIABLE & ZERO TOLERANCE FOR RUDENESS
+   
+   🚨 INSTANT FAIL (0-20 points) - If ANY of these appear:
+   - "I don't care" (in any context)
+   - "I'm not able to answer you anything"
+   - "whatever" (dismissive tone)
+   - "shut up", "be quiet"
+   - "you don't understand"
+   - "you're wasting my time"
+   - Any swearing or abusive language
+   - Hanging up on customer
+   - Yelling or raising voice aggressively
+   
+   ✓ Polite language throughout conversation
    ✓ Patient even with difficult/repetitive questions
    ✓ Correct grammar and professional tone
-   ✓ Active listening (referenced earlier conversation)
+   ✓ Active listening - referenced earlier conversation points
    ✓ Empathetic responses to concerns
-   ✗ Deduct 15 points for each unprofessional moment
-   ✗ Deduct 20 points if showed impatience/frustration
-   ✗ Deduct 25 points for any rude/dismissive behavior
+   ✓ Used customer's name if provided
+   ✓ Avoided slang, casual language, or overly familiar tone
+   ✓ No filler words ("umm", "like", "you know")
+   ✓ Proper sentence structure, no run-ons or fragments
+   ✓ Did NOT interrupt customer mid-sentence
+   ✓ Acknowledged customer's concerns before responding
+   ✓ Maintained calm tone even when customer was skeptical/difficult
+   
+   LOOK FOR IN TRANSCRIPT - RED FLAGS:
+   
+   🔴 SEVERE (Score 0-20):
+   - "I don't care" - INSTANT FAIL
+   - "I'm not able to answer you anything" - Refusing to help
+   - "just send me X" - Demanding/commanding customer
+   - "I can't help you unless..." - Conditional/threatening
+   
+   🟠 MAJOR (Deduct 40-50 points):
+   - "I already told you" - Impatient
+   - "like I said" - Condescending repetition
+   - "you need to..." - Commanding customer
+   - "that's not my job" - Refusing responsibility
+   
+   🟡 MODERATE (Deduct 20-30 points):
+   - "bro", "dude", "man", "guys" - Unprofessional
+   - "yeah yeah" - Dismissive
+   - "whatever works" - Indifferent
+   - Poor grammar, incomplete sentences
+   
+   ✗ Score 0-20 if agent said "I don't care" or equivalent dismissive refusal
+   ✗ Deduct 50 points for demanding/commanding tone ("just send me...")
+   ✗ Deduct 40 points for refusing to answer customer's valid questions
+   ✗ Deduct 30 points for ANY rude/dismissive/condescending behavior
+   ✗ Deduct 25 points if showed impatience or frustration
+   ✗ Deduct 20 points for interrupting customer or talking over them
+   ✗ Deduct 20 points for unprofessional language (slang, casual)
+   ✗ Deduct 15 points for each grammar error or unclear statement
+   ✗ Deduct 15 points for excessive filler words (3+ times)
+   ✗ Deduct 15 points for not acknowledging customer's concerns
+   ✗ Deduct 15 points for overly casual tone ("bro", "dude", "man")
+   ✗ Deduct 10 points for talking too fast without pausing
+   ✗ Deduct 10 points for monotone delivery (no enthusiasm)
+   ✗ Deduct 10 points if didn't use customer's name when provided
+   ✗ Deduct 10 points for being defensive when questioned
+   ✗ Deduct 5 points per instance of "umm", "like", "you know" (max -15)
 
-8. CLOSING & HANDOFF (0-100) - CRUCIAL
+8. CLOSING & HANDOFF (0-100) - CRUCIAL & MUST EVALUATE QUALIFICATION
+   
+   🚨 HANDOFF QUALIFICATION CHECK - BEFORE SCORING:
+   
+   If agent offered handoff, VERIFY lead was qualified FIRST:
+   
+   ✓ QUALIFIED HANDOFF requires ALL of these:
+   1. Budget discovered (specific number or range stated by customer)
+   2. Purpose/needs understood (why they want gemstone, for what occasion)
+   3. Preferences identified (stone type, size, color, treatment preferences)
+   4. Timeline discussed (when they need it)
+   5. Customer's questions answered satisfactorily
+   6. Value built (explained quality, authenticity, benefits)
+   7. Customer is satisfied and ready for next step
+   
+   ❌ UNQUALIFIED HANDOFF - Score 0-20 if handoff offered WITHOUT:
+   - Budget revelation (customer never stated spending limit)
+   - Needs discovery (agent doesn't know what they want)
+   - Timeline (no idea when customer needs product)
+   - Answering questions (customer still has unanswered questions)
+   
+   SCORING LOGIC:
+   - Count how many qualification criteria were met (0-7)
+   - If 0-2 criteria met → Handoff score 0-20 (DUMPING unqualified lead)
+   - If 3-4 criteria met → Handoff score 30-50 (PARTIAL qualification, lazy)
+   - If 5-6 criteria met → Handoff score 60-80 (Good attempt, minor gaps)
+   - If all 7 criteria met → Handoff score 80-100 (PROPER qualified handoff)
+   
    ✓ Summarized what was discussed
    ✓ Provided CLEAR next steps
    ✓ Set specific timeframe
    ✓ Asked if they have any final questions
-   ✓ For qualified leads: Offered to connect with specialist/manager OR astrologer
-   ✓ BONUS +20: Used explicit handoff phrase
+   ✓ For QUALIFIED & SATISFIED leads: Offered to connect with specialist/manager OR astrologer
+   ✓ BONUS +20: Used explicit handoff phrase AFTER customer was satisfied
    ✓ Got permission for follow-up communication
+   
+   🚨 CRITICAL - INAPPROPRIATE HANDOFF (Score 0-20):
+   - Offered handoff BECAUSE agent couldn't answer questions → GIVING UP, not qualifying
+   - Said "I'll transfer you" right after refusing to help → DUMPING customer
+   - Used handoff as escape from difficult conversation → AVOIDANCE
+   - Offered handoff without discovering needs/budget first → LAZY UNQUALIFIED DUMP
+   
+   Examples of BAD handoff:
+   - "I can't help you, I'll transfer you to someone else" ← NO QUALIFICATION
+   - "Just send me budget and I'll transfer your call" ← DEMANDING + DUMPING
+   - Customer asked questions → Agent couldn't answer → "Let me connect you to specialist" ← ESCAPE
+   - Budget NOT discovered → "Let me connect you to sales team" ← UNQUALIFIED HANDOFF
+   
+   GOOD handoff happens AFTER:
+   ✓ Agent answered customer's questions
+   ✓ Customer is satisfied with interaction
+   ✓ Lead is PROPERLY QUALIFIED (all 7 criteria above)
+   ✓ Agent built value and rapport
+   ✓ Customer agreed to next step
+   
+   ✗ Score 0-20 if handoff was escape/avoidance tactic OR unqualified lead dump
+   ✗ Deduct 50 points for handoff WITHOUT budget discovery
+   ✗ Deduct 40 points for offering handoff after refusing to help customer
+   ✗ Deduct 40 points for handoff while customer still has unanswered questions
+   ✗ Deduct 35 points for handoff without needs discovery
+   ✗ Deduct 30 points for handoff without timeline discussion
+   ✗ Deduct 25 points if no clear handoff for properly qualified leads
    ✗ Deduct 20 points for vague next steps
-   ✗ Deduct 25 points if no clear handoff for qualified leads
    ✗ Deduct 20 points if ended abruptly without summary
 
 === LEAD CLASSIFICATION (STRICT CRITERIA) ===
@@ -2240,14 +2438,14 @@ Score each category 0-100. BE HARSH - deduct points for every mistake.
 === OVERALL SCORE CALCULATION ===
 
 Overall score = weighted average:
-- Accuracy & Knowledge: 25% (NEW - most important)
-- Need Discovery: 20%
-- Budget Qualification: 15%
-- Objection Handling: 15%
-- Buying Readiness: 10%
-- Closing & Handoff: 10%
+- Accuracy & Knowledge: 25% (most important - matching requirements)
+- Need Discovery: 17%
+- Budget Qualification: 14%
+- Professionalism: 12% (CRITICAL - unprofessional behavior tanks overall score)
+- Objection Handling: 12%
+- Buying Readiness: 9%
+- Closing & Handoff: 8%
 - Opening: 3%
-- Professionalism: 2%
 
 BE STRICT: 
 - 90-100 = Exceptional (rare, top 5%)
@@ -2320,8 +2518,43 @@ Return ONLY this JSON (no markdown):
         "preferences": "<stone/style preferences or 'Unknown'>"
     }},
     "strengths": ["<strength 1>", "<strength 2>"],
-    "improvements": ["<detailed improvement 1 with specific example from transcript>", "<detailed improvement 2>"],
-    "critical_errors": ["<error 1: specific wrong info or mismatch>", "<error 2>"],
+    "improvements": [
+        "<CRITICAL: If agent said 'I don't care' or any INSTANT FAIL phrase, list as #1 improvement with EXACT QUOTE>",
+        "<detailed improvement with specific example from transcript>",
+        "<improvement with specific quote showing the issue>"
+    ],
+    "critical_errors": [
+        "<If professionalism score 0-20: 'Said I don't care...' with exact quote>",
+        "<If handoff offered after refusing help: 'Tried to dump customer - said [quote] then offered handoff'>",
+        "<If handoff with 0-2 criteria: 'Offered handoff to UNQUALIFIED lead - only met X/7 criteria (missing: budget, needs, timeline, etc)'>",
+        "<If handoff without budget: 'Offered handoff WITHOUT discovering budget - lead not qualified'>",
+        "<error 1: specific wrong info or mismatch>",
+        "<error 2>"
+    ],
+    "handoff_qualification": {{
+        "handoff_offered": <true/false>,
+        "criteria_met": {{
+            "budget_discovered": <true/false>,
+            "purpose_understood": <true/false>,
+            "preferences_identified": <true/false>,
+            "timeline_discussed": <true/false>,
+            "questions_answered": <true/false>,
+            "value_built": <true/false>,
+            "customer_satisfied": <true/false>
+        }},
+        "criteria_evidence": {{
+            "budget_discovered": "<WHY true/false: Quote if stated, or 'Never stated' or 'Agent demanded but didn't get'>",
+            "purpose_understood": "<WHY: 'Agent asked, customer said anniversary' OR 'Never asked' OR 'Assumed without asking'>",
+            "preferences_identified": "<WHY: 'Customer said Burmese ruby 3-6 ratti' OR 'Customer mentioned but agent argued' OR 'Never discussed'>",
+            "timeline_discussed": "<WHY: 'Customer said 2 weeks' OR 'Never asked' OR 'Customer gave vague answer'>",
+            "questions_answered": "<WHY: 'All questions answered' OR 'Customer still asking when handoff offered' OR 'Agent refused to answer'>",
+            "value_built": "<WHY: 'Explained quality, certificates, benefits' OR 'Just demanded budget, no value building' OR 'Minimal explanation'>",
+            "customer_satisfied": "<WHY: 'Customer ready to proceed' OR 'Customer said I'd prefer to see more' OR 'Still asking questions'>"
+        }},
+        "total_criteria_met": <0-7>,
+        "qualification_level": "<UNQUALIFIED (0-2) / PARTIAL (3-4) / GOOD (5-6) / PROPER (7)>",
+        "analysis": "<Detailed explanation: Was handoff appropriate? If not, why? What was missing? Quote the problematic handoff phrase if escape tactic>"
+    }},
     "recommended_action": "<what should happen next with this lead>"
 }}"""
 
@@ -2833,6 +3066,88 @@ def generate_pdf_report(session_id):
     
     pdf.ln(8)
     
+    # ==================== HANDOFF QUALIFICATION ANALYSIS ====================
+    
+    handoff_qual = grading.get("handoff_qualification", {})
+    
+    if handoff_qual.get("handoff_offered", False):
+        pdf.set_font(font_name, "B", 13)
+        pdf.set_text_color(156, 39, 176)
+        pdf.cell(0, 8, "HANDOFF QUALIFICATION ANALYSIS", ln=True)
+        pdf.ln(2)
+        
+        total_met = handoff_qual.get("total_criteria_met", 0)
+        qual_level = handoff_qual.get("qualification_level", "UNKNOWN")
+        
+        # Overall qualification level
+        pdf.set_font(font_name, "B", 11)
+        if total_met >= 5:
+            pdf.set_text_color(39, 174, 96)
+            pdf.cell(0, 6, f"✓ Lead was {qual_level} qualified before handoff ({total_met}/7 criteria)", ln=True)
+        elif total_met >= 3:
+            pdf.set_text_color(241, 196, 15)
+            pdf.cell(0, 6, f"⚠ Lead was {qual_level} qualified ({total_met}/7 criteria) - Lazy handoff", ln=True)
+        else:
+            pdf.set_text_color(231, 76, 60)
+            pdf.cell(0, 6, f"✗ Lead was {qual_level} ({total_met}/7 criteria) - DUMPED UNQUALIFIED LEAD", ln=True)
+        
+        pdf.ln(3)
+        
+        # Criteria breakdown with evidence
+        criteria_met = handoff_qual.get("criteria_met", {})
+        criteria_evidence = handoff_qual.get("criteria_evidence", {})
+        
+        pdf.set_font(font_name, "B", 10)
+        pdf.set_text_color(80, 80, 80)
+        pdf.cell(0, 5, "Qualification Criteria Checklist:", ln=True)
+        pdf.ln(1)
+        
+        criteria_labels = {
+            "budget_discovered": "Budget discovered",
+            "purpose_understood": "Purpose understood",
+            "preferences_identified": "Preferences identified",
+            "timeline_discussed": "Timeline discussed",
+            "questions_answered": "Questions answered",
+            "value_built": "Value built",
+            "customer_satisfied": "Customer satisfied"
+        }
+        
+        for key, label in criteria_labels.items():
+            met = criteria_met.get(key, False)
+            evidence = clean(criteria_evidence.get(key, "No evidence provided"))
+            
+            if met:
+                pdf.set_text_color(39, 174, 96)
+                symbol = "✓"
+            else:
+                pdf.set_text_color(231, 76, 60)
+                symbol = "✗"
+            
+            # Criterion with symbol
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_x(pdf.l_margin + 5)
+            pdf.cell(0, 5, f"{symbol} {label}", ln=True)
+            
+            # Evidence/reasoning
+            pdf.set_font(font_name, "", 8)
+            pdf.set_text_color(100, 100, 100)
+            pdf.set_x(pdf.l_margin + 10)
+            pdf.multi_cell(effective_width - 10, 4, f"→ {evidence}")
+            pdf.ln(1)
+        
+        # Analysis
+        analysis = clean(handoff_qual.get("analysis", ""))
+        if analysis:
+            pdf.ln(2)
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_text_color(80, 80, 80)
+            pdf.cell(0, 5, "Analysis:", ln=True)
+            pdf.set_font(font_name, "", 9)
+            pdf.set_x(pdf.l_margin + 5)
+            pdf.multi_cell(effective_width - 5, 4, analysis)
+        
+        pdf.ln(5)
+    
     # ==================== PAGE 4: STRENGTHS & IMPROVEMENTS ====================
     pdf.add_page()
     
@@ -2973,5 +3288,4 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
 
