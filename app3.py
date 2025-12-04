@@ -38,6 +38,54 @@ openai_client = openai.OpenAI(api_key=OPENAI_API_KEY)
 sessions = {}
 reports_dir = Path("reports")
 reports_dir.mkdir(exist_ok=True)
+sessions_dir = Path("sessions_data")  # Persist sessions to survive worker restarts
+sessions_dir.mkdir(exist_ok=True)
+
+import pickle
+
+def save_session(session_id):
+    """Save session to disk to survive worker restarts"""
+    try:
+        session_file = sessions_dir / f"{session_id}.pkl"
+        with open(session_file, 'wb') as f:
+            pickle.dump(sessions[session_id], f)
+        print(f"[DEBUG] Saved session {session_id} to disk")
+    except Exception as e:
+        print(f"[ERROR] Failed to save session {session_id}: {e}")
+
+def load_session(session_id):
+    """Load session from disk if not in memory"""
+    if session_id in sessions:
+        return sessions[session_id]
+    try:
+        session_file = sessions_dir / f"{session_id}.pkl"
+        if session_file.exists():
+            with open(session_file, 'rb') as f:
+                session_data = pickle.load(f)
+                sessions[session_id] = session_data
+                print(f"[DEBUG] Loaded session {session_id} from disk")
+                return session_data
+    except Exception as e:
+        print(f"[ERROR] Failed to load session {session_id}: {e}")
+    return None
+
+def load_all_sessions():
+    """Load all sessions from disk on worker startup"""
+    count = 0
+    for session_file in sessions_dir.glob("*.pkl"):
+        try:
+            session_id = session_file.stem
+            if session_id not in sessions:
+                with open(session_file, 'rb') as f:
+                    sessions[session_id] = pickle.load(f)
+                count += 1
+        except Exception as e:
+            print(f"[ERROR] Failed to load {session_file}: {e}")
+    if count > 0:
+        print(f"[INFO] Loaded {count} sessions from disk on startup")
+
+# Load existing sessions on worker startup
+load_all_sessions()
 
 # ============================================================
 # ANTI-LOOPING INSTRUCTION (Shared across all personalities)
@@ -1842,6 +1890,9 @@ def create_session():
             "grading": None
         }
         
+        # Save to disk to survive worker restarts
+        save_session(session_id)
+        
         return jsonify({
             "success": True,
             "session_id": session_id,
@@ -1874,8 +1925,11 @@ def grade_session():
             ai_responses_json = "[]"
             audio_file = None
         
+        # Load session from disk if not in memory (worker restart recovery)
         if session_id not in sessions:
-            return jsonify({"success": False, "error": "Session not found"})
+            loaded_session = load_session(session_id)
+            if not loaded_session:
+                return jsonify({"success": False, "error": "Session not found"})
         
         session = sessions[session_id]
         session["duration"] = duration
@@ -2287,6 +2341,9 @@ Return ONLY this JSON (no markdown):
         session["status"] = "completed"
         
         pdf_path = generate_pdf_report(session_id)
+        
+        # Save to disk after successful grading
+        save_session(session_id)
         
         return jsonify({
             "success": True,
@@ -2870,8 +2927,11 @@ def generate_pdf_report(session_id):
 @app.route("/api/report/<session_id>")
 def get_report(session_id):
     """Download PDF report"""
+    # Load session from disk if not in memory (worker restart recovery)
     if session_id not in sessions:
-        return jsonify({"error": "Session not found"}), 404
+        loaded_session = load_session(session_id)
+        if not loaded_session:
+            return jsonify({"error": "Session not found"}), 404
     
     session = sessions[session_id]
     trainee_name = session.get("trainee_name", "Unknown").replace(" ", "_")
@@ -2893,6 +2953,9 @@ def get_report(session_id):
 @app.route("/api/reports")
 def list_reports():
     """List all reports"""
+    # Refresh from disk to catch any sessions completed by other workers
+    load_all_sessions()
+    
     reports = []
     for sid, session in sessions.items():
         if session.get("status") == "completed" and session.get("grading"):
@@ -2910,4 +2973,5 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
 
