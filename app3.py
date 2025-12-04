@@ -431,6 +431,7 @@ KEY CONCERNS (Pick 4-6):
 • "Is this retail price or can you do better for cash?"
 • "What's resale value after 5 years?"
 • "Tanishq/CaratLane showing similar at lower price"
+NOTE: These are VALUE JUSTIFICATION questions, NOT budget reveals. When you ask these, you are seeking explanation of pricing, not stating YOUR spending capacity.
 
 🔸 COMPARISON:
 • "How does this compare to branded jewelry stores?"
@@ -2008,7 +2009,10 @@ Carefully read the transcript and extract:
    - Customer asked for Burmese, agent suggested Sri Lankan → FLAG as MISMATCH
    - Customer asked about certification, agent didn't address → FLAG as IGNORED
    - Customer asked specific question, agent gave wrong/irrelevant answer → FLAG as ERROR
+   - Customer asked "Why is this ₹X?" (price inquiry), agent treated it as budget → FLAG as MISUNDERSTOOD
    - Customer mentioned price for comparison, agent treated it as budget → FLAG as MISUNDERSTOOD
+
+IMPORTANT: "Why is this ₹X?" or "What justifies ₹Y price?" = PRICE INQUIRY (seeking value justification), NOT budget revelation.
 
 Store all mismatches in "requirement_gaps" array.
 
@@ -2020,15 +2024,35 @@ Store all mismatches in "requirement_gaps" array.
 - "That seems expensive" → Objection, NOT budget
 - "What's the price range?" → Inquiry, NOT budget
 - "How much would this cost?" → Question, NOT budget
+- "Not too expensive" or "reasonable price" → Too vague, NOT budget
 
-✅ ONLY THESE COUNT AS ACTUAL BUDGET:
+✅ THESE COUNT AS ACTUAL BUDGET:
 - "My budget is ₹50,000"
 - "I can spend between ₹30K-₹50K"
 - "I'm looking at around ₹1 lakh"
-- "I have ₹2 lakh to spend"
-- Any explicit statement where customer declares THEIR spending limit
+- "Around ₹30,000 to ₹50,000" → Customer stated range = BUDGET
+- "Maybe around ₹X to ₹Y" → Even with "maybe", they gave numeric range = BUDGET
+- "₹X-₹Y seems reasonable" → Stated range = BUDGET
+- "Between ₹X and ₹Y"
+- "Looking at ₹X-₹Y range"
+- Any statement with EXPLICIT NUMERIC RANGE (₹X to ₹Y)
 
-If customer never explicitly stated their budget with phrases like "my budget is" or "I can spend", then budget = "NOT REVEALED" and deduct 30 points from budget_qualification.
+CRITICAL: If customer states NUMBERS (₹X to ₹Y), that IS their budget, even if prefaced with "depends on", "maybe", "around".
+
+🚨 IF AGENT TREATS PRICE INQUIRY ("Why ₹X?") AS BUDGET:
+→ Flag as MISUNDERSTOOD in requirement_gaps
+→ Deduct 25 points from accuracy_knowledge  
+→ Deduct 25 points from budget_qualification
+→ Add to critical_errors: "Confused price inquiry with budget statement"
+
+Example of WRONG behavior:
+Customer: "Why is this ₹1,50,000?" (seeking value justification)
+Agent: "Great, so your budget is ₹1,50,000" ← WRONG! This is price inquiry, NOT budget!
+
+Deductions:
+- Deduct 30 points if customer gave ZERO budget (no numbers at all)
+- Deduct 15 points if vague ("reasonable", "not too much") without numbers
+- Deduct 0 points if customer stated numeric range (even with softeners like "around", "maybe")
 
 === ANALYZE CUSTOMER PROFILE ===
 
@@ -2090,13 +2114,14 @@ Score each category 0-100. BE HARSH - deduct points for every mistake.
 3. BUDGET QUALIFICATION (0-100) - ESSENTIAL & SUPER STRICT
    ✓ Asked budget range TACTFULLY
    ✓ Used softening language ("What range were you considering?")
-   ✓ Got EXPLICIT budget statement ("my budget is X" or "I can spend Y")
+   ✓ Got EXPLICIT budget: "my budget is X" OR numeric range "around ₹X-Y" OR "between ₹X and ₹Y"
    ✓ If hesitant, tried different approach
-   ✗ Deduct 30 points if customer NEVER explicitly stated budget
+   ✗ Deduct 30 points if customer gave ZERO budget indication (no numbers at all)
    ✗ Deduct 25 points if agent confused price inquiry with budget reveal
    ✗ Deduct 20 points if asked too directly/aggressively
-   ✗ Deduct 20 points if got vague answer and didn't probe further
+   ✗ Deduct 15 points if got vague answer ("reasonable") without numbers and didn't probe
    ✗ Deduct 15 points if accepted price comparison as budget
+   ✗ Deduct 0 points if customer stated numeric range (₹X-Y) even with "maybe", "around" prefixes
 
 4. BUYING READINESS (0-100) - VITAL
    ✓ Asked "When are you looking to make this purchase?"
@@ -2216,10 +2241,10 @@ Return ONLY this JSON (no markdown):
         }}
     ],
     "budget_analysis": {{
-        "was_budget_explicitly_stated": <true/false>,
+        "was_budget_explicitly_stated": <true if numeric range given (₹X-Y), false if no numbers>,
         "actual_budget_statement": "<exact quote if stated, or 'Not stated'>",
         "price_inquiries_mistaken_as_budget": ["<quote 1 if any>"],
-        "comments": "<explanation of budget qualification quality>"
+        "comments": "<Note: 'around ₹X-Y' or 'maybe ₹X-Y' counts as stated budget>"
     }},
     "customer_profile": {{
         "intent": "<Hot Lead/Warm Lead/Researcher/Browser>",
@@ -2236,7 +2261,7 @@ Return ONLY this JSON (no markdown):
     }},
     "discovered": {{
         "purpose": "<what they want it for, or 'Unknown'>",
-        "budget": "<amount/range or 'NOT REVEALED'>",
+        "budget": "<₹X-Y if numeric range stated, 'NOT REVEALED' only if zero numbers given>",
         "timeline": "<when they need it or 'Unknown'>",
         "preferences": "<stone/style preferences or 'Unknown'>"
     }},
