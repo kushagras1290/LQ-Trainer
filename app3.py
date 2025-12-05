@@ -2137,6 +2137,12 @@ HTML_PAGE = r"""
         let currentTranscript = "";
         let customerProfileMetadata = "";  // Store customer profile metadata
         
+        // Track used personalities to avoid repetition
+        let usedPersonalities = {
+            'amateur': [],
+            'pro': []
+        };
+        
         // Voice-specific
         let peerConnection = null;
         let dataChannel = null;
@@ -2182,26 +2188,34 @@ HTML_PAGE = r"""
             document.getElementById(`difficulty-${difficulty}`).classList.add('selected');
             selectedDifficulty = difficulty;
             
-            // Randomly select a personality from the chosen difficulty
-            // Use Date.now() as additional entropy for better randomization
-            const randomSeed = (Math.random() * Date.now()) % 1;
+            // Get the personality pool for this difficulty
+            const personalityPool = difficulty === 'amateur' ? amateurPersonalities : proPersonalities;
             
-            if (difficulty === 'amateur') {
-                const index = Math.floor(randomSeed * amateurPersonalities.length);
-                selectedPersonality = amateurPersonalities[index];
-                console.log(`Amateur personalities pool:`, amateurPersonalities);
-                console.log(`Selected index: ${index}, Personality: ${selectedPersonality}`);
-            } else {
-                const index = Math.floor(randomSeed * proPersonalities.length);
-                selectedPersonality = proPersonalities[index];
-                console.log(`Pro personalities pool:`, proPersonalities);
-                console.log(`Selected index: ${index}, Personality: ${selectedPersonality}`);
+            // Get available personalities (not used yet)
+            let availablePersonalities = personalityPool.filter(p => !usedPersonalities[difficulty].includes(p));
+            
+            // If all have been used, reset the used list and use the full pool
+            if (availablePersonalities.length === 0) {
+                console.log(`All ${difficulty} personalities used - resetting pool`);
+                usedPersonalities[difficulty] = [];
+                availablePersonalities = [...personalityPool];
             }
             
-            console.log(`✓ Selected ${difficulty} difficulty - Random personality: ${selectedPersonality}`);
+            // Pick a random personality from available ones
+            const randomIndex = Math.floor(Math.random() * availablePersonalities.length);
+            selectedPersonality = availablePersonalities[randomIndex];
             
-            // Show selected personality in console for debugging
+            // Add to used list
+            usedPersonalities[difficulty].push(selectedPersonality);
+            
+            console.log(`===== PERSONALITY SELECTION =====`);
+            console.log(`Difficulty: ${difficulty}`);
+            console.log(`Total pool:`, personalityPool);
+            console.log(`Available:`, availablePersonalities);
+            console.log(`Selected: ${selectedPersonality}`);
+            console.log(`Used so far:`, usedPersonalities[difficulty]);
             console.log(`Full personality data:`, personalities[selectedPersonality]);
+            console.log(`================================`);
             
             // Scroll to start button smoothly
             setTimeout(() => {
@@ -2211,7 +2225,6 @@ HTML_PAGE = r"""
             
             updateStartButton();
         }
-
         
         
         function updateStartButton() {
