@@ -2188,8 +2188,35 @@ HTML_PAGE = r"""
             document.getElementById(`difficulty-${difficulty}`).classList.add('selected');
             selectedDifficulty = difficulty;
             
-            // Don't pick personality here - we'll pick fresh random one on each startSession()
-            console.log(`✓ Selected ${difficulty} difficulty level`);
+            // SMART RANDOM - Pick randomly but NEVER the same as last time
+            const personalityPool = difficulty === 'amateur' ? amateurPersonalities : proPersonalities;
+            
+            // Get available personalities (exclude last used to prevent immediate repeats)
+            let availablePool = [...personalityPool];
+            const lastUsed = lastUsedPersonality[difficulty];
+            
+            if (lastUsed && personalityPool.length > 1) {
+                // Exclude last used (only if we have more than 1 option)
+                availablePool = personalityPool.filter(p => p !== lastUsed);
+            }
+            
+            // Pick random from available pool
+            const randomIndex = Math.floor(Math.random() * availablePool.length);
+            selectedPersonality = availablePool[randomIndex];
+            
+            // Update last used tracker
+            lastUsedPersonality[difficulty] = selectedPersonality;
+            
+            console.log(`🎲 SMART RANDOM`);
+            console.log(`   Difficulty: ${difficulty}`);
+            console.log(`   Total pool: ${personalityPool.length} gemstones`);
+            console.log(`   Last used: ${lastUsed || 'none'}`);
+            console.log(`   Available: ${availablePool.length} options`);
+            console.log(`   SELECTED: ${selectedPersonality}`);
+            console.log(`   Stone: ${personalities[selectedPersonality].stone_english}`);
+            
+            // Show selected personality in console for debugging
+            console.log(`Full personality data:`, personalities[selectedPersonality]);
             
             // Scroll to start button smoothly
             setTimeout(() => {
@@ -2206,15 +2233,15 @@ HTML_PAGE = r"""
             const text = document.getElementById('startBtnText');
             const traineeName = document.getElementById('traineeName').value.trim();
             
-            if (!traineeName && !selectedDifficulty) {
+            if (!traineeName && !selectedPersonality) {
                 btn.disabled = true;
-                text.textContent = 'Enter name & select difficulty';
+                text.textContent = 'Enter name & select customer';
             } else if (!traineeName) {
                 btn.disabled = true;
                 text.textContent = 'Enter your name';
-            } else if (!selectedDifficulty) {
+            } else if (!selectedPersonality) {
                 btn.disabled = true;
-                text.textContent = 'Select Amateur or Pro';
+                text.textContent = 'Select a customer';
             } else {
                 btn.disabled = false;
                 text.textContent = 'Start Call';
@@ -2321,35 +2348,6 @@ HTML_PAGE = r"""
             if (!traineeName) {
                 showStatus('Please enter your name', 'error');
                 return;
-            }
-            
-            // SMART RANDOM - Pick randomly but NEVER the same as last time
-            if (selectedDifficulty) {
-                const personalityPool = selectedDifficulty === 'amateur' ? amateurPersonalities : proPersonalities;
-                
-                // Get available personalities (exclude last used to prevent immediate repeats)
-                let availablePool = [...personalityPool];
-                const lastUsed = lastUsedPersonality[selectedDifficulty];
-                
-                if (lastUsed && personalityPool.length > 1) {
-                    // Exclude last used (only if we have more than 1 option)
-                    availablePool = personalityPool.filter(p => p !== lastUsed);
-                }
-                
-                // Pick random from available pool
-                const randomIndex = Math.floor(Math.random() * availablePool.length);
-                selectedPersonality = availablePool[randomIndex];
-                
-                // Update last used tracker
-                lastUsedPersonality[selectedDifficulty] = selectedPersonality;
-                
-                console.log(`🎲 SMART RANDOM`);
-                console.log(`   Difficulty: ${selectedDifficulty}`);
-                console.log(`   Total pool: ${personalityPool.length} gemstones`);
-                console.log(`   Last used: ${lastUsed || 'none'}`);
-                console.log(`   Available: ${availablePool.length} options`);
-                console.log(`   SELECTED: ${selectedPersonality}`);
-                console.log(`   Stone: ${personalities[selectedPersonality].stone_english}`);
             }
             
             showStatus('Connecting...', 'info');
