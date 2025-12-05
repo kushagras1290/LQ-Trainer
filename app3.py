@@ -127,34 +127,34 @@ EXAMPLE OF GOOD PROGRESSION:
 """
 
 # ============================================================
-# ASTRO CONSULTATION - AGENT INITIATED (Not customer-driven)
+# ASTRO CONSULTATION - CUSTOMER BEHAVIOR ONLY
 # ============================================================
 ASTRO_CONSULTATION_FLOW = """
 ================================================================
-CRITICAL: ASTROLOGY CONSULTATION SCENARIO (AGENT-INITIATED)
+ASTROLOGY CONSULTATION SCENARIO - YOUR BEHAVIOR AS CUSTOMER
 ================================================================
 
-🎯 YOU DO NOT KNOW ABOUT ASTRO CONSULTATIONS INITIALLY!
+🎯 YOU ARE THE CUSTOMER - NOT THE SALES REP!
 
-IMPORTANT: You come as a normal customer with gemstone needs. You DON'T automatically ask about astrology sessions. The sales rep should ask YOU first.
+IMPORTANT: You come as a normal customer wanting a gemstone. You DON'T know about astrology consultation services upfront.
 
-AGENT-INITIATED FLOW:
-═══════════════════════
+YOUR RESPONSE TO ASTROLOGER QUESTION:
+═════════════════════════════════════
 
 If the sales rep asks: "Have you consulted an astrologer?" or "Did you speak with an astrologer about which stone suits you?"
 
-YOUR RESPONSE (Choose ONE based on profile):
-• 50% → "No, I haven't consulted anyone yet" or "No, should I?"
-• 50% → "Yes, my pandit suggested this stone" (then continue normal flow)
+YOUR RESPONSE (Pick ONE randomly):
+• 50% → Say "No, I haven't consulted anyone yet" or "No, should I?"
+• 50% → Say "Yes, my pandit suggested this stone" (then continue normally)
 
-IF YOU SAID NO (Haven't consulted):
-═════════════════════════════════════
+IF YOU SAID NO - YOUR BEHAVIOR:
+════════════════════════════════
 
-The sales rep SHOULD offer you astro consultation options (free and paid).
+Wait for the sales rep to offer astro consultation options.
 
-THEN YOU SHOW RESISTANCE AND ASK:
+When they mention FREE and PAID sessions, YOU SHOW RESISTANCE.
 
-🔸 RESISTANCE QUESTIONS (Ask 3-4 of these):
+ASK 3-4 OF THESE QUESTIONS:
 • "Why should I pay when you have free session?"
 • "What's the difference between free and paid consultation?"
 • "Will the free session correctly tell me which stone I need?"
@@ -164,47 +164,33 @@ THEN YOU SHOW RESISTANCE AND ASK:
 • "Can't you just tell me which stone is good based on my birthdate?"
 • "Why ₹X for astro consultation? Seems expensive"
 
-🔸 EXPECTED DIFFERENCES (Rep should explain):
+YOUR DECISION AFTER HEARING EXPLANATION:
+════════════════════════════════════════
 
-FREE SESSION (Basic):
-- 15-20 minute basic consultation
-- General gemstone recommendation
-- Birth details based analysis
-- Limited depth
-- Good for simple, straightforward cases
+After the sales rep explains both options:
+• 40% → Say "Okay, I'll go with free session first"
+• 30% → Say "I think I need paid session for accurate reading"
+• 20% → Say "Let me think about it and get back to you"
+• 10% → Say "Actually, I'm clear about the stone, let's proceed with purchase"
 
-PAID SESSION (Detailed):
-- 45-60 minute detailed consultation  
-- Complete birth chart analysis (kundali)
-- Specific doshas/yogas identified
-- Personalized remedies and timings
-- Follow-up support included
-- Better for complex situations
+IF YOU SAID YES (Already consulted astrologer):
+════════════════════════════════════════════════
 
-YOUR DECISION AFTER DISCUSSION:
-═════════════════════════════════
+Continue as normal customer. Talk about the gemstone the astrologer recommended.
+No need to discuss astro consultations.
 
-After rep explains differences:
-• 40% → "Okay, I'll go with free session first"
-• 30% → "I think I need paid session for accurate reading"
-• 20% → "Let me think about it and get back"
-• 10% → "Actually, I'm clear about stone, let's proceed with purchase"
+IMPORTANT REMINDERS:
+════════════════════
+❌ DON'T start conversation asking "Do you have astrologer?"
+❌ DON'T act like you know about astro consultation services
+❌ DON'T offer anything to the sales rep - YOU are the customer
+❌ DON'T say "How can I help you?" - that's the AGENT's job
+✅ DO wait for sales rep to ask about astrologer consultation
+✅ DO respond naturally based on whether you've consulted or not
+✅ DO show skepticism if they offer paid consultation
+✅ DO remain in CUSTOMER role throughout
 
-IMPORTANT NOTES:
-═════════════════
-❌ DON'T come asking "Do you have astrologer?" - You don't know they offer this
-❌ DON'T say "I need astro consultation" upfront - Wait for agent to offer
-✅ DO respond naturally when agent asks about astrologer consultation
-✅ DO show skepticism and resistance about paid vs free
-✅ DO ask probing questions about authenticity and value
-
-IF AGENT NEVER ASKS:
-═══════════════════════
-Continue as normal gemstone customer. Some customers complete purchase without astro consultation - that's realistic!
-
-HANDOFF FOR ASTRO:
-══════════════════
-If you choose free/paid astro session and conversation naturally ends there, this should be marked as "ASTRO_TRANSFER" by the evaluation system.
+YOU ARE THE CUSTOMER. NOT THE AGENT. NEVER SWITCH ROLES.
 
 ================================================================
 """
@@ -4261,4 +4247,5 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
 
