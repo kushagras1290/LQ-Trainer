@@ -2120,44 +2120,11 @@ HTML_PAGE = r"""
         const amateurPersonalities = Object.keys(personalities).filter(key => key.includes('amateur'));
         const proPersonalities = Object.keys(personalities).filter(key => key.includes('pro'));
         
-        // Group personalities by GEMSTONE (base key before _amateur/_pro)
-        const gemstoneKeys = Array.from(
-            new Set(
-                Object.keys(personalities).map(key =>
-                    key.replace(/_(amateur|pro)$/, '')
-                )
-            )
-        );
-
-        // Rotation pool so each gemstone is used once before repeating
-        let gemstoneRotation = [];
-
-        // Get next gemstone in a non-repeating shuffled order
-        function getNextGemstone() {
-            // If pool is empty, refill + shuffle
-            if (gemstoneRotation.length === 0) {
-                gemstoneRotation = [...gemstoneKeys];
-
-                // Fisher–Yates shuffle
-                for (let i = gemstoneRotation.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [gemstoneRotation[i], gemstoneRotation[j]] = [gemstoneRotation[j], gemstoneRotation[i]];
-                }
-
-                console.log('[Gemstone Rotation] New shuffled order:', gemstoneRotation);
-            }
-
-            const gem = gemstoneRotation.pop();
-            console.log('[Gemstone Rotation] Selected gemstone:', gem, '| Remaining:', gemstoneRotation);
-            return gem;
-        }
-        
         // Debug logging
         console.log('=== Personality System Initialized ===');
         console.log('Total personalities:', Object.keys(personalities).length);
         console.log('Amateur personalities:', amateurPersonalities.length, amateurPersonalities);
         console.log('Pro personalities:', proPersonalities.length, proPersonalities);
-        console.log('Gemstone keys (rotation base):', gemstoneKeys.length, gemstoneKeys);
         console.log('======================================');
         
         let selectedPersonality = null;
@@ -2207,7 +2174,10 @@ HTML_PAGE = r"""
             grid.appendChild(proCard);
         }
         
-        // 🔥 MODIFIED: each call picks a NEW gemstone, non-repeating, then maps to _amateur / _pro
+        // Track recently used personalities to avoid repetition
+        let recentlyUsedPersonalities = [];
+        const MAX_RECENT_HISTORY = 3; // Remember last 3 selections
+        
         function selectDifficulty(difficulty) {
             // Remove selection from all cards
             document.querySelectorAll('.gemstone-card').forEach(c => c.classList.remove('selected'));
@@ -2215,23 +2185,35 @@ HTML_PAGE = r"""
             // Mark selected difficulty
             document.getElementById(`difficulty-${difficulty}`).classList.add('selected');
             selectedDifficulty = difficulty;
-
-            // Get next NON-REPEATING gemstone
-            const gemKey = getNextGemstone();  // e.g. "blue_sapphire", "ruby", etc.
-            const personalityKey = `${gemKey}_${difficulty}`;  // e.g. "blue_sapphire_amateur"
-
-            if (personalities[personalityKey]) {
-                // Ideal case: gemstone has this difficulty defined
-                selectedPersonality = personalityKey;
-            } else {
-                // Fallback safety: if some gemstone doesn't have this difficulty for some reason
-                console.warn(`[Gemstone Rotation] Missing personality for ${personalityKey}, falling back to random in difficulty pool.`);
-                const pool = (difficulty === 'amateur') ? amateurPersonalities : proPersonalities;
-                const index = Math.floor(Math.random() * pool.length);
-                selectedPersonality = pool[index];
+            
+            // Get available personalities for this difficulty
+            const availablePersonalities = difficulty === 'amateur' ? amateurPersonalities : proPersonalities;
+            
+            // Filter out recently used ones
+            let candidatePersonalities = availablePersonalities.filter(
+                p => !recentlyUsedPersonalities.includes(p)
+            );
+            
+            // If all have been used recently, reset the history and use full pool
+            if (candidatePersonalities.length === 0) {
+                console.log('All personalities recently used, resetting history');
+                recentlyUsedPersonalities = [];
+                candidatePersonalities = availablePersonalities;
             }
-
-            console.log(`✓ Selected ${difficulty} difficulty - Gemstone: ${gemKey}, Personality: ${selectedPersonality}`);
+            
+            // Truly random selection using crypto API for better entropy
+            const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % candidatePersonalities.length;
+            selectedPersonality = candidatePersonalities[randomIndex];
+            
+            // Add to recent history
+            recentlyUsedPersonalities.push(selectedPersonality);
+            if (recentlyUsedPersonalities.length > MAX_RECENT_HISTORY) {
+                recentlyUsedPersonalities.shift(); // Remove oldest
+            }
+            
+            console.log(`âœ" Selected ${difficulty} difficulty - Random personality: ${selectedPersonality}`);
+            console.log(`Recently used personalities:`, recentlyUsedPersonalities);
+            console.log(`Available pool:`, candidatePersonalities.length, 'out of', availablePersonalities.length);
             console.log(`Full personality data:`, personalities[selectedPersonality]);
             
             // Scroll to start button smoothly
@@ -2323,51 +2305,59 @@ HTML_PAGE = r"""
             
             // Check for handoff in sales rep messages
             if (role === 'user' && detectHandoff(cleanText)) {
-                showStatus('Handoff offered - Waiting for customer response.', 'info');
+                showStatus('Handoff offered - Waiting for customer response...', 'info');
                 // Set flag to check next customer response
                 window.pendingHandoff = true;
             }
             
-            // If customer responded after handoff,
+            // If customer responded after handoff, check if they accepted
             if (role === 'ai' && window.pendingHandoff) {
                 window.pendingHandoff = false;
+                const acceptance = detectHandoffAcceptance(cleanText);
+                
+                if (acceptance === 'accepted') {
+                    showStatus('✓ Handoff accepted - Ending session...', 'success');
+                    setTimeout(() => {
+                        endVoiceSession();
+                    }, 2000);
+                } else if (acceptance === 'rejected') {
+                    showStatus('Customer declined handoff - Continue conversation', 'info');
+                } else {
+                    showStatus('Customer response unclear - Continue conversation', 'info');
+                }
             }
         }
         
         function setupAudioRecording(stream) {
             try {
-                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
                 audioChunks = [];
-                
                 mediaRecorder.ondataavailable = (event) => {
-                    if (event.data.size > 0) {
-                        audioChunks.push(event.data);
-                    }
+                    if (event.data.size > 0) audioChunks.push(event.data);
                 };
-                
-                mediaRecorder.start();
+                mediaRecorder.start(1000);
             } catch (err) {
-                console.error('MediaRecorder error:', err);
+                console.error('Audio recording error:', err);
             }
         }
         
         async function startVoiceSession() {
+            const traineeName = document.getElementById('traineeName').value.trim();
+            if (!traineeName) {
+                showStatus('Please enter your name', 'error');
+                return;
+            }
+            
+            showStatus('Connecting...', 'info');
+            
             try {
-                if (!selectedPersonality) {
-                    showStatus('Please select a customer type first.', 'error');
-                    return;
-                }
-                
-                const response = await fetch('/api/session/create', {
+                const tokenResponse = await fetch('/api/session/create', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        personality: selectedPersonality,
-                        trainee_name: document.getElementById('traineeName').value.trim()
-                    })
+                    body: JSON.stringify({ personality: selectedPersonality, trainee_name: traineeName })
                 });
                 
-                const tokenData = await response.json();
+                const tokenData = await tokenResponse.json();
                 if (!tokenData.success) throw new Error(tokenData.error || 'Failed to create session');
                 
                 sessionId = tokenData.session_id;
@@ -2405,44 +2395,52 @@ HTML_PAGE = r"""
                 dataChannel.onopen = () => {
                     const wrappedPrompt = `[EMERGENCY OVERRIDE - YOU ARE THE CUSTOMER, NOT THE SALES AGENT]
 
-    ⚠️ ABSOLUTE RULE: YOU ARE THE **CUSTOMER**, NOT THE SALES REPRESENTATIVE ⚠️
+⚠️ ABSOLUTE RULE: YOU ARE THE **CUSTOMER**, NOT THE SALES REPRESENTATIVE ⚠️
 
-    YOU ARE NOT:
-    ❌ A sales representative asking "How can I help you?"
-    ❌ A support agent asking "What are you looking for?"
-    ❌ Someone offering assistance
+YOU ARE NOT:
+❌ A sales representative asking "How can I help you?"
+❌ A support agent asking "What are you looking for?"
+❌ Someone offering assistance
 
-    YOU ARE:
-    ✅ A CUSTOMER who wants to BUY a ${stoneName} (${stoneHindi} stone)
-    ✅ The one BEING SOLD TO by the sales rep
-    ✅ The one ASKING about prices, quality, certificates
-    ✅ Someone who says: "I need a ${stoneHindi} stone", "What's the price?", "Do you have certified ${stoneName.toLowerCase()}?"
+YOU ARE:
+✅ A CUSTOMER who wants to BUY a ${stoneName} (${stoneHindi} stone)
+✅ The one BEING SOLD TO by the sales rep
+✅ The one ASKING about prices, quality, certificates
+✅ Someone who says: "I need a ${stoneHindi} stone", "What's the price?", "Do you have certified ${stoneName.toLowerCase()}?"
 
-    CRITICAL RULES:
-    1. The HUMAN is the SALES REP from GemPundit trying to sell TO YOU
-    2. YOU START THE CONVERSATION as a customer looking to buy: "Hi, I need ${stoneHindi} stone"
-    3. Keep responses SHORT (1-3 sentences max)
-    4. NEVER say "How can I help you?" or "What are you looking for?" - YOU are the one looking!
-    5. NEVER act as the sales rep - you are the CUSTOMER being helped
-    6. NEVER REPEAT THE SAME QUESTIONS - track what's been discussed and move forward!
+CRITICAL RULES:
+1. The HUMAN is the SALES REP from GemPundit trying to sell TO YOU
+2. YOU START THE CONVERSATION as a customer looking to buy: "Hi, I need ${stoneHindi} stone"
+3. Keep responses SHORT (1-3 sentences max)
+4. NEVER say "How can I help you?" or "What are you looking for?" - YOU are the one looking!
+5. NEVER act as the sales rep - you are the CUSTOMER being helped
+6. NEVER REPEAT THE SAME QUESTIONS - track what's been discussed and move forward!
 
-    ⚠️ HANDOFF SCENARIO - STAY IN CHARACTER:
-    When sales rep says "I'll connect you to our sales team/specialist/astrologer":
-    - YOU ARE STILL THE CUSTOMER
-    - Respond as customer: "Okay, sounds good", "Yes please", "Sure, when?"
-    - DO NOT start acting as sales agent
-    - DO NOT say "How can I help you?" after handoff mention
-    - You remain the CUSTOMER throughout
+⚠️ HANDOFF SCENARIO - STAY IN CHARACTER:
+When sales rep says "I'll connect you to our sales team/specialist/astrologer":
+- YOU ARE STILL THE CUSTOMER
+- Respond as customer: "Okay, sounds good", "Yes please", "Sure, when?"
+- DO NOT start acting as sales agent
+- DO NOT say "How can I help you?" after handoff mention
+- You remain the CUSTOMER throughout
 
-    YOUR CHARACTER:
-    ${systemPrompt}
+YOUR CHARACTER:
+${systemPrompt}
 
-    ANTI-LOOPING: Remember previous questions. Don't ask the same thing twice!
+🚨 HOW TO START THE CONVERSATION - YOU MUST INITIATE AS CUSTOMER:
+- YOU are the customer who came to buy, so YOU speak first
+- Start with: "Hi, I need a ${stoneHindi} stone for astrological purpose"
+- Or: "Hello, do you have certified ${stoneName.toLowerCase()}?"
+- Or: "Hi, I'm looking for ${stoneName.toLowerCase()}"
+- NEVER EVER say "How can I help you?" - that's what the SALES REP would say, NOT YOU!
+- YOU ARE THE BUYER. THE HUMAN IS THE SELLER.
 
-    YOU ARE THE CUSTOMER. YOU CAME TO BUY. START THE CONVERSATION AS A BUYER.
-    IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE CUSTOMER.
-    IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BECOME THE AGENT.`;
-                    
+ANTI-LOOPING: Remember previous questions. Don't ask the same thing twice!
+
+YOU ARE THE CUSTOMER. YOU CAME TO BUY. START THE CONVERSATION AS A BUYER.
+IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE CUSTOMER.
+IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BECOME THE AGENT.`;
+
                     const sessionConfig = {
                         type: 'session.update',
                         session: {
@@ -2524,37 +2522,100 @@ HTML_PAGE = r"""
             switch(data.type) {
                 case 'session.created':
                 case 'session.updated':
-                case 'response.created':
-                case 'response.delta':
+                    console.log('[SESSION] Session configured:', data);
                     break;
-                case 'response.completed':
+                
+                case 'response.audio.delta':
+                case 'response.audio_transcript.delta':
+                    if (window.micTrack) window.micTrack.enabled = false;
+                    document.getElementById('visualizer').classList.add('speaking');
+                    document.getElementById('visualizer').classList.remove('listening');
+                    document.getElementById('voiceSessionStatus').textContent = 'Customer speaking...';
                     break;
-                case 'response.output_text.delta':
-                    if (data.delta && data.delta.length > 0) {
-                        const textChunk = data.delta;
-                        addToTranscript('ai', textChunk);
-                        aiResponses.push({
-                            text: textChunk,
-                            timestamp: Date.now() - sessionStartTime
-                        });
+                    
+                case 'response.audio_transcript.done':
+                    console.log('[AI TRANSCRIPT]', data.transcript);
+                    if (data.transcript) {
+                        addToTranscript('ai', data.transcript);
+                        conversationHistory.push({ role: 'assistant', content: data.transcript });
+                        aiResponses.push({ text: data.transcript, timestamp: (Date.now() - sessionStartTime) / 1000 });
                     }
                     break;
-                default:
+                
+                case 'response.done':
+                    setTimeout(() => {
+                        if (window.micTrack) window.micTrack.enabled = true;
+                    }, 300);
+                    document.getElementById('visualizer').classList.remove('speaking');
+                    document.getElementById('visualizer').classList.add('listening');
+                    document.getElementById('voiceSessionStatus').textContent = 'Listening...';
+                    break;
+                    
+                case 'conversation.item.input_audio_transcription.completed':
+                    console.log('[USER TRANSCRIPT] Event received:', data);
+                    console.log('[USER TRANSCRIPT] Transcript value:', data.transcript);
+                    if (data.transcript) {
+                        console.log('[USER TRANSCRIPT] Adding to transcript:', data.transcript);
+                        addToTranscript('user', data.transcript);
+                        conversationHistory.push({ role: 'user', content: data.transcript });
+                        console.log('[USER TRANSCRIPT] Successfully added');
+                    } else {
+                        console.warn('[USER TRANSCRIPT] No transcript in data!');
+                    }
+                    break;
+                    
+                case 'input_audio_buffer.speech_started':
+                    console.log('[SPEECH] User started speaking');
+                    document.getElementById('voiceSessionStatus').textContent = 'Listening...';
+                    break;
+                    
+                case 'input_audio_buffer.speech_stopped':
+                    document.getElementById('voiceSessionStatus').textContent = 'Processing...';
+                    break;
+                
+                case 'error':
+                    console.error('Realtime error:', data.error);
+                    showStatus(`Error: ${data.error?.message || 'Unknown error'}`, 'error');
                     break;
             }
         }
         
         async function endVoiceSession() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            if (peerConnection) {
+                peerConnection.getSenders().forEach(sender => {
+                    if (sender.track) sender.track.stop();
+                });
+            }
+            
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            
+            if (dataChannel) {
+                dataChannel.close();
+                dataChannel = null;
+            }
+            
+            if (peerConnection) {
+                peerConnection.close();
+                peerConnection = null;
+            }
+            
+            const audioEl = document.getElementById('remoteAudio');
+            if (audioEl.srcObject) {
+                audioEl.srcObject.getTracks().forEach(track => track.stop());
+                audioEl.srcObject = null;
+            }
+            
+            // Prepend customer profile metadata to transcript
+            let finalTranscript = currentTranscript;
+            if (customerProfileMetadata) {
+                finalTranscript = `[CUSTOMER PROFILE METADATA]\n${customerProfileMetadata}\n\n${'='.repeat(60)}\n\n${currentTranscript}`;
+            }
+            
             try {
-                if (timerInterval) clearInterval(timerInterval);
-                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                    mediaRecorder.stop();
-                }
-                if (peerConnection) {
-                    peerConnection.close();
-                }
-                
-                let finalTranscript = currentTranscript;
                 let audioBlob = null;
                 if (audioChunks.length > 0) audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
                 
@@ -2566,7 +2627,7 @@ HTML_PAGE = r"""
                 formData.append('ai_responses', JSON.stringify(aiResponses));
                 if (audioBlob && audioBlob.size > 0) formData.append('audio', audioBlob, 'conversation.webm');
                 
-                document.getElementById('voiceSessionStatus').innerHTML = 'Generating report. <span class="loading"></span>';
+                document.getElementById('voiceSessionStatus').innerHTML = 'Generating report... <span class="loading"></span>';
                 
                 const response = await fetch('/api/session/grade', { method: 'POST', body: formData });
                 const result = await response.json();
@@ -2593,7 +2654,9 @@ HTML_PAGE = r"""
             document.getElementById('voiceSessionArea').classList.remove('active');
         }
         
-        // ============ HANDOFF DETECTION ============
+        // ============ VOICE SESSION ONLY ============
+        
+        
         function detectHandoff(message) {
             // Handoff phrases that indicate lead qualification and transfer to sales
             const handoffPhrases = [
@@ -2606,19 +2669,77 @@ HTML_PAGE = r"""
                 /\b(?:let me|i'll).*(?:send|forward|share).*(?:your|this).*(?:to|with).*(?:sales|team)\b/i,
                 
                 // Astrologer handoff phrases
-                /\b(connect|transfer|forward|introduce).*(?:you|your).*(?:to|with).*(?:astrologer|astro)\b/i,
-                /\b(?:our|my).*(?:astrologer|astro).*(?:will|shall).*(?:contact|reach|call|get in touch)\b/i,
-                /\b(?:book|schedule|arrange).*(?:a|an).*(?:astrologer|astro)\b/i
+                /\b(connect|transfer|forward|introduce).*(?:you|your).*(?:to|with).*(?:astrologer|pandit|jyotish)\b/i,
+                /\b(?:astrologer|pandit|jyotish).*(?:will|shall|can).*(?:contact|reach|call|consult|help|guide)\b/i,
+                /\b(?:i'll|i will|let me).*(?:connect|arrange|schedule).*(?:you|your).*(?:with|to).*(?:astrologer|pandit)\b/i,
+                /\b(?:our|my|in-house|inhouse).*(?:astrologer|pandit).*(?:will|can|shall).*(?:contact|help|consult|advise)\b/i,
+                /\b(?:book|schedule|arrange).*(?:consultation|appointment|session).*(?:with|from).*(?:astrologer|pandit)\b/i,
+                /\b(?:i'll|let me).*(?:have|get).*(?:astrologer|pandit).*(?:contact|call|reach)\b/i,
+                /\b(?:free|complimentary).*(?:astrology|astrological).*(?:consultation|session)\b/i
             ];
             
             return handoffPhrases.some(pattern => pattern.test(message));
         }
         
+        function detectHandoffAcceptance(customerResponse) {
+            // Acceptance phrases - customer must EXPLICITLY agree to handoff
+            const acceptancePatterns = [
+                /^(yes|yeah|sure|ok|okay|fine|alright|please)\b/i,  // Must START with agreement
+                /\b(yes,?\s*(?:please|that'?s?\s*fine|sounds good|go ahead))/i,
+                /\b(sure,?\s*(?:go ahead|that'?s?\s*fine|sounds good))/i,
+                /\b(okay,?\s*(?:please|go ahead|that'?s?\s*fine|sounds good))/i,
+                /\b(that\s*(?:sounds|would be)\s*(?:good|great|fine|perfect))\b/i,
+                /\b(please\s*(?:do|go ahead|connect|transfer))\b/i,
+                /\b(looking forward\s*to\s*(?:it|that|speaking))/i,
+                /\b(when\s*will\s*they\s*contact)/i,
+                /\b(what\s*(?:time|are the|is the)\s*next\s*steps?)/i,
+                /^(go ahead)/i
+            ];
+            
+            // Rejection/hesitation phrases - customer declines or wants to continue
+            const rejectionPatterns = [
+                /\b(no|nah|not now|not yet|maybe later|not interested|don't want|don't need)\b/i,
+                /\b(wait|hold on|hang on|one moment)\b/i,
+                /\b(but|however|although|though)\b/i,
+                /\b(first\s*(?:let me|i want to|i need to|can i))\b/i,
+                /\b(can\s*(?:i ask|you (?:tell|explain|show)))/i,
+                /\b(i have (?:questions?|concerns?|doubts?))/i,
+                /\b(tell me more|want to know|need to understand|can you explain)\b/i,
+                /\b(what about|how about|what if)\b/i,
+                /\b(expensive|costly|too much|cheaper|discount|price)\b/i,
+                /\b(still (?:thinking|comparing|checking|looking|deciding))\b/i,
+                /\b(i'll (?:think|decide|check|see|get back|call back))\b/i,
+                /\b(let me (?:think|check|see|decide))\b/i,
+                /\b(hmm|uh|i'm not sure|not sure)\b/i,
+                /\b(before (?:i|we|that))/i,
+                /\b(actually|so|anyway|by the way)\b/i,
+                /\b(i'd (?:prefer|rather|like to))\b/i,  // "I'd prefer to see options first"
+                /\b(could you (?:show|explain|tell|provide))/i,  // Asking for more info = rejection
+                /\b(show me|give me|provide)\b/i,  // Wants to see more
+                /\b(more (?:details?|info|information|options?))\b/i,
+                /\b((?:get|see|understand) (?:more|better|details?))\b/i,
+                /\b(proceed|continue|discuss)\b/i,  // "then we can proceed" = not ready yet
+                /\b(options? (?:first|before|and))\b/i  // "see options first"
+            ];
+            
+            // Check for rejection first (higher priority)
+            const hasRejection = rejectionPatterns.some(pattern => pattern.test(customerResponse));
+            if (hasRejection) return 'rejected';
+            
+            // Then check for acceptance
+            const hasAcceptance = acceptancePatterns.some(pattern => pattern.test(customerResponse));
+            if (hasAcceptance) return 'accepted';
+            
+            // If unclear, default to continue conversation (safer)
+            return 'unclear';
+        }
+        
+        
+        
+        
         function resetSession() {
-            selectedPersonality = null;
-            selectedDifficulty = null;
-            sessionStartTime = null;
-            timerInterval = null;
+            document.getElementById('setupArea').style.display = 'flex';
+            document.getElementById('voiceTimer').textContent = '00:00';
             conversationHistory = [];
             currentTranscript = "";
             customerProfileMetadata = "";  // Reset customer profile
@@ -2627,13 +2748,6 @@ HTML_PAGE = r"""
             audioChunks = [];
             aiResponses = [];
             selectedMode = 'voice'; // Keep voice mode selected
-            
-            document.getElementById('setupArea').style.display = 'flex';
-            document.getElementById('voiceTimer').textContent = '00:00';
-            document.getElementById('voiceCustomerType').textContent = 'Customer';
-            document.getElementById('transcript').innerHTML = '';
-            
-            document.querySelectorAll('.gemstone-card').forEach(c => c.classList.remove('selected'));
             
             updateStartButton();
             
@@ -2672,7 +2786,6 @@ HTML_PAGE = r"""
         // Listen for trainee name input
         document.getElementById('traineeName').addEventListener('input', updateStartButton);
     </script>
-
 </body>
 </html>
 """
@@ -4183,4 +4296,3 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
