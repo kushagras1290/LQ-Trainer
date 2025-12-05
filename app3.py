@@ -2181,23 +2181,24 @@ HTML_PAGE = r"""
             // Mark selected difficulty
             document.getElementById(`difficulty-${difficulty}`).classList.add('selected');
             selectedDifficulty = difficulty;
-        
-            // 🔹 NEW: get next NON-REPEATING gemstone in random order
-            const gemKey = getNextGemstone();           // e.g. "blue_sapphire"
-            const personalityKey = `${gemKey}_${difficulty}`;  // e.g. "blue_sapphire_amateur"
-        
-            if (personalities[personalityKey]) {
-                // Ideal: gemstone has this difficulty defined
-                selectedPersonality = personalityKey;
+            
+            // Randomly select a personality from the chosen difficulty
+            // Use Date.now() as additional entropy for better randomization
+            const randomSeed = (Math.random() * Date.now()) % 1;
+            
+            if (difficulty === 'amateur') {
+                const index = Math.floor(randomSeed * amateurPersonalities.length);
+                selectedPersonality = amateurPersonalities[index];
+                console.log(`Amateur personalities pool:`, amateurPersonalities);
+                console.log(`Selected index: ${index}, Personality: ${selectedPersonality}`);
             } else {
-                // Fallback: if some gemstone doesn't have that difficulty, keep old random behavior
-                console.warn(`[Gemstone Rotation] Missing personality ${personalityKey}, falling back to random in ${difficulty} pool.`);
-                const pool = (difficulty === 'amateur') ? amateurPersonalities : proPersonalities;
-                const index = Math.floor(Math.random() * pool.length);
-                selectedPersonality = pool[index];
+                const index = Math.floor(randomSeed * proPersonalities.length);
+                selectedPersonality = proPersonalities[index];
+                console.log(`Pro personalities pool:`, proPersonalities);
+                console.log(`Selected index: ${index}, Personality: ${selectedPersonality}`);
             }
             
-            console.log(`✓ Selected ${difficulty} difficulty - Gemstone: ${gemKey}, Personality: ${selectedPersonality}`);
+            console.log(`✓ Selected ${difficulty} difficulty - Random personality: ${selectedPersonality}`);
             
             // Show selected personality in console for debugging
             console.log(`Full personality data:`, personalities[selectedPersonality]);
