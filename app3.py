@@ -154,9 +154,8 @@ Date of birth - 9/11/2001
 Place of birth - Mumbai 
 Country of birth - India
 Time of birth - 11:57 PM
-Show some resistance at first but then tell the details eventually.
-Share these details when you say you haven't consulted an astrologer
 
+Show some resistance at beginning like why should I tell you this and based upon the convincing of the agent you can share the details eventually.
 
 ================================================================
 ASTROLOGY CONSULTATION SCENARIO - YOUR BEHAVIOR AS CUSTOMER
