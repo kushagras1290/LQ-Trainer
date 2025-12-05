@@ -2137,10 +2137,10 @@ HTML_PAGE = r"""
         let currentTranscript = "";
         let customerProfileMetadata = "";  // Store customer profile metadata
         
-        // Track used personalities to avoid repetition
-        let usedPersonalities = {
-            'amateur': [],
-            'pro': []
+        // Track last used personality to avoid immediate repeats
+        let lastUsedPersonality = {
+            'amateur': null,
+            'pro': null
         };
         
         // Voice-specific
@@ -2323,33 +2323,33 @@ HTML_PAGE = r"""
                 return;
             }
             
-            // RANDOMIZE PERSONALITY EVERY TIME A NEW SESSION STARTS
+            // SMART RANDOM - Pick randomly but NEVER the same as last time
             if (selectedDifficulty) {
                 const personalityPool = selectedDifficulty === 'amateur' ? amateurPersonalities : proPersonalities;
                 
-                // Get available personalities (not used yet)
-                let availablePersonalities = personalityPool.filter(p => !usedPersonalities[selectedDifficulty].includes(p));
+                // Get available personalities (exclude last used to prevent immediate repeats)
+                let availablePool = [...personalityPool];
+                const lastUsed = lastUsedPersonality[selectedDifficulty];
                 
-                // If all have been used, reset the used list
-                if (availablePersonalities.length === 0) {
-                    console.log(`🔄 All ${selectedDifficulty} personalities used - RESETTING POOL`);
-                    usedPersonalities[selectedDifficulty] = [];
-                    availablePersonalities = [...personalityPool];
+                if (lastUsed && personalityPool.length > 1) {
+                    // Exclude last used (only if we have more than 1 option)
+                    availablePool = personalityPool.filter(p => p !== lastUsed);
                 }
                 
-                // Pick a random personality from available ones
-                const randomIndex = Math.floor(Math.random() * availablePersonalities.length);
-                selectedPersonality = availablePersonalities[randomIndex];
+                // Pick random from available pool
+                const randomIndex = Math.floor(Math.random() * availablePool.length);
+                selectedPersonality = availablePool[randomIndex];
                 
-                // Add to used list
-                usedPersonalities[selectedDifficulty].push(selectedPersonality);
+                // Update last used tracker
+                lastUsedPersonality[selectedDifficulty] = selectedPersonality;
                 
-                console.log(`🎲 NEW SESSION RANDOMIZATION`);
+                console.log(`🎲 SMART RANDOM`);
                 console.log(`   Difficulty: ${selectedDifficulty}`);
-                console.log(`   Available pool:`, availablePersonalities.length, 'personalities');
+                console.log(`   Total pool: ${personalityPool.length} gemstones`);
+                console.log(`   Last used: ${lastUsed || 'none'}`);
+                console.log(`   Available: ${availablePool.length} options`);
                 console.log(`   SELECTED: ${selectedPersonality}`);
                 console.log(`   Stone: ${personalities[selectedPersonality].stone_english}`);
-                console.log(`   Used so far:`, usedPersonalities[selectedDifficulty]);
             }
             
             showStatus('Connecting...', 'info');
@@ -4296,7 +4296,6 @@ def list_reports():
                 "duration": f"{duration//60}m {duration%60}s"
             })
     return jsonify({"reports": sorted(reports, key=lambda x: x["date"], reverse=True)})
-    
 
 
 if __name__ == "__main__":
