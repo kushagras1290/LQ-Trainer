@@ -160,7 +160,8 @@ Place of birth - Mumbai
 Country of birth - India
 Time of birth - 11:57 PM
 
-Show some resistance at beginning like why should I tell you this and based upon the convincing of the agent you can share the details eventually.
+Show good resistance at beginning like why should I tell you this and why is it required
+Based upon the convincing of the agent you can share the details eventually but take your time to get convinced
 
 ================================================================
 ASTROLOGY CONSULTATION SCENARIO - YOUR BEHAVIOR AS CUSTOMER
