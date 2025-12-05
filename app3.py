@@ -2182,20 +2182,16 @@ HTML_PAGE = r"""
             document.getElementById(`difficulty-${difficulty}`).classList.add('selected');
             selectedDifficulty = difficulty;
             
-            // Randomly select a personality from the chosen difficulty
-            // Use Date.now() as additional entropy for better randomization
-            const randomSeed = (Math.random() * Date.now()) % 1;
+            // Get next random personality WITHOUT repetition (uses deck system)
+            selectedPersonality = getAvailablePersonalities(difficulty);
             
+            // Debug logging
             if (difficulty === 'amateur') {
-                const index = Math.floor(randomSeed * amateurPersonalities.length);
-                selectedPersonality = amateurPersonalities[index];
                 console.log(`Amateur personalities pool:`, amateurPersonalities);
-                console.log(`Selected index: ${index}, Personality: ${selectedPersonality}`);
+                console.log(`Remaining in deck:`, availablePersonalities.amateur.map(p => personalities[p].stone_english));
             } else {
-                const index = Math.floor(randomSeed * proPersonalities.length);
-                selectedPersonality = proPersonalities[index];
                 console.log(`Pro personalities pool:`, proPersonalities);
-                console.log(`Selected index: ${index}, Personality: ${selectedPersonality}`);
+                console.log(`Remaining in deck:`, availablePersonalities.pro.map(p => personalities[p].stone_english));
             }
             
             console.log(`✓ Selected ${difficulty} difficulty - Random personality: ${selectedPersonality}`);
