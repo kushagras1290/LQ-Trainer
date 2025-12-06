@@ -2250,33 +2250,8 @@ HTML_PAGE = r"""
             document.getElementById(`difficulty-${difficulty}`).classList.add('selected');
             selectedDifficulty = difficulty;
             
-            // Get the pool of personalities for this difficulty
-            const pool = difficulty === 'amateur' ? amateurPersonalities : proPersonalities;
-            
-            // Get last selected personality from this session
-            const lastSelected = sessionStorage.getItem('lastSelectedPersonality');
-            
-            // Filter out the last selected to avoid repetition
-            let availablePool = pool;
-            if (lastSelected && pool.includes(lastSelected) && pool.length > 1) {
-                availablePool = pool.filter(p => p !== lastSelected);
-                console.log(`Filtered out last selection: ${lastSelected}`);
-            }
-            
-            // Pick random from available pool
-            const randomIndex = Math.floor(Math.random() * availablePool.length);
-            selectedPersonality = availablePool[randomIndex];
-            
-            // Store this selection for next time
-            sessionStorage.setItem('lastSelectedPersonality', selectedPersonality);
-            
-            console.log(`═══════════════════════════════════`);
-            console.log(`Difficulty: ${difficulty}`);
-            console.log(`Full pool: [${pool.join(', ')}]`);
-            console.log(`Last selected: ${lastSelected || 'None'}`);
-            console.log(`Available pool: [${availablePool.join(', ')}]`);
-            console.log(`NEW SELECTION: ${selectedPersonality}`);
-            console.log(`═══════════════════════════════════`);
+            console.log(`✓ Selected ${difficulty} difficulty`);
+            console.log(`Personality will be randomly selected when you click "Start Call"`);
             
             // Scroll to start button smoothly
             setTimeout(() => {
@@ -2293,13 +2268,13 @@ HTML_PAGE = r"""
             const text = document.getElementById('startBtnText');
             const traineeName = document.getElementById('traineeName').value.trim();
             
-            if (!traineeName && !selectedPersonality) {
+            if (!traineeName && !selectedDifficulty) {
                 btn.disabled = true;
                 text.textContent = 'Enter name & select customer';
             } else if (!traineeName) {
                 btn.disabled = true;
                 text.textContent = 'Enter your name';
-            } else if (!selectedPersonality) {
+            } else if (!selectedDifficulty) {
                 btn.disabled = true;
                 text.textContent = 'Select a customer';
             } else {
@@ -2323,6 +2298,41 @@ HTML_PAGE = r"""
         }
         
         function startSession() {
+            // Pick random personality based on selected difficulty
+            if (!selectedDifficulty) {
+                showStatus('Please select Amateur or Pro first', 'error');
+                return;
+            }
+            
+            // Get the pool of personalities for this difficulty
+            const pool = selectedDifficulty === 'amateur' ? amateurPersonalities : proPersonalities;
+            
+            // Get last selected personality from this session
+            const lastSelected = sessionStorage.getItem('lastSelectedPersonality');
+            
+            // Filter out the last selected to avoid repetition
+            let availablePool = pool;
+            if (lastSelected && pool.includes(lastSelected) && pool.length > 1) {
+                availablePool = pool.filter(p => p !== lastSelected);
+                console.log(`🚫 Filtered out last selection: ${lastSelected}`);
+            }
+            
+            // Pick random from available pool
+            const randomIndex = Math.floor(Math.random() * availablePool.length);
+            selectedPersonality = availablePool[randomIndex];
+            
+            // Store this selection for next time
+            sessionStorage.setItem('lastSelectedPersonality', selectedPersonality);
+            
+            console.log(`═══════════════════════════════════`);
+            console.log(`🎲 RANDOMIZING PERSONALITY FOR NEW CALL`);
+            console.log(`Difficulty: ${selectedDifficulty}`);
+            console.log(`Full pool: [${pool.join(', ')}]`);
+            console.log(`Last selected: ${lastSelected || 'None'}`);
+            console.log(`Available pool: [${availablePool.join(', ')}]`);
+            console.log(`✨ NEW SELECTION: ${selectedPersonality}`);
+            console.log(`═══════════════════════════════════`);
+            
             // Only voice mode is available
             startVoiceSession();
         }
@@ -4381,3 +4391,4 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
