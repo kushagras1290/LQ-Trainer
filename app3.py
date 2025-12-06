@@ -2754,17 +2754,25 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         }
         
         function detectHandoffAcceptance(customerResponse) {
-            // Acceptance phrases - customer must EXPLICITLY agree to handoff
+            const response = customerResponse.toLowerCase().trim();
+            
+            // CRITICAL: If message STARTS with clear acceptance word, it's ACCEPTED regardless of what follows
+            const startsWithAcceptance = /^(yes|yeah|sure|ok|okay|fine|alright|great|perfect|please)\b/i;
+            if (startsWithAcceptance.test(response)) {
+                console.log('✅ Handoff ACCEPTED - Starts with acceptance word');
+                return 'accepted';
+            }
+            
+            // Additional acceptance patterns
             const acceptancePatterns = [
-                /^(yes|yeah|sure|ok|okay|fine|alright|please)\b/i,  // Must START with agreement
                 /\b(yes,?\s*(?:please|that'?s?\s*fine|sounds good|go ahead))/i,
                 /\b(sure,?\s*(?:go ahead|that'?s?\s*fine|sounds good))/i,
                 /\b(okay,?\s*(?:please|go ahead|that'?s?\s*fine|sounds good))/i,
                 /\b(that\s*(?:sounds|would be)\s*(?:good|great|fine|perfect))\b/i,
-                /\b(please\s*(?:do|go ahead|connect|transfer))\b/i,
+                /\b(please\s*(?:do|go ahead|connect|transfer))/i,
                 /\b(looking forward\s*to\s*(?:it|that|speaking))/i,
-                /\b(when\s*will\s*they\s*contact)/i,
-                /\b(what\s*(?:time|are the|is the)\s*next\s*steps?)/i,
+                /\b(when\s*(?:will|can|should)\s*(?:they|you|someone)\s*(?:contact|connect|call|reach))/i,  // "when can they connect" = accepted
+                /\b(what\s*time\s*(?:will|can|should))/i,  // "what time will they call" = accepted
                 /^(go ahead)/i
             ];
             
@@ -2785,24 +2793,31 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
                 /\b(hmm|uh|i'm not sure|not sure)\b/i,
                 /\b(before (?:i|we|that))/i,
                 /\b(actually|so|anyway|by the way)\b/i,
-                /\b(i'd (?:prefer|rather|like to))\b/i,  // "I'd prefer to see options first"
-                /\b(could you (?:show|explain|tell|provide))/i,  // Asking for more info = rejection
-                /\b(show me|give me|provide)\b/i,  // Wants to see more
+                /\b(i'd (?:prefer|rather|like to))\b/i,
+                /\b(could you (?:show|explain|tell|provide))/i,
+                /\b(show me|give me|provide)\b/i,
                 /\b(more (?:details?|info|information|options?))\b/i,
                 /\b((?:get|see|understand) (?:more|better|details?))\b/i,
-                /\b(proceed|continue|discuss)\b/i,  // "then we can proceed" = not ready yet
-                /\b(options? (?:first|before|and))\b/i  // "see options first"
+                /\b(proceed|continue|discuss)\b/i,
+                /\b(options? (?:first|before|and))\b/i
             ];
             
-            // Check for rejection first (higher priority)
-            const hasRejection = rejectionPatterns.some(pattern => pattern.test(customerResponse));
-            if (hasRejection) return 'rejected';
+            // Check for rejection
+            const hasRejection = rejectionPatterns.some(pattern => pattern.test(response));
+            if (hasRejection) {
+                console.log('❌ Handoff REJECTED - Contains rejection phrase');
+                return 'rejected';
+            }
             
-            // Then check for acceptance
-            const hasAcceptance = acceptancePatterns.some(pattern => pattern.test(customerResponse));
-            if (hasAcceptance) return 'accepted';
+            // Check for additional acceptance patterns
+            const hasAcceptance = acceptancePatterns.some(pattern => pattern.test(response));
+            if (hasAcceptance) {
+                console.log('✅ Handoff ACCEPTED - Contains acceptance phrase');
+                return 'accepted';
+            }
             
             // If unclear, default to continue conversation (safer)
+            console.log('❓ Handoff UNCLEAR - Continue conversation');
             return 'unclear';
         }
         
