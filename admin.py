@@ -3170,6 +3170,22 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         document.getElementById('traineeName').addEventListener('input', updateStartButton);
     </script>
 
+
+<!-- Custom Password Modal -->
+<div id="passwordModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:20000; align-items:center; justify-content:center;">
+    <div style="background:#2c3e50; border-radius:12px; padding:30px; box-shadow:0 10px 40px rgba(0,0,0,0.5); min-width:400px;">
+        <div style="display:flex; align-items:center; margin-bottom:20px;">
+            <span style="font-size:24px; margin-right:10px;">🔐</span>
+            <h3 style="margin:0; color:white; font-size:18px;">Enter Admin Password</h3>
+        </div>
+        <input type="password" id="adminPasswordInput" placeholder="Enter password" style="width:100%; padding:12px; border:2px solid #34495e; border-radius:8px; font-size:16px; margin-bottom:20px; background:#34495e; color:white;" autofocus>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button onclick="cancelPasswordPrompt()" style="padding:10px 24px; background:#95a5a6; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Cancel</button>
+            <button onclick="submitPassword()" style="padding:10px 24px; background:#3498db; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">OK</button>
+        </div>
+    </div>
+</div>
+
 <!-- Admin Panel -->
 <div id="adminPanel" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; overflow-y:auto;">
     <div style="max-width:1400px; margin:50px auto; background:white; border-radius:15px; padding:30px;">
@@ -3368,7 +3384,7 @@ function saveAdminData() {
 // Admin password (SHA-256 hash of "gempundit123")
 // To change password, generate new hash at: https://emn178.github.io/online-tools/sha256.html
 const ADMIN_PASSWORD_HASH = 'ea0997f9655a4a3652abf97759da675a146f86d33018ecd5034d616fd1423bc1'; // "admin"
-//https://emn178.github.io/online-tools/sha256.html
+// https://emn178.github.io/online-tools/sha256.html
 // Check if admin is logged in
 function isAdminLoggedIn() {
     const session = sessionStorage.getItem('gp_admin_session');
@@ -3396,9 +3412,47 @@ async function hashPassword(password) {
     return hashHex;
 }
 
+// Custom password prompt
+let passwordPromptResolve = null;
+
+function showPasswordPrompt() {
+    return new Promise((resolve) => {
+        passwordPromptResolve = resolve;
+        const modal = document.getElementById('passwordModal');
+        const input = document.getElementById('adminPasswordInput');
+        modal.style.display = 'flex';
+        input.value = '';
+        input.focus();
+        
+        // Allow Enter key to submit
+        input.onkeypress = function(e) {
+            if (e.key === 'Enter') {
+                submitPassword();
+            }
+        };
+    });
+}
+
+function submitPassword() {
+    const password = document.getElementById('adminPasswordInput').value;
+    document.getElementById('passwordModal').style.display = 'none';
+    if (passwordPromptResolve) {
+        passwordPromptResolve(password);
+        passwordPromptResolve = null;
+    }
+}
+
+function cancelPasswordPrompt() {
+    document.getElementById('passwordModal').style.display = 'none';
+    if (passwordPromptResolve) {
+        passwordPromptResolve(null);
+        passwordPromptResolve = null;
+    }
+}
+
 // Verify admin password
 async function verifyAdminPassword() {
-    const password = prompt('🔐 Enter Admin Password:');
+    const password = await showPasswordPrompt();
     
     if (!password) {
         return false;
@@ -5218,3 +5272,4 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
