@@ -3646,21 +3646,22 @@ HTML_PAGE = r"""
             }
             
             // If customer responded after handoff, check if they accepted
+            // If customer responded after handoff, check if they accepted
             if (role === 'ai' && window.pendingHandoff) {
-                window.pendingHandoff = false;
                 const acceptance = detectHandoffAcceptance(cleanText);
-                
+
                 if (acceptance === 'accepted') {
-                    showStatus('✓ Handoff accepted - Ending session...', 'success');
-                    setTimeout(() => {
-                        endVoiceSession();
-                    }, 2000);
+                    window.pendingHandoff = false;
+                    showStatus('Handoff accepted - Ending session...', 'success');
+                    setTimeout(() => endVoiceSession(), 2000);
                 } else if (acceptance === 'rejected') {
+                    // Keep waiting for a future accept instead of clearing
                     showStatus('Customer declined handoff - Continue conversation', 'info');
                 } else {
                     showStatus('Customer response unclear - Continue conversation', 'info');
                 }
             }
+
         }
         
         function setupAudioRecording(stream) {
