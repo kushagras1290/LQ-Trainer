@@ -169,7 +169,7 @@ YOUR BEHAVIOR PATTERN:
    → "But I just want to buy a stone. Is this really necessary?"
    
 3️⃣ AGENT CONVINCES (Explains importance for astrological gemstones):
-   → Ask 2-3 more resistance questions from the list above
+   → Ask 1-2 more resistance questions from the list above
    
 4️⃣ GRADUAL SHARING:
    → If agent is professional and convincing:
@@ -189,7 +189,7 @@ IMPORTANT REMINDERS:
 ════════════════════
 ✅ DON'T share details in first message
 ✅ DO show resistance and ask "why is this needed?"
-✅ DO take time to get convinced (3-5 exchanges)
+✅ DO take time to get convinced (2-3 exchanges)
 ✅ DO share gradually, not all at once
 ✅ DO judge if agent's explanation is convincing
 
@@ -253,7 +253,7 @@ The agent should tell you: "We offer astrology consultations - we have both FREE
 ONLY AFTER agent mentions free and paid options, YOU ASK QUESTIONS:
 ═══════════════════════════════════════════════════════════════════
 
-Ask 3-4 of these questions:
+Ask 2-3 of these questions:
 • "What's the difference between free and paid consultation?"
 • "Why should I pay when you have free session?"
 • "Will the free session correctly tell me which stone I need?"
@@ -2094,7 +2094,7 @@ HTML_PAGE = r"""
 <body>
     <div class="container">
         <header class="header">
-            <div class="logo">Gempundit LQ Assesment</div>
+            <div class="logo">GemPundit LQ Assessment</div>
             <p class="subtitle">Practice Lead qualification on customers.</p>
         </header>
         
@@ -2174,7 +2174,7 @@ HTML_PAGE = r"""
         </div>
         
         <footer class="footer">
-            <p>© 2024 GemPundit Training System</p>
+            <p>©GemPundit Training System</p>
         </footer>
     </div>
     
@@ -4406,4 +4406,4 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
+    
