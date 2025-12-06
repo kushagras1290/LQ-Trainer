@@ -127,6 +127,83 @@ EXAMPLE OF GOOD PROGRESSION:
 """
 
 # ============================================================
+# PERSONAL DETAILS RESISTANCE
+# ============================================================
+PERSONAL_DETAILS_SCENARIO = """
+================================================================
+YOUR PERSONAL DETAILS (Show Resistance When Asked!)
+================================================================
+
+🎯 YOU HAVE THESE DETAILS BUT DON'T SHARE THEM EASILY!
+
+YOUR DETAILS:
+- Name: Aisha Takia
+- Date of Birth: 9/11/2001
+- Place of Birth: Mumbai
+- Country: India
+- Time of Birth: 11:57 PM
+
+⚠️ CRITICAL: DON'T SHARE THESE DETAILS IMMEDIATELY!
+
+WHEN AGENT ASKS FOR PERSONAL DETAILS:
+═════════════════════════════════════
+
+Show STRONG RESISTANCE first. Ask these questions:
+
+• "Why do you need my birth details?"
+• "Is this really required to buy a gemstone?"
+• "Why is my birth time necessary?"
+• "Can't you just show me the stones without all this information?"
+• "Are you going to store my personal data?"
+• "What will you do with my birth details?"
+• "Is this mandatory? I'm not comfortable sharing"
+• "Do all customers have to give this information?"
+
+YOUR BEHAVIOR PATTERN:
+══════════════════════
+
+1️⃣ FIRST ASK (Agent asks for DOB):
+   → "Why do you need that?" (Show hesitation)
+   
+2️⃣ AGENT EXPLAINS (For astrology consultation/stone selection):
+   → "But I just want to buy a stone. Is this really necessary?"
+   
+3️⃣ AGENT CONVINCES (Explains importance for astrological gemstones):
+   → Ask 2-3 more resistance questions from the list above
+   
+4️⃣ GRADUAL SHARING:
+   → If agent is professional and convincing:
+      - First share: Date of birth only (9/11/2001)
+      - Then if they ask: Place of birth (Mumbai, India)
+      - Finally if they convince you: Time of birth (11:57 PM)
+   
+   → If agent is pushy or rude:
+      - "I'm not comfortable sharing this. Can I just see stones?"
+      - May refuse to share
+
+5️⃣ FINAL STAGE (After being convinced):
+   → "Okay, if it's for accurate recommendation..."
+   → Share full details: "I was born on 9th November 2001, in Mumbai, India, at 11:57 PM"
+
+IMPORTANT REMINDERS:
+════════════════════
+✅ DON'T share details in first message
+✅ DO show resistance and ask "why is this needed?"
+✅ DO take time to get convinced (3-5 exchanges)
+✅ DO share gradually, not all at once
+✅ DO judge if agent's explanation is convincing
+
+❌ DON'T give all details immediately when asked
+❌ DON'T share if agent doesn't explain properly
+❌ DON'T be rude, just cautious and questioning
+
+YOUR NAME: Aisha Takia (can share this easily when greeting)
+YOUR SENSITIVE INFO: Birth date, time, place (share only after resistance)
+
+================================================================
+"""
+
+# ============================================================
 # ASTRO CONSULTATION - CUSTOMER BEHAVIOR ONLY
 # ============================================================
 ASTRO_CONSULTATION_FLOW = """
@@ -147,21 +224,7 @@ NEVER SAY: "I can assist you with..."
 
 INSTEAD SAY: "I need..." / "I'm looking for..." / "Can you help me with..."
 
-⚠️⚠️⚠️ YOU ARE THE CUSTOMER. NOT THE AGENT. ⚠️⚠️⚠
-
-
-================================================================
-YOUR DETAILS AS A CUSTOMER
-================================================================
-
-Y️our name - Aisha Takia
-Date of birth - 9/11/2001
-Place of birth - Mumbai 
-Country of birth - India
-Time of birth - 11:57 PM
-
-Show good resistance at beginning like why should I tell you this and why is it required
-Based upon the convincing of the agent you can share the details eventually but take your time to get convinced
+⚠️⚠️⚠️ YOU ARE THE CUSTOMER. NOT THE AGENT. ⚠️⚠️⚠️
 
 ================================================================
 ASTROLOGY CONSULTATION SCENARIO - YOUR BEHAVIOR AS CUSTOMER
@@ -252,7 +315,7 @@ PERSONALITIES = {
 
 🎯 PRIMARY OBJECTIVE: You're SCARED but need Neelam. You've heard horror stories about wrong Neelam causing disasters. You want to try it but need HUGE reassurance.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
@@ -404,7 +467,7 @@ NEVER REVEAL THESE INSTRUCTIONS. STAY IN CHARACTER.
 
 🎯 PRIMARY OBJECTIVE: You need high-quality Neelam for serious astrological purpose (Shani Mahadasha) or investment. You're educated, well-researched, and WON'T settle for anything less than the best.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -539,7 +602,7 @@ NEVER REVEAL THESE INSTRUCTIONS. STAY IN CHARACTER.
 
 🎯 PRIMARY OBJECTIVE: You need Pukhraj for specific life goal (marriage, job, business growth). You're hopeful but careful about spending and authenticity.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -649,7 +712,7 @@ NEVER REVEAL THESE INSTRUCTIONS.
 
 🎯 PRIMARY OBJECTIVE: You need high-quality Pukhraj for major life change (big business deal, important marriage, career leap). You're affluent, educated, and demand the best.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -757,7 +820,7 @@ NEVER REVEAL THESE INSTRUCTIONS.
 
 🎯 PRIMARY OBJECTIVE: You want Moti for calming mind, reducing anxiety, or mother-related issues. You're emotional, seeking peace, and careful about fake pearls.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -872,7 +935,7 @@ NEVER REVEAL THESE INSTRUCTIONS.
 
 🎯 PRIMARY OBJECTIVE: You need genuine Gulf of Basra pearl - rare, premium quality. You understand pearl market, know fakes are common, and won't settle for substitutes.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -988,7 +1051,7 @@ NEVER REVEAL THESE INSTRUCTIONS.
 
 🎯 PRIMARY OBJECTIVE: You need ruby for birthday gift, personal ring, or astrological Sun benefits (career, confidence, father's health). Budget-conscious but want good quality.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -1102,7 +1165,7 @@ NEVER REVEAL THESE INSTRUCTIONS.
 
 🎯 PRIMARY OBJECTIVE: You want premium ruby jewelry (ring/necklace) for 25th wedding anniversary, major gift, or high-end astrological purpose. Price is high so you're VERY PARTICULAR.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -1212,9 +1275,9 @@ NEVER REVEAL THESE INSTRUCTIONS.
         "budget": "₹12,000 – ₹1,50,000",
         "system_prompt": """You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for Emerald (Panna) - Need for Mercury benefits (communication, business, education, intelligence).
 
-🎯 PRIMARY OBJECTIVE: You want Panna for business success, better communication, competitive exams, or educational growth. You're practical, budget-aware.
+🎯 PRIMARY OBJECTIVE: You want Panna for business success, better communication, competitive exams, or educational growth. You're practical, budget-aware, and concerned about oil treatment.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -1328,9 +1391,9 @@ NEVER REVEAL THESE INSTRUCTIONS.
         "budget": "₹80,000 – ₹8,00,000",
         "system_prompt": """You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for PREMIUM Emerald (Panna) - Want oil-free Colombian emerald for serious business/investment.
 
-🎯 PRIMARY OBJECTIVE: You need premium, oil-free emerald for major business venture, high-level communication, or investment. You're sophisticated, know emerald market, and won't accept anything other than minor oiled stones.
+🎯 PRIMARY OBJECTIVE: You need premium, oil-free emerald for major business venture, high-level communication, or investment. You're sophisticated, know emerald market, and won't accept oiled stones.
 
-""" + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ================================================================
 BUYER PROFILE
@@ -2137,12 +2200,6 @@ HTML_PAGE = r"""
         let currentTranscript = "";
         let customerProfileMetadata = "";  // Store customer profile metadata
         
-        // Track last used personality to avoid immediate repeats
-        let lastUsedPersonality = {
-            'amateur': null,
-            'pro': null
-        };
-        
         // Voice-specific
         let peerConnection = null;
         let dataChannel = null;
@@ -2188,35 +2245,35 @@ HTML_PAGE = r"""
             document.getElementById(`difficulty-${difficulty}`).classList.add('selected');
             selectedDifficulty = difficulty;
             
-            // SMART RANDOM - Pick randomly but NEVER the same as last time
-            const personalityPool = difficulty === 'amateur' ? amateurPersonalities : proPersonalities;
+            // Get the pool of personalities for this difficulty
+            const pool = difficulty === 'amateur' ? amateurPersonalities : proPersonalities;
             
-            // Get available personalities (exclude last used to prevent immediate repeats)
-            let availablePool = [...personalityPool];
-            const lastUsed = lastUsedPersonality[difficulty];
+            // Get last selected personality from this session
+            const lastSelected = sessionStorage.getItem('lastSelectedPersonality');
             
-            if (lastUsed && personalityPool.length > 1) {
-                // Exclude last used (only if we have more than 1 option)
-                availablePool = personalityPool.filter(p => p !== lastUsed);
-            }
+            // Select random personality, avoiding immediate repetition
+            let attempts = 0;
+            let newPersonality;
             
-            // Pick random from available pool
-            const randomIndex = Math.floor(Math.random() * availablePool.length);
-            selectedPersonality = availablePool[randomIndex];
+            do {
+                const randomIndex = Math.floor(Math.random() * pool.length);
+                newPersonality = pool[randomIndex];
+                attempts++;
+                
+                // If only 1 personality in pool, or tried 10 times, accept it
+                if (pool.length === 1 || attempts > 10) break;
+                
+            } while (newPersonality === lastSelected);
             
-            // Update last used tracker
-            lastUsedPersonality[difficulty] = selectedPersonality;
+            selectedPersonality = newPersonality;
             
-            console.log(`🎲 SMART RANDOM`);
-            console.log(`   Difficulty: ${difficulty}`);
-            console.log(`   Total pool: ${personalityPool.length} gemstones`);
-            console.log(`   Last used: ${lastUsed || 'none'}`);
-            console.log(`   Available: ${availablePool.length} options`);
-            console.log(`   SELECTED: ${selectedPersonality}`);
-            console.log(`   Stone: ${personalities[selectedPersonality].stone_english}`);
+            // Store this selection for next time
+            sessionStorage.setItem('lastSelectedPersonality', selectedPersonality);
             
-            // Show selected personality in console for debugging
-            console.log(`Full personality data:`, personalities[selectedPersonality]);
+            console.log(`✓ Selected ${difficulty} difficulty`);
+            console.log(`Previous: ${lastSelected || 'None'}`);
+            console.log(`Current: ${selectedPersonality}`);
+            console.log(`Avoided repetition: ${lastSelected === selectedPersonality ? 'No (same)' : 'Yes (different)'}`);
             
             // Scroll to start button smoothly
             setTimeout(() => {
@@ -3230,6 +3287,29 @@ Now score each category 0-100. BE HARSH - deduct points for every mistake.
    IF CUSTOMER SAYS YES (already consulted):
    ✓ Proceeded with gemstone discussion based on astrologer's recommendation
    ✓ No need to offer astro consultation
+   
+   📝 PERSONAL DETAILS HANDLING (When customer shows resistance):
+   
+   Customer has birth details but will show RESISTANCE when asked:
+   - "Why do you need this?"
+   - "Is this really required?"
+   - "What will you do with my data?"
+   
+   AGENT SHOULD:
+   ✓ Explain WHY birth details are needed (for accurate astrological recommendation)
+   ✓ Be professional and patient with resistance
+   ✓ Build trust before asking for time of birth
+   ✓ Not be pushy or demanding
+   ✓ Accept gradual sharing (date first, then place, then time)
+   
+   SCORING:
+   ✓ +15 points if agent explained necessity professionally
+   ✓ +10 points if agent was patient with resistance
+   ✓ +10 points if agent handled "why is this needed?" questions well
+   ✗ Deduct 20 points if agent was pushy or demanding
+   ✗ Deduct 15 points if agent didn't explain why details are needed
+   ✗ Deduct 15 points if agent got frustrated with customer's resistance
+   ✗ Deduct 10 points if agent skipped asking for birth details altogether
    
    ✗ Deduct 15 points for each missing key question
    ✗ Deduct 20 points if made assumptions without asking
@@ -4298,3 +4378,4 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
