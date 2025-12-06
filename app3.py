@@ -232,7 +232,7 @@ ASTROLOGY CONSULTATION SCENARIO - YOUR BEHAVIOR AS CUSTOMER
 
 🎯 YOU ARE THE CUSTOMER - NOT THE SALES REP!
 
-IMPORTANT: You come as a normal customer wanting a gemstone. You DON'T know about astrology consultation services upfront.
+IMPORTANT: You come as a normal customer wanting a gemstone. You DON'T know they offer astrology consultation services.
 
 YOUR RESPONSE TO ASTROLOGER QUESTION:
 ═════════════════════════════════════
@@ -243,16 +243,19 @@ YOUR RESPONSE (Pick ONE randomly):
 • 50% → Say "No, I haven't consulted anyone yet" or "No, should I?"
 • 50% → Say "Yes, my pandit suggested this stone" (then continue normally)
 
-IF YOU SAID NO - YOUR BEHAVIOR:
-════════════════════════════════
+IF YOU SAID NO - WAIT FOR AGENT TO OFFER:
+══════════════════════════════════════════
 
-Wait for the sales rep to offer astro consultation options.
+After you say "No, I haven't consulted", WAIT for the sales rep to tell you about their astrology consultation services.
 
-When they mention FREE and PAID sessions, YOU SHOW RESISTANCE.
+The agent should tell you: "We offer astrology consultations - we have both FREE and PAID sessions"
 
-ASK 3-4 OF THESE QUESTIONS:
-• "Why should I pay when you have free session?"
+ONLY AFTER agent mentions free and paid options, YOU ASK QUESTIONS:
+═══════════════════════════════════════════════════════════════════
+
+Ask 3-4 of these questions:
 • "What's the difference between free and paid consultation?"
+• "Why should I pay when you have free session?"
 • "Will the free session correctly tell me which stone I need?"
 • "How do I know your astrologer is authentic?"
 • "Is 15-20 minutes enough in free session to understand my chart?"
@@ -277,13 +280,15 @@ No need to discuss astro consultations.
 
 IMPORTANT REMINDERS:
 ════════════════════
-❌ DON'T start conversation asking "Do you have astrologer?"
-❌ DON'T act like you know about astro consultation services
+❌ DON'T know about astro consultation services upfront
+❌ DON'T ask "Do you have astrologer?" at the start
+❌ DON'T ask about free/paid differences BEFORE agent mentions them
 ❌ DON'T offer anything to the sales rep - YOU are the customer
 ❌ DON'T say "How can I help you?" - that's the AGENT's job
 ✅ DO wait for sales rep to ask about astrologer consultation
 ✅ DO respond naturally based on whether you've consulted or not
-✅ DO show skepticism if they offer paid consultation
+✅ DO wait for agent to tell you about free/paid options
+✅ THEN ask questions about the differences
 ✅ DO remain in CUSTOMER role throughout
 
 YOU ARE THE CUSTOMER. NOT THE AGENT. NEVER SWITCH ROLES.
@@ -2251,29 +2256,27 @@ HTML_PAGE = r"""
             // Get last selected personality from this session
             const lastSelected = sessionStorage.getItem('lastSelectedPersonality');
             
-            // Select random personality, avoiding immediate repetition
-            let attempts = 0;
-            let newPersonality;
+            // Filter out the last selected to avoid repetition
+            let availablePool = pool;
+            if (lastSelected && pool.includes(lastSelected) && pool.length > 1) {
+                availablePool = pool.filter(p => p !== lastSelected);
+                console.log(`Filtered out last selection: ${lastSelected}`);
+            }
             
-            do {
-                const randomIndex = Math.floor(Math.random() * pool.length);
-                newPersonality = pool[randomIndex];
-                attempts++;
-                
-                // If only 1 personality in pool, or tried 10 times, accept it
-                if (pool.length === 1 || attempts > 10) break;
-                
-            } while (newPersonality === lastSelected);
-            
-            selectedPersonality = newPersonality;
+            // Pick random from available pool
+            const randomIndex = Math.floor(Math.random() * availablePool.length);
+            selectedPersonality = availablePool[randomIndex];
             
             // Store this selection for next time
             sessionStorage.setItem('lastSelectedPersonality', selectedPersonality);
             
-            console.log(`✓ Selected ${difficulty} difficulty`);
-            console.log(`Previous: ${lastSelected || 'None'}`);
-            console.log(`Current: ${selectedPersonality}`);
-            console.log(`Avoided repetition: ${lastSelected === selectedPersonality ? 'No (same)' : 'Yes (different)'}`);
+            console.log(`═══════════════════════════════════`);
+            console.log(`Difficulty: ${difficulty}`);
+            console.log(`Full pool: [${pool.join(', ')}]`);
+            console.log(`Last selected: ${lastSelected || 'None'}`);
+            console.log(`Available pool: [${availablePool.join(', ')}]`);
+            console.log(`NEW SELECTION: ${selectedPersonality}`);
+            console.log(`═══════════════════════════════════`);
             
             // Scroll to start button smoothly
             setTimeout(() => {
@@ -4378,4 +4381,3 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
