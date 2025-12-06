@@ -4354,8 +4354,8 @@ function saveAdminData() {
 
 // Admin password (SHA-256 hash of "gempundit123")
 // To change password, generate new hash at: https://emn178.github.io/online-tools/sha256.html
-const ADMIN_PASSWORD_HASH = 'ea0997f9655a4a3652abf97759da675a146f86d33018ecd5034d616fd1423bc1'; // "admin"
-// https://emn178.github.io/online-tools/sha256.html   
+const ADMIN_PASSWORD_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918'; // "admin"
+
 // Check if admin is logged in
 function isAdminLoggedIn() {
     const session = sessionStorage.getItem('gp_admin_session');
