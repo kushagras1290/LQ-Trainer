@@ -34,12 +34,12 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 # Initialize OpenAI client
 openai_client = openai.OpenAI(api_key=OPENAI_API_KEY)
 
-# Storage for sessions and reports
+# Storage for sessions and reports - PERSISTENT DISK
 sessions = {}
-reports_dir = Path("reports")
-reports_dir.mkdir(exist_ok=True)
-sessions_dir = Path("sessions_data")  # Persist sessions to survive worker restarts
-sessions_dir.mkdir(exist_ok=True)
+reports_dir = Path("/var/data/reports")
+reports_dir.mkdir(exist_ok=True, parents=True)
+sessions_dir = Path("/var/data/sessions_data")  # Persist sessions to survive worker restarts
+sessions_dir.mkdir(exist_ok=True, parents=True)
 
 import pickle
 
@@ -6060,9 +6060,9 @@ def setup_pdf_with_unicode():
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.set_margins(left=15, top=15, right=15)
     
-    # Check for local font first (bundled with app)
-    local_font = Path("fonts/NotoSans-Regular.ttf")
-    local_font_bold = Path("fonts/NotoSans-Bold.ttf")
+    # Check for local font first (bundled with app on persistent disk)
+    local_font = Path("/var/data/fonts/NotoSans-Regular.ttf")
+    local_font_bold = Path("/var/data/fonts/NotoSans-Bold.ttf")
     
     # Try local bundled font
     if local_font.exists():
@@ -6100,8 +6100,8 @@ def setup_pdf_with_unicode():
 
 def download_fonts():
     """Download Noto Sans font for Unicode support (run once on startup)"""
-    fonts_dir = Path("fonts")
-    fonts_dir.mkdir(exist_ok=True)
+    fonts_dir = Path("/var/data/fonts")
+    fonts_dir.mkdir(exist_ok=True, parents=True)
     
     font_file = fonts_dir / "NotoSans-Regular.ttf"
     if font_file.exists():
