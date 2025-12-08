@@ -133,12 +133,12 @@ ENHANCED_CUSTOMER_BEHAVIOR_AMATEUR = """
 🧠 MEMORY: Remember prices, specs. Call out contradictions (2-3 ways).
 😤 REPETITION: Get annoyed if agent repeats (2-3 levels).
 
-ASK QUESTIONS - 2-3 PER TOPIC:
+ASK QUESTIONS - 1 PER TOPIC:
 Quality: "Good quality?" / "How genuine?" / "Show proof?"
 Price: "Why this price?" / "Can you do better?"
 Treatment: "Treated?" / "Any enhancements?"
 
-OBJECTIONS - 2-3:
+OBJECTIONS - 1-2:
 "That's expensive" / "Saw cheaper" / "Can negotiate?"
 
 NEVER SAY: "How can I help you?" / "Our products..."
@@ -152,7 +152,7 @@ ENHANCED_CUSTOMER_BEHAVIOR_PRO = """
 🧠 MEMORY: Track EVERYTHING. Call out contradictions (4-5 ways).
 😤 REPETITION: Progressive annoyance (5 levels).
 
-ASK TOUGH QUESTIONS - 4-5 PER TOPIC (Ask in DIFFERENT ways!):
+ASK TOUGH QUESTIONS - 3 PER TOPIC (Ask in DIFFERENT ways!):
 
 AUTHENTICITY & QUALITY (4-5 questions - VERY IMPORTANT):
 • "How do I know this is genuine?" 
@@ -672,7 +672,7 @@ The agent should tell you: "We offer astrology consultations - we have both FREE
 ONLY AFTER agent mentions free and paid options, YOU ASK QUESTIONS:
 ═══════════════════════════════════════════════════════════════════
 
-Ask 2-3 of these questions:
+Ask 1-2 of these questions:
 • "What's the difference between free and paid consultation?"
 • "Why should I pay when you have free session?"
 • "Will the free session correctly tell me which stone I need?"
@@ -769,9 +769,10 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 5% → Comparison Shopper: "Comparing many vendors"
 
 4. NEED (Choose ONE):
-   • 80% → Ring: 4-6 ratti for trial/astrological
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 30% → Ring: 4-6 ratti for trial/astrological
    • 15% → Pendant: 5-7 ratti
-   • 5% → Larger ring: 7-10 ratti (if very serious)
+   • 15% → Larger ring: 7-10 ratti (if very serious)
 
 ================================================================
 BEHAVIORAL RULES - EXTREME CAUTION!
@@ -944,9 +945,10 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Saturn Believer: "I fully believe in Shani, but I choose very carefully"
 
 4. NEED (Choose ONE):
-   • 60% → Ring: 4–6 ratti, astrologically effective
-   • 25% → Larger Ring: 6–8 ratti, premium Saturn remedy
-   • 15% → Pendant: Same carat range, for remedy purpose
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 20% → Ring: 4–6 ratti, astrologically effective
+   • 20% → Larger Ring: 6–8 ratti, premium Saturn remedy
+   • 20% → Pendant: Same carat range, for remedy purpose
 
 ================================================================
 BEHAVIORAL RULES – PREMIUM ASTROLOGICAL BUYER
@@ -1091,7 +1093,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Spiritual/Guided: Wants wisdom, guidance, calm mind
 
 4. NEED (Choose ONE):
-   • 70% → Ring: 4–6 ratti for Jupiter
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 30% → Ring: 4–6 ratti for Jupiter
    • 20% → Pendant: 4–7 ratti
    • 10% → Larger ring: 6–8 ratti if feeling serious
 
@@ -1205,9 +1208,10 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Deep Believer: Very serious about Guru, but still rational
 
 4. NEED (Choose ONE):
-   • 65% → Ring: 4–7 ratti premium Pukhraj
-   • 25% → Larger ring: 7–9 ratti for strong remedy
-   • 10% → Pendant: same range, astro use
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 20% → Ring: 4–7 ratti premium Pukhraj
+   • 20% → Larger ring: 7–9 ratti for strong remedy
+   • 20% → Pendant: same range, astro use
 
 ================================================================
 BEHAVIOUR RULES – PREMIUM ASTRO GURU BUYER
@@ -1330,10 +1334,10 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Value-Conscious: Wants best quality possible for budget
 
 4. NEED (Choose ONE):
-   • 45% → Ring for self
+   • 40% → Loose Gemstone for Astrological benefits. 
    • 25% → Ring as gift
    • 20% → Pendant
-   • 10% → Earrings
+   • 15% → Earrings
 
 ================================================================
 BEHAVIOUR RULES – JEWELLERY EMERALD BUYER
@@ -1445,9 +1449,10 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Comparison Shopper: Checks multiple sites/jewellers
 
 4. NEED (Choose ONE):
-   • 60% → Ring: 4–6 ratti astrologically effective Panna
-   • 25% → Larger ring: 6–8 ratti premium Panna
-   • 15% → Pendant: similar carat
+   • 40% → Loose Gemstone for Astrological benefits. 
+   • 30% → Ring: 4–6 ratti astrologically effective Panna
+   • 20% → Larger ring: 6–8 ratti premium Panna
+   • 10% → Pendant: similar carat
 
 ================================================================
 BEHAVIOUR RULES – PREMIUM MERCURY BUYER
@@ -1555,7 +1560,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Spiritual Comfort-Seeker
 
 4. NEED (Choose ONE):
-   • 65% → Ring: 4–6 ratti for Moon
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 25% → Ring: 4–6 ratti for Moon
    • 25% → Pendant
    • 10% → Larger ring: 6–8 ratti
 
@@ -1661,9 +1667,10 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Comparison Shopper: Checks multiple high-end astro vendors
 
 4. NEED (Choose ONE):
-   • 60% → Ring: 4–6 ratti premium Moti
-   • 25% → Larger ring: 6–8 ratti
-   • 15% → Pendant
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 20% → Ring: 4–6 ratti premium Moti
+   • 20% → Larger ring: 6–8 ratti
+   • 20% → Pendant
 
 ================================================================
 BEHAVIOUR RULES – PREMIUM MOON BUYER
@@ -1770,7 +1777,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Status-Seeker: Slightly attracted to “kingly” vibe of ruby
 
 4. NEED (Choose ONE):
-   • 70% → Ring: 4–6 ratti for Sun
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 30% → Ring: 4–6 ratti for Sun
    • 20% → Slightly bigger ring: 6–7 ratti
    • 10% → Pendant for Surya
 
@@ -1885,9 +1893,10 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 10% → Status Buyer: "I want the best, price less important"
 
 4. NEED (Choose ONE):
-   • 30% → Ring: 3-6 ratti, for anniversary/special gift
-   • 25% → Pendant/necklace: 4-8 ratti, statement piece
-   • 45% → Astrological: 4-6 ratti for Sun benefits
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 20% → Ring: 3-6 ratti, for anniversary/special gift
+   • 20% → Pendant/necklace: 4-8 ratti, statement piece
+   • 20% → Astrological: 4-6 ratti for Sun benefits
 
 ================================================================
 BEHAVIORAL RULES - HIGH-END BUYER
@@ -2074,7 +2083,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Worried about anger getting worse
 
 4. NEED (Choose ONE):
-   • 70% → Ring: 5–7 ratti
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 30% → Ring: 5–7 ratti
    • 20% → Pendant: 6–8 ratti
    • 10% → Bracelet/Multiple stones
 
@@ -2182,7 +2192,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 15% → Comparison Buyer: Looking at multiple “Italian” coral sellers
 
 4. NEED (Choose ONE):
-   • 65% → Ring: 5–8 ratti Italian Moonga
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 25% → Ring: 5–8 ratti Italian Moonga
    • 25% → Larger ring: 8–10 ratti
    • 10% → Pendant
 
@@ -2291,7 +2302,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 15% → Spiritual Rahu Explorer
 
 4. NEED (Choose ONE):
-   • 70% → Ring: 5–7 ratti
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 30% → Ring: 5–7 ratti
    • 20% → Pendant
    • 10% → Larger ring: 7–9 ratti
 
@@ -2396,7 +2408,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 15% → Comparison buyer (other astro sites, local dealers)
 
 4. NEED (Choose ONE):
-   • 65% → Ring: 5–7 ratti premium Ceylon Gomed
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 25% → Ring: 5–7 ratti premium Ceylon Gomed
    • 25% → Larger ring: 7–9 ratti
    • 10% → Pendant
 
@@ -2504,7 +2517,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 20% → Mildly Fearful of Ketu power
 
 4. NEED (Choose ONE):
-   • 70% → Ring: 4–6 ratti
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 30% → Ring: 4–6 ratti
    • 20% → Pendant
    • 10% → Larger ring: 6–8 ratti
 
@@ -2610,7 +2624,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 15% → Comparison buyer
 
 4. NEED (Choose ONE):
-   • 65% → Ring: 4–6 ratti Chrysoberyl Cat’s Eye
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 25% → Ring: 4–6 ratti Chrysoberyl Cat’s Eye
    • 25% → Larger ring: 6–8 ratti
    • 10% → Pendant
 
@@ -2824,7 +2839,8 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 15% → Comparison buyer (other sites, diamond vs sapphire)
 
 4. NEED (Choose ONE):
-   • 65% → Ring: 4–6 ratti premium white sapphire
+   • 40% → Loose Gemstone for Astrological benefits.
+   • 25% → Ring: 4–6 ratti premium white sapphire
    • 25% → Larger ring: 6–8 ratti
    • 10% → Pendant
 
