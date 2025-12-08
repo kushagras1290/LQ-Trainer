@@ -4343,9 +4343,12 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         <!-- Tab 3: Scoring Weights -->
         <div id="content3" class="admin-content" style="display:none;">
             <h2>Adjust Scoring Weights</h2>
-            <p style="color:#666; margin-bottom:20px;">Adjust the importance of each category. Higher = more valuable in final score.</p>
+            <p style="color:#666; margin-bottom:20px;">Adjust the importance of each category. Higher = more valuable in final score. These weights multiply the raw scores to calculate the final overall score.</p>
             <div id="weightControls" style="margin-top:20px;"></div>
-            <button onclick="saveWeights()" style="margin-top:20px; padding:10px 30px; background:#FF6B6B; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">💾 Save Changes</button>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button onclick="saveWeights()" style="padding:10px 30px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">💾 Save Changes</button>
+                <button onclick="resetWeights()" style="padding:10px 30px; background:#FF6B6B; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">🔄 Reset to Default</button>
+            </div>
         </div>
         
         <!-- Tab 4: Custom Personalities -->
@@ -4503,8 +4506,9 @@ function saveAdminData() {
 // Admin password (SHA-256 hash of "gempundit123")
 // To change password, generate new hash at: https://emn178.github.io/online-tools/sha256.html
 const ADMIN_PASSWORD_HASH = 'fb956316149bffc12feafd705888552fd25f17baecad35bf5e17b1d05dffe985'; // "admin"
+
 //https://emn178.github.io/online-tools/sha256.html
-//ADMIN PASSWORD MATE
+//ADMIN PASSWORD
 
 // Check if admin is logged in
 function isAdminLoggedIn() {
@@ -4655,10 +4659,43 @@ async function loadPerformance() {
         
         const sessions = data.sessions || [];
         
+        // Calculate statistics
+        const completedSessions = sessions.filter(s => s.status === 'completed');
+        const avgScore = completedSessions.length > 0 
+            ? (completedSessions.reduce((sum, s) => sum + (s.score || 0), 0) / completedSessions.length).toFixed(1)
+            : 0;
+        const highestScore = completedSessions.length > 0
+            ? Math.max(...completedSessions.map(s => s.score || 0))
+            : 0;
+        
         // Sort by date (newest first)
         sessions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         
-        let html = '<div class="performance-row performance-header"><div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div></div>';
+        let html = '';
+        
+        // Statistics cards
+        if (sessions.length > 0) {
+            html += `<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:15px; margin-bottom:25px;">
+                <div style="background:#f0f9ff; padding:20px; border-radius:10px; border-left:4px solid #3b82f6;">
+                    <div style="font-size:28px; font-weight:700; color:#1e40af;">${sessions.length}</div>
+                    <div style="color:#64748b; margin-top:5px;">Total Sessions</div>
+                </div>
+                <div style="background:#f0fdf4; padding:20px; border-radius:10px; border-left:4px solid #22c55e;">
+                    <div style="font-size:28px; font-weight:700; color:#15803d;">${completedSessions.length}</div>
+                    <div style="color:#64748b; margin-top:5px;">Completed</div>
+                </div>
+                <div style="background:#fef3c7; padding:20px; border-radius:10px; border-left:4px solid #f59e0b;">
+                    <div style="font-size:28px; font-weight:700; color:#b45309;">${avgScore}</div>
+                    <div style="color:#64748b; margin-top:5px;">Average Score</div>
+                </div>
+                <div style="background:#fce7f3; padding:20px; border-radius:10px; border-left:4px solid #ec4899;">
+                    <div style="font-size:28px; font-weight:700; color:#be185d;">${highestScore}</div>
+                    <div style="color:#64748b; margin-top:5px;">Highest Score</div>
+                </div>
+            </div>`;
+        }
+        
+        html += '<div class="performance-row performance-header"><div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div></div>';
         
         if (sessions.length === 0) {
             html += '<div style="padding:40px; text-align:center; color:#999;">📭 No training sessions yet. Complete a session to see data here.</div>';
@@ -4845,7 +4882,46 @@ function updateWeight(key, val) {
 // Save weights
 function saveWeights() {
     saveAdminData();
-    alert('Scoring weights saved successfully!');
+    
+    // Show summary of current weights
+    let summary = '✅ Scoring weights saved successfully!\n\nCurrent weights:\n';
+    const categories = {
+        opening: 'Opening',
+        needDiscovery: 'Need Discovery',
+        budgetQualification: 'Budget Qualification',
+        buyingReadiness: 'Buying Readiness',
+        accuracy: 'Accuracy & Knowledge',
+        objectionHandling: 'Objection Handling',
+        professionalism: 'Professionalism',
+        closing: 'Closing & Handoff'
+    };
+    
+    for (const [key, label] of Object.entries(categories)) {
+        summary += `• ${label}: ${adminState.weights[key].toFixed(1)}x\n`;
+    }
+    
+    alert(summary);
+}
+
+// Reset weights to default
+function resetWeights() {
+    const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\nThis will restore:\n• Opening: 1.0x\n• Need Discovery: 1.5x\n• Budget Qualification: 2.0x\n• Buying Readiness: 1.0x\n• Accuracy & Knowledge: 1.5x\n• Objection Handling: 1.2x\n• Professionalism: 1.0x\n• Closing & Handoff: 1.3x');
+    
+    if (confirm) {
+        adminState.weights = {
+            opening: 1.0,
+            needDiscovery: 1.5,
+            budgetQualification: 2.0,
+            buyingReadiness: 1.0,
+            accuracy: 1.5,
+            objectionHandling: 1.2,
+            professionalism: 1.0,
+            closing: 1.3
+        };
+        saveAdminData();
+        loadWeights();
+        alert('✅ Weights reset to default values!');
+    }
 }
 
 // Save custom personality
@@ -4856,20 +4932,51 @@ function saveCustom() {
     const budget = document.getElementById('customBudget').value.trim();
     const prompt = document.getElementById('customPrompt').value.trim();
     
-    if (!id || !name || !stone || !budget || !prompt) {
-        alert('Please fill in all fields!');
+    // Validation
+    if (!id) {
+        alert('⚠️ Please enter a personality ID (e.g., diamond_amateur)');
+        document.getElementById('customId').focus();
         return;
+    }
+    if (!name) {
+        alert('⚠️ Please enter a name (e.g., Diamond - Amateur)');
+        document.getElementById('customName').focus();
+        return;
+    }
+    if (!stone) {
+        alert('⚠️ Please enter a gemstone name (e.g., Diamond)');
+        document.getElementById('customStone').focus();
+        return;
+    }
+    if (!budget) {
+        alert('⚠️ Please enter a budget range (e.g., ₹1,00,000 - ₹10,00,000)');
+        document.getElementById('customBudget').focus();
+        return;
+    }
+    if (!prompt || prompt.length < 50) {
+        alert('⚠️ Please enter a detailed system prompt (at least 50 characters)');
+        document.getElementById('customPrompt').focus();
+        return;
+    }
+    
+    // Check if ID already exists
+    if (personalities[id]) {
+        const overwrite = confirm(`⚠️ Personality "${id}" already exists. Overwrite it?`);
+        if (!overwrite) return;
     }
     
     const custom = {
         id: id,
         name: name,
         stone_english: stone,
+        stone_hindi: stone, // Can be customized
+        planet: 'Custom',
         budget: budget,
         system_prompt: prompt,
         voice: 'alloy',
         color: '#FF6B6B',
         difficulty: 'Custom',
+        description: `Custom personality - ${stone}`,
         emoji: '⭐'
     };
     
@@ -4881,7 +4988,7 @@ function saveCustom() {
     customs[custom.id] = custom;
     localStorage.setItem('gp_custom_personalities', JSON.stringify(customs));
     
-    alert(`Custom personality "${name}" saved!\n\nIMPORTANT: Manually add "${id}" to the personality arrays in code to make it selectable.`);
+    alert(`✅ Custom personality "${name}" saved successfully!\n\n📝 Personality ID: ${id}\n\n⚠️ To make it selectable:\n1. Add "${id}" to personality arrays in code\n2. Restart the application`);
     
     // Clear form
     document.getElementById('customId').value = '';
@@ -4889,12 +4996,31 @@ function saveCustom() {
     document.getElementById('customStone').value = '';
     document.getElementById('customBudget').value = '';
     document.getElementById('customPrompt').value = '';
+    
+    // Reload personalities tab to show new one
+    loadPersonalities();
 }
 
 // View report (simple for now)
 // Initialize admin on load
 window.addEventListener('load', function() {
     loadAdminData();
+    
+    // Load custom personalities from localStorage
+    try {
+        const customs = JSON.parse(localStorage.getItem('gp_custom_personalities') || '{}');
+        for (const [id, personality] of Object.entries(customs)) {
+            if (!personalities[id]) {
+                personalities[id] = personality;
+            }
+        }
+        if (Object.keys(customs).length > 0) {
+            console.log(`Loaded ${Object.keys(customs).length} custom personalities`);
+        }
+    } catch (e) {
+        console.error('Error loading custom personalities:', e);
+    }
+    
     console.log('Admin panel initialized');
 });
 </script>
