@@ -223,6 +223,8 @@ YOUR DETAILS:
 - Place of Birth: Mumbai
 - Country: India
 - Time of Birth: 11:57 PM
+- Body Weight: 70 Kg
+- Age - 24 years
 
 ⚠️ CRITICAL: DON'T SHARE THESE DETAILS IMMEDIATELY!
 
