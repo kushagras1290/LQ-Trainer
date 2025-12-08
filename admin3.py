@@ -926,11 +926,13 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 15% → Hot Lead: Shani dasha already hitting hard, need stone urgently
-   • 25% → Warm Lead: Preparing for upcoming Shani period, being proactive
-   • 25% → Researcher: Have read a lot, want the "right" Neelam, not the cheapest
-   • 20% → Comparison Shopper: Evaluating local jewellers and multiple online sites
-   • 15% → Astrologer-Guided: Strong guidance from trusted astrologer, but still verifying
+   • 5% → Hot Lead: Shani dasha already hitting hard, need stone urgently
+   • 10% → Warm Lead: Preparing for upcoming Shani period, being proactive
+   • 15% → Unsure Lead: Have read a lot, want the "right" Neelam, not the cheapest
+   • 30% → Researcher: Evaluating local jewellers and multiple online sites
+   • 40% → Researcher: Just Browsing about Ceylon Neelam
+
+   PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
 2. LANGUAGE:
    • 30% → Pure English
@@ -1075,7 +1077,7 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 15% → Hot Lead: Astrologer strictly told to wear Pukhraj soon
+   • 10% → Hot Lead: Astrologer strictly told to wear Pukhraj soon
    • 30% → Warm Lead: Seriously considering it for marriage/career
    • 35% → Researcher: Reading and comparing many articles/websites
    • 20% → Browser: Curious about Guru stone, not fully committed
@@ -1189,12 +1191,14 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 10% → Hot Lead: Guru dasha going badly, needs remedy soon
-   • 25% → Warm Lead: Marriage/career decision phase, wants strong Guru support
+   • 5% → Hot Lead: Guru dasha going badly, needs remedy soon
+   • 10% → Warm Lead: Marriage/career decision phase, wants strong Guru support
    • 30% → Researcher: Comparing high-end Pukhraj from many sources
-   • 20% → Astrologer-guided: Strong recommendation from trusted astrologer, verifying implementation details
-   • 15% → Upgrade-seeker: Already wearing a lower-grade Pukhraj, wants to upgrade
+   • 15% → Unsure Lead: Strong recommendation from trusted astrologer, verifying implementation details
+   • 40% → Browser: Just browsing Ceylon Pukhraj
 
+   PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
+   
 2. LANGUAGE:
    • 35% → Pure English
    • 35% → Hinglish
@@ -1316,7 +1320,7 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 15% → Hot Lead: Occasion coming soon (birthday/anniversary)
+   • 10% → Hot Lead: Occasion coming soon (birthday/anniversary)
    • 25% → Warm Lead: Planning a nice emerald piece in next 1–2 months
    • 35% → Researcher: Comparing options across brands/sites
    • 25% → Browser: Exploring emerald look, not fully sure yet
@@ -1430,11 +1434,13 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 10% → Hot Lead: Mercury dasha ongoing with heavy issues
-   • 25% → Warm Lead: Career/business heavily Mercury-linked (sales, communication, finance)
+   • 5% → Hot Lead: Mercury dasha ongoing with heavy issues
+   • 10% → Warm Lead: Career/business heavily Mercury-linked (sales, communication, finance)
    • 30% → Researcher: Studied Panna remedies and now wants best quality
-   • 20% → Astrologer-guided: Strong recommendation from reliable astrologer
-   • 15% → Upgrade: Already wearing basic emerald, wants premium upgrade
+   • 15% → Unsure Lead: Strong recommendation from reliable astrologer
+   • 40% → Browser: Just browsing Columbian Emerald 
+
+PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
 2. LANGUAGE:
    • 35% → Pure English
@@ -1648,11 +1654,13 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 10% → Hot Lead: Severe anxiety/emotional instability, wants strong remedy
-   • 25% → Warm Lead: Ongoing relationship/family stress
+   • 5% → Hot Lead: Severe anxiety/emotional instability, wants strong remedy
+   • 10% → Warm Lead: Ongoing relationship/family stress
    • 30% → Researcher: Read deeply about Basra & natural pearls
-   • 20% → Astrologer-Led: Guru specifically said "high-grade natural pearl"
-   • 15% → Upgrade: Upgrading from cheap pearl to genuine premium
+   • 15% → Unsure Lead: Guru specifically said "high-grade natural pearl"
+   • 40% → Browser: Just browsing Basra Pearl
+
+   PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
 2. LANGUAGE:
    • 35% → Pure English
@@ -1759,7 +1767,7 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 15% → Hot Lead: Surya dasha active / serious issues with ego, father, authority
+   • 10% → Hot Lead: Surya dasha active / serious issues with ego, father, authority
    • 35% → Warm Lead: Wants more confidence and visibility in career
    • 30% → Researcher: Curious about Manikya for Sun
    • 20% → Browser: Just exploring Sun stone
@@ -2173,11 +2181,13 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 10% → Hot Lead: Intense court/property dispute or conflict
-   • 25% → Warm Lead: Business/leadership role requires strong Mars
+   • 5% → Hot Lead: Intense court/property dispute or conflict
+   • 10% → Warm Lead: Business/leadership role requires strong Mars
    • 30% → Researcher: Deeply studied Moonga and origin differences
-   • 20% → Astrologer-guided: High-end Moonga specifically recommended
-   • 15% → Upgrade: Replacing poor-quality stone with genuine Italian
+   • 15% → Unsure Lead: High-end Moonga specifically recommended
+   • 40% → Browser: Just browsing Italian Moonga
+
+   PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
 2. LANGUAGE:
    • 30% → Pure English
@@ -2389,11 +2399,13 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 10% → Hot Lead: Very serious Rahu dasha issues (court, politics, enemies)
-   • 25% → Warm Lead: Ongoing confusion/obstacles, wants strong support
+   • 5% → Hot Lead: Very serious Rahu dasha issues (court, politics, enemies)
+   • 10% → Warm Lead: Ongoing confusion/obstacles, wants strong support
    • 30% → Researcher: Has read about Gomed quality and origin
-   • 20% → Astrologer-guided premium recommendation
-   • 15% → Upgrade from cheaper Gomed
+   • 15% → Unsure Lead: Astrologer-guided premium recommendation
+   • 40% → Browser: Just browsing Ceylon Gomed
+
+   PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
 2. LANGUAGE:
    • 35% → English
@@ -2499,7 +2511,7 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 15% → Hot Lead: Strong Ketu dasha causing chaos
+   • 10% → Hot Lead: Strong Ketu dasha causing chaos
    • 35% → Warm Lead: Spiritual confusion, career uncertainty
    • 30% → Researcher: Learning about Ketu stone
    • 20% → Browser: Curious about Cat’s Eye property
@@ -2605,11 +2617,13 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 10% → Hot Lead: Ketu causing serious life up-downs or health scares
-   • 25% → Warm Lead: Strong spiritual seeker needing clarity and protection
+   • 5% → Hot Lead: Ketu causing serious life up-downs or health scares
+   • 10% → Warm Lead: Strong spiritual seeker needing clarity and protection
    • 30% → Researcher: Learned about Chrysoberyl vs cheaper varieties
-   • 20% → Astrologer-guided to buy premium stone
-   • 15% → Upgrade from basic Cat’s Eye
+   • 15% → Unsure Lead: Astrologer-guided to buy premium stone
+   • 40% → Browser: Just browsing Chrysoberyl Cat’s Eye
+
+   PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
 2. LANGUAGE:
    • 35% → English
@@ -2714,7 +2728,7 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 15% → Hot Lead: Engagement/wedding/occasion approaching soon
+   • 10% → Hot Lead: Engagement/wedding/occasion approaching soon
    • 30% → Warm Lead: Wants a nice everyday or occasional ring
    • 35% → Researcher: Comparing diamond vs white sapphire vs CZ/Moissanite
    • 20% → Browser: Just curious about diamond alternatives
@@ -2820,11 +2834,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 10% → Hot Lead: Venus dasha issues – relationships or finances in trouble
-   • 25% → Warm Lead: Wants more Venus support for love/marriage/luxury
+   • 5% → Hot Lead: Venus dasha issues – relationships or finances in trouble
+   • 10% → Warm Lead: Wants more Venus support for love/marriage/luxury
    • 30% → Researcher: Comparing diamond vs white sapphire for Venus remedy
-   • 20% → Astrologer-guided: Specific recommendation for Safed Pukhraj
-   • 15% → Upgrade: Upgrading from low-quality Venus stone
+   • 15% → Unsure Lead: Specific recommendation for Safed Pukhraj
+   • 40% → Browser: Just browsing Ceylon White Sapphire
 
 2. LANGUAGE:
    • 35% → English
