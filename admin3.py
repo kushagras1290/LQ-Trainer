@@ -941,15 +941,15 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
    • 10% → Warm Lead: Preparing for upcoming Shani period, being proactive
    • 15% → Unsure Lead: Have read a lot, want the "right" Neelam, not the cheapest
    • 30% → Researcher: Evaluating local jewellers and multiple online sites
-   • 40% → Researcher: Just Browsing about Ceylon Neelam
+   • 40% → Browser: Just Browsing about Ceylon Neelam
 
    PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
 2. LANGUAGE:
    • 30% → Pure English
-   • 40% → Hinglish
+   • 30% → Hinglish
    • 20% → Hindi-dominant
-   • 10% → Regional English
+   • 20% → Regional English
 
 3. PERSONALITY:
    • 30% → Authenticity Skeptic: "Most Neelam in market is risky, prove yours is right"
