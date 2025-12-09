@@ -3735,11 +3735,14 @@ HTML_PAGE = r"""
     <audio id="remoteAudio" autoplay></audio>
     
     <script>
-        const personalities = ###PERSONALITIES_DATA###;
+        window.personalities = ###PERSONALITIES_DATA###;
+        const personalities = window.personalities;
         
-        // Group personalities by difficulty
-        const amateurPersonalities = Object.keys(personalities).filter(key => key.includes('amateur'));
-        const proPersonalities = Object.keys(personalities).filter(key => key.includes('pro'));
+        // Group personalities by difficulty (make them global for admin panel)
+        window.amateurPersonalities = Object.keys(personalities).filter(key => key.includes('amateur'));
+        window.proPersonalities = Object.keys(personalities).filter(key => key.includes('pro'));
+        const amateurPersonalities = window.amateurPersonalities;
+        const proPersonalities = window.proPersonalities;
         
         // Debug logging
         console.log('=== Personality System Initialized ===');
@@ -4666,7 +4669,7 @@ function saveAdminData() {
 
 // Admin password (SHA-256 hash of "gempundit123")
 // To change password, generate new hash at: https://emn178.github.io/online-tools/sha256.html
-const ADMIN_PASSWORD_HASH = '32cab76c3c616f483bd45ea9df821a0733743e512a97ef30625096101c9123d5'; // "admin"
+const ADMIN_PASSWORD_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d'; // "admin"
 
 // Check if admin is logged in
 function isAdminLoggedIn() {
@@ -4867,10 +4870,10 @@ async function loadPerformance() {
                 
                 // Color coding for grades
                 const gradeColor = 
-                    grade === 'A+' || grade === 'A' ? '#4CAF50' :
-                    grade === 'B+' || grade === 'B' ? '#8BC34A' :
-                    grade === 'C+' || grade === 'C' ? '#FF9800' :
-                    grade === 'D+' || grade === 'D' ? '#FF5722' :
+                    grade === 'A' || grade === 'A-' ? '#4CAF50' :
+                    grade === 'B+' || grade === 'B' || grade === 'B-' ? '#8BC34A' :
+                    grade === 'C+' || grade === 'C' || grade === 'C-' ? '#FF9800' :
+                    grade === 'D+' || grade === 'D' || grade === 'D-' ? '#FF5722' :
                     '#999';
                 
                 const statusBadge = status === 'completed' ? 
@@ -4965,20 +4968,31 @@ async function exportExcel() {
 
 // Load personalities toggles
 function loadPersonalities() {
+    // Use window globals to ensure access across scopes
+    const amateurPersonalities = window.amateurPersonalities || [];
+    const proPersonalities = window.proPersonalities || [];
+    const personalities = window.personalities || {};
+    
     const all = [...amateurPersonalities, ...proPersonalities];
     let html = '';
     
-    all.forEach(id => {
-        const p = personalities[id];
-        const enabled = !adminState.disabled.has(id);
-        html += `<div class="toggle-box">
-            <div>
-                <div style="font-weight:600;">${p.name}</div>
-                <div style="font-size:12px; color:#666; margin-top:4px;">${p.stone_english} • ${p.difficulty} • ${p.budget}</div>
-            </div>
-            <div class="toggle-switch ${enabled ? 'on' : ''}" onclick="togglePersonality('${id}')"></div>
-        </div>`;
-    });
+    if (all.length === 0) {
+        html = '<div style="padding:20px; text-align:center; color:#999;">No personalities found. Please refresh the page.</div>';
+    } else {
+        all.forEach(id => {
+            const p = personalities[id];
+            if (p) {
+                const enabled = !adminState.disabled.has(id);
+                html += `<div class="toggle-box">
+                    <div>
+                        <div style="font-weight:600;">${p.name}</div>
+                        <div style="font-size:12px; color:#666; margin-top:4px;">${p.stone_english} • ${p.difficulty} • ${p.budget}</div>
+                    </div>
+                    <div class="toggle-switch ${enabled ? 'on' : ''}" onclick="togglePersonality('${id}')"></div>
+                </div>`;
+            }
+        });
+    }
     
     document.getElementById('personalityToggles').innerHTML = html;
 }
@@ -4996,6 +5010,9 @@ function togglePersonality(id) {
 
 // Get active personalities (filtered by disabled list)
 function getActivePersonalities() {
+    const amateurPersonalities = window.amateurPersonalities || [];
+    const proPersonalities = window.proPersonalities || [];
+    
     return {
         amateur: amateurPersonalities.filter(p => !adminState.disabled.has(p)),
         pro: proPersonalities.filter(p => !adminState.disabled.has(p))
@@ -5084,6 +5101,8 @@ function resetWeights() {
 
 // Save custom personality
 function saveCustom() {
+    const personalities = window.personalities || {};
+    
     const id = document.getElementById('customId').value.trim();
     const name = document.getElementById('customName').value.trim();
     const stone = document.getElementById('customStone').value.trim();
@@ -5140,6 +5159,7 @@ function saveCustom() {
     
     // Add to personalities object
     personalities[custom.id] = custom;
+    window.personalities[custom.id] = custom;
     
     // Save to localStorage
     const customs = JSON.parse(localStorage.getItem('gp_custom_personalities') || '{}');
@@ -5166,10 +5186,12 @@ window.addEventListener('load', function() {
     
     // Load custom personalities from localStorage
     try {
+        const personalities = window.personalities || {};
         const customs = JSON.parse(localStorage.getItem('gp_custom_personalities') || '{}');
         for (const [id, personality] of Object.entries(customs)) {
             if (!personalities[id]) {
                 personalities[id] = personality;
+                window.personalities[id] = personality;
             }
         }
         if (Object.keys(customs).length > 0) {
@@ -6243,10 +6265,8 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
                 "closing_handoff": 0
             }
         
-        # Assign grade letter
-        if overall_score >= 95:
-            grade = "A+"
-        elif overall_score >= 90:
+        # Assign grade letter (Toned down - easier grading)
+        if overall_score >= 90:
             grade = "A"
         elif overall_score >= 85:
             grade = "A-"
@@ -7143,3 +7163,5 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
+//end
