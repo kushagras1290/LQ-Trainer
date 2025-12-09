@@ -6101,8 +6101,9 @@ Return JSON:
         "specs_mentioned": "<exact quote of specs agent provided>"
     }},
     "handoff": {{
+        "personal_details_given": <true if customer provided name AND date of birth (or other birth details), false otherwise>,
         "customer_response": "<exact last thing customer said before conversation ended>",
-        "offered": <true ONLY if customer's final response EXACTLY matches one of these 6 phrases: "Okay, please have them call me" OR "Sure, when can I expect a call?" OR "Alright, share details on WhatsApp/email too" OR "Yes, please connect me" OR "Great, what time will they contact me?" OR "Okay, please have them reach out". If customer said ANYTHING else, mark as false. Simple as that.>
+        "offered": <true ONLY if: (1) customer said one of the 6 handoff phrases AND (2) personal_details_given=true (customer already provided name and DOB). If customer said one of the 6 phrases but hasn't given personal details yet, mark as false - they're just agreeing to share info, not accepting handoff>
     }},
     "red_flags": {{
         "rude_language": ["<exact quotes of any rude/dismissive language>"],
@@ -6110,9 +6111,11 @@ Return JSON:
     }}
 }}
 
-CRITICAL HANDOFF DETECTION - SIMPLE RULE:
+CRITICAL HANDOFF DETECTION - SIMPLE RULE WITH ONE CONDITION:
 
-Handoff happened = true ONLY if customer said one of these 6 EXACT phrases:
+Handoff happened = true ONLY if BOTH conditions met:
+1. Customer said one of the 6 handoff phrases
+2. Customer already gave personal details (name AND date of birth)
 
 ✅ THE 6 HANDOFF PHRASES:
 1. "Okay, please have them call me"
@@ -6122,43 +6125,59 @@ Handoff happened = true ONLY if customer said one of these 6 EXACT phrases:
 5. "Great, what time will they contact me?"
 6. "Okay, please have them reach out"
 
+⚠️ CRITICAL: FOR ASTRO HANDOFFS - PERSONAL DETAILS MUST BE GIVEN FIRST
+- If customer says "Sure" or one of the 6 phrases BEFORE giving name/DOB → NOT a handoff (just agreeing to share details)
+- If customer says one of the 6 phrases AFTER giving name/DOB → IS a handoff (accepting astro consultation)
+
 ❌ ANYTHING ELSE = NO HANDOFF (offered=false):
 - "Wait, I still have some questions first"
 - "Let me think about it"
-- "Sure, my name is Rajesh..." (giving details, not accepting handoff)
+- "Sure, my name is Rajesh..." (giving details, not accepting handoff yet)
 - "Okay, makes sense" (acknowledging info, not accepting handoff)
 - "Can you tell me more?"
 - Any other phrase not in the 6 above
 
-SIMPLE LOGIC:
-- Check customer's response
-- Does it match one of the 6 phrases above? → offered=true
-- Does it NOT match? → offered=false
-- That's it. Don't overthink it.
+⚠️ AI CUSTOMER BEHAVIOR (for context):
+- SALES HANDOFF: AI will say one of the 6 phrases only 25% of the time (declines 75%)
+- ASTRO HANDOFF: AI will say one of the 6 phrases 100% of the time AFTER giving personal details (always accepts)
+
+DETECTION LOGIC:
+1. Check if customer gave personal details (name AND DOB)
+2. Check if customer said one of the 6 phrases
+3. If BOTH true → offered=true
+4. If either false → offered=false
 
 EXAMPLES:
 
-✅ HANDOFF = TRUE:
+❌ NOT A HANDOFF (Said phrase but no personal details yet):
+- Agent: "May I know your name and date of birth so I can arrange an astro session?"
+- Customer: "Sure, my name is Rajesh Kumar."
+- Result: personal_details_given=false (no DOB yet), offered=false
+
+❌ NOT A HANDOFF (Gave details but didn't say handoff phrase):
+- Agent: "Thank you. Our astrologer will contact you."
+- Customer: "Why do you need my personal details?"
+- Result: personal_details_given=true, but customer didn't say handoff phrase, offered=false
+
+✅ HANDOFF = TRUE (Gave details AND said handoff phrase):
+- Customer already gave: "My name is Rajesh Kumar. My date of birth is 15/3/1989."
+- Agent: "Thank you. Our astrologer will contact you tomorrow."
 - Customer: "Okay, please have them call me"
-- Result: offered=true
+- Result: personal_details_given=true, customer said handoff phrase, offered=true
 
-✅ HANDOFF = TRUE:
+✅ HANDOFF = TRUE (Gave details AND said handoff phrase):
+- Customer already gave: "My name is Priya. DOB is 20/5/1992."
+- Agent: "Our astrologer will reach out to you."
 - Customer: "Sure, when can I expect a call?"
-- Result: offered=true
+- Result: personal_details_given=true, customer said handoff phrase, offered=true
 
-❌ HANDOFF = FALSE:
+❌ HANDOFF = FALSE (Decline phrase):
+- Customer gave details
+- Agent: "Our astrologer will contact you"
 - Customer: "Wait, I still have some questions first"
-- Result: offered=false
+- Result: offered=false (not one of the 6 acceptance phrases)
 
-❌ HANDOFF = FALSE:
-- Customer: "Sure, my name is Rajesh Kumar. By the way, why do you need my date of birth?"
-- Result: offered=false (not one of the 6 phrases)
-
-❌ HANDOFF = FALSE:
-- Customer: "Okay, makes sense. My date of birth is 15/3/1989."
-- Result: offered=false (not one of the 6 phrases)
-
-CRITICAL: Only the 6 phrases above count as handoff. Everything else = no handoff.
+CRITICAL: For handoff to be true, customer must have given personal details (name AND DOB) AND said one of the 6 handoff phrases.
 
 CRITICAL: Every field must be a direct quote from the transcript or marked as NOT MENTIONED/NOT REVEALED."""
 
@@ -6220,12 +6239,13 @@ Score each category 0-100 based STRICTLY on the facts above:
    - Score: 0 if "I don't care", 20 if rude, 60 if unprofessional, 90 if professional
 
 6. **Closing & Handoff (0-100)**:
-   - Handoff happened: {facts.get('handoff', {}).get('offered', False)} (true only if customer said one of the 6 handoff phrases)
+   - Personal details given: {facts.get('handoff', {}).get('personal_details_given', False)} (name AND DOB provided)
+   - Handoff happened: {facts.get('handoff', {}).get('offered', False)} (true only if customer said one of the 6 handoff phrases AFTER giving personal details)
    - Customer response: {facts.get('handoff', {}).get('customer_response', 'NOT RESPONDED')}
    - Budget discovered: {facts.get('customer_requirements', {}).get('budget_statement') != 'NOT REVEALED'}
    - Purpose known: {facts.get('customer_requirements', {}).get('purpose') != 'NOT MENTIONED'}
    - Questions answered: {len([q for q in facts.get('customer_questions', []) if q.get('agent_answer') != 'NOT ANSWERED'])} of {len(facts.get('customer_questions', []))}
-   - Score: If handoff happened (customer said one of the 6 phrases), score based on qualification criteria. If no handoff, score based on conversation quality and next steps
+   - Score: If handoff happened (personal details given + customer said handoff phrase), score based on qualification. If customer said handoff phrase but no personal details, mark as premature. If no handoff, score based on conversation quality
 
 Return JSON with scores (most reps score 40-60, only excellent score 70+):
 {{
@@ -6255,7 +6275,8 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "preferences": "<from facts.customer_requirements>"
     }},
     "handoff_qualification": {{
-        "handoff_offered": <from facts.handoff.offered (true only if customer said one of the 6 handoff phrases)>,
+        "personal_details_given": <from facts.handoff.personal_details_given (true if customer provided name AND DOB)>,
+        "handoff_offered": <from facts.handoff.offered (true only if customer said handoff phrase AND gave personal details)>,
         "customer_response": "<from facts.handoff.customer_response>",
         "criteria_met": {{
             "budget_discovered": <true if budget != 'NOT REVEALED'>,
@@ -6263,7 +6284,7 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
             "questions_answered": <true if no unanswered questions>
         }},
         "total_criteria_met": <count true values>,
-        "analysis": "<If handoff happened (customer said one of the 6 phrases), analyze if qualification criteria were met. If no handoff (customer said something else), explain what they said instead.>"
+        "analysis": "<If handoff happened (customer said handoff phrase after giving details), analyze qualification. If customer said handoff phrase but no personal details given, flag as premature/error. If no handoff, explain what customer said instead.>"
     }},
     "customer_profile": {{}},
     "customer_persona": {{}},
