@@ -3740,6 +3740,21 @@ HTML_PAGE = r"""
         window.personalities = ###PERSONALITIES_DATA###;
         const personalities = window.personalities;
         
+        // Generate or retrieve unique device ID for privacy
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('gp_device_id');
+            if (!deviceId) {
+                // Generate unique device ID
+                deviceId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('gp_device_id', deviceId);
+                console.log('🆔 New device ID created:', deviceId);
+            }
+            return deviceId;
+        }
+        
+        const DEVICE_ID = getDeviceId();
+        console.log('🔒 Device ID:', DEVICE_ID);
+        
         // Group personalities by difficulty (make them global for admin panel)
         window.amateurPersonalities = Object.keys(personalities).filter(key => key.includes('amateur'));
         window.proPersonalities = Object.keys(personalities).filter(key => key.includes('pro'));
@@ -3979,16 +3994,17 @@ HTML_PAGE = r"""
                 return;
             }
             
-            // Save current user's name to localStorage for privacy filtering
-            localStorage.setItem('gp_current_user', traineeName);
-            
             showStatus('Connecting...', 'info');
             
             try {
                 const tokenResponse = await fetch('/api/session/create', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ personality: selectedPersonality, trainee_name: traineeName })
+                    body: JSON.stringify({ 
+                        personality: selectedPersonality, 
+                        trainee_name: traineeName,
+                        device_id: DEVICE_ID  // Send device ID for privacy filtering
+                    })
                 });
                 
                 const tokenData = await tokenResponse.json();
@@ -4267,11 +4283,8 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
                 const result = await response.json();
                 
                 if (result.success) {
-                    // Get current user's name for verification
-                    const currentUserName = localStorage.getItem('gp_current_user') || '';
-                    const pdfUrl = currentUserName ? 
-                        `/api/report/${sessionId}?verify_name=${encodeURIComponent(currentUserName)}` :
-                        `/api/report/${sessionId}`;
+                    // Use device ID for verification
+                    const pdfUrl = `/api/report/${sessionId}?device_id=${encodeURIComponent(DEVICE_ID)}`;
                     
                     const downloadLink = document.createElement('a');
                     downloadLink.href = pdfUrl;
@@ -4433,13 +4446,12 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         
         async function loadReports() {
             try {
-                // Get current user's name from localStorage (set when they start a session)
-                const currentUserName = localStorage.getItem('gp_current_user');
+                const isAdmin = isAdminLoggedIn();
                 
-                // Build URL with name filter if not admin
+                // Build URL with device filter if not admin
                 let url = '/api/reports';
-                if (currentUserName && !isAdminLoggedIn()) {
-                    url += `?name=${encodeURIComponent(currentUserName)}`;
+                if (!isAdmin) {
+                    url += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
                 }
                 
                 const response = await fetch(url);
@@ -4447,12 +4459,11 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
                 const container = document.getElementById('reports');
                 
                 if (data.reports && data.reports.length > 0) {
-                    const isAdmin = isAdminLoggedIn();
                     container.innerHTML = data.reports.slice(0, 5).map(r => {
-                        // Add name verification to PDF link for non-admins
+                        // Add device verification to PDF link for non-admins
                         let pdfLink = `/api/report/${r.session_id}`;
-                        if (!isAdmin && currentUserName) {
-                            pdfLink += `?verify_name=${encodeURIComponent(currentUserName)}`;
+                        if (!isAdmin) {
+                            pdfLink += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
                         }
                         
                         return `
@@ -5268,6 +5279,7 @@ def create_session():
         data = request.json
         personality_key = data.get("personality")
         trainee_name = data.get("trainee_name", "Unknown")
+        device_id = data.get("device_id", "unknown_device")  # Get device ID for privacy
         
         if personality_key not in PERSONALITIES:
             return jsonify({"success": False, "error": "Invalid personality"})
@@ -5299,6 +5311,7 @@ def create_session():
             "id": session_id,
             "personality": personality_key,
             "trainee_name": trainee_name,
+            "device_id": device_id,  # Store device ID for privacy filtering
             "status": "active",
             "created_at": datetime.datetime.now().isoformat(),
             "transcript": None,
@@ -7099,7 +7112,7 @@ def generate_pdf_report(session_id):
     return str(pdf_path)
 @app.route("/api/report/<session_id>")
 def get_report(session_id):
-    """Download PDF report - with privacy check"""
+    """Download PDF report - with device-based privacy check"""
     # Load session from disk if not in memory (worker restart recovery)
     if session_id not in sessions:
         loaded_session = load_session(session_id)
@@ -7108,13 +7121,14 @@ def get_report(session_id):
     
     session = sessions[session_id]
     trainee_name = session.get("trainee_name", "Unknown")
+    session_device_id = session.get("device_id", "unknown_device")
     
-    # Privacy check: verify the requesting user is the trainee (unless accessing directly without verification)
-    verify_name = request.args.get('verify_name', '').strip()
-    if verify_name:
-        # If verify_name is provided, it must match exactly
-        if verify_name != trainee_name:
-            return jsonify({"error": "Access denied. You can only download your own reports."}), 403
+    # Privacy check: verify the requesting device is the same device that created the session
+    verify_device_id = request.args.get('device_id', '').strip()
+    if verify_device_id:
+        # If device_id is provided, it must match exactly
+        if verify_device_id != session_device_id:
+            return jsonify({"error": "Access denied. You can only download reports from sessions completed on this device."}), 403
     
     trainee_name_safe = trainee_name.replace(" ", "_")
     
@@ -7179,26 +7193,26 @@ def get_admin_sessions():
 
 @app.route("/api/reports")
 def list_reports():
-    """List all reports - filtered by name for privacy unless admin"""
+    """List all reports - filtered by device_id for privacy unless admin"""
     # Refresh from disk to catch any sessions completed by other workers
     load_all_sessions()
     
-    # Get filter name from query params (for non-admin users)
-    filter_name = request.args.get('name', '').strip()
+    # Get filter device_id from query params (for non-admin users)
+    filter_device_id = request.args.get('device_id', '').strip()
     
     reports = []
     for sid, session in sessions.items():
         if session.get("status") == "completed" and session.get("grading"):
-            trainee_name = session.get("trainee_name", "Unknown")
+            session_device_id = session.get("device_id", "unknown_device")
             
-            # If filter_name is provided, only include matching sessions
-            if filter_name and trainee_name != filter_name:
+            # If filter_device_id is provided, only include matching sessions
+            if filter_device_id and session_device_id != filter_device_id:
                 continue
             
             duration = session.get("duration", 0)
             reports.append({
                 "session_id": sid,
-                "trainee_name": trainee_name,
+                "trainee_name": session.get("trainee_name", "Unknown"),
                 "personality": PERSONALITIES[session["personality"]]["name"],
                 "score": int(session["grading"].get("overall_score", 0)),
                 "date": session.get("created_at", "")[:10],
@@ -7209,6 +7223,5 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
 
 #end
