@@ -6104,8 +6104,8 @@ Return JSON:
         "agent_offered": <true if agent offered to connect/transfer customer to someone else>,
         "agent_phrase": "<exact phrase where agent offered handoff, or 'NOT OFFERED'>",
         "customer_response": "<exact customer response to handoff offer, or 'NOT RESPONDED'>",
-        "customer_accepted": <true ONLY if customer's response EXACTLY or VERY CLOSELY matches one of the 24 acceptance phrases from the list. If customer says ANYTHING else - even if it sounds positive but isn't on the list - mark as FALSE. Be STRICT.>,
-        "offered": <true ONLY if both agent_offered=true AND customer_accepted=true (customer said one of the exact acceptance phrases)>,
+        "customer_accepted": <true ONLY if customer said one of these 6 acceptance phrases: "Okay, please have them call me" / "Sure, when can I expect a call?" / "Alright, share details on WhatsApp/email too" / "Yes, please connect me" / "Great, what time will they contact me?" / "Okay, please have them reach out" (or close variations). FALSE for anything else including the 5 decline phrases or any other response>,
+        "offered": <true ONLY if both agent_offered=true AND customer_accepted=true (customer said one of the 6 acceptance phrases)>,
         "when_offered": "<what led to handoff offer - quote the exchange>"
     }},
     "red_flags": {{
@@ -6114,80 +6114,59 @@ Return JSON:
     }}
 }}
 
-CRITICAL HANDOFF DETECTION RULES - STRICT MATCHING:
+CRITICAL HANDOFF DETECTION RULES - MATCH AI CUSTOMER BEHAVIOR:
+
+The AI customer is programmed to respond to handoff offers with specific phrases.
 
 A handoff is TRUE **ONLY** when:
 1. Agent offers to connect/transfer customer to someone else
-2. Customer responds with one of the EXACT acceptance phrases below
+2. Customer responds with one of the 6 ACCEPTANCE phrases below
 
-✅ EXACT CUSTOMER ACCEPTANCE PHRASES - These are the ONLY phrases that count as acceptance:
-- "Okay, please have them call me"
-- "Sure, when can I expect a call?"
-- "Alright, share details on WhatsApp/email too"
-- "Yes, please connect me"
-- "Great, what time will they contact me?"
-- "Okay, please have them reach out"
-- "Sure, have them call"
-- "Yes, when will they call?"
-- "Okay, that works"
-- "Sure, please connect me"
-- "Yes, please"
-- "Okay"
-- "Sure"
-- "Great"
-- "Alright"
-- "Fine, have them call"
-- "Yes, that's fine"
-- "Okay, when?"
-- "Sure, what time?"
-- "Yes, connect me"
-- "Please do"
-- "Go ahead"
-- "That's fine"
-- "That works"
+✅ AI CUSTOMER ACCEPTANCE PHRASES (60% probability - these are what the AI will say):
+1. "Okay, please have them call me"
+2. "Sure, when can I expect a call?"
+3. "Alright, share details on WhatsApp/email too"
+4. "Yes, please connect me"
+5. "Great, what time will they contact me?"
+6. "Okay, please have them reach out"
 
-⚠️ IMPORTANT: Customer response must EXACTLY or VERY CLOSELY match one of the above phrases. If customer says something else, even if it sounds positive, mark as customer_accepted=false.
+Also accept close variations like:
+- "Okay, have them call me"
+- "Sure, when?"
+- "Great, what time?"
 
-❌ EVERYTHING ELSE = NOT ACCEPTED (set customer_accepted=false):
-- Any question that isn't about timing ("What else can you tell me?", "How does this work?")
-- Any hesitation ("Wait...", "Hold on...", "Let me think...")
-- Any request for more info ("Can you explain more?", "Tell me about...")
-- Any phrase not in the exact acceptance list above
-- Silence or no response
+❌ AI CUSTOMER DECLINE PHRASES (40% probability - these are what the AI will say):
+1. "Wait, I still have some questions first"
+2. "Let me think about it and get back to you"
+3. "I'll check with my family first"
+4. "Can you answer a few more things before that?"
+5. "Not right now, I'm still comparing options"
+
+⚠️ STRICT RULE: 
+- If customer says one of the 6 acceptance phrases → customer_accepted=true
+- If customer says one of the 5 decline phrases → customer_accepted=false
+- If customer says ANYTHING else → customer_accepted=false (treat as questionable)
 
 EXAMPLES:
 
-✅ HANDOFF = TRUE (Exact acceptance phrase):
+✅ HANDOFF = TRUE (AI said acceptance phrase):
 - Agent: "Let me connect you to our specialist"
-- Customer: "Okay, please have them call me" ← EXACT MATCH
+- Customer: "Okay, please have them call me" ← EXACT AI PHRASE
 - Result: agent_offered=true, customer_accepted=true, offered=true
 
-✅ HANDOFF = TRUE (Exact acceptance phrase):
+✅ HANDOFF = TRUE (AI said acceptance phrase):
+- Agent: "Our astrologer will contact you"
+- Customer: "Sure, when can I expect a call?" ← EXACT AI PHRASE
+- Result: agent_offered=true, customer_accepted=true, offered=true
+
+❌ HANDOFF = FALSE (AI said decline phrase):
+- Agent: "Let me transfer you to our sales team"
+- Customer: "Wait, I still have some questions first" ← EXACT AI DECLINE PHRASE
+- Result: agent_offered=true, customer_accepted=false, offered=false
+
+❌ HANDOFF = FALSE (AI said something else):
 - Agent: "I'll have someone call you"
-- Customer: "Sure" ← EXACT MATCH
-- Result: agent_offered=true, customer_accepted=true, offered=true
-
-❌ HANDOFF = FALSE (Not exact acceptance phrase):
-- Agent: "Let me connect you to our specialist"
-- Customer: "That sounds good, but can you tell me more about pricing first?"
-- Result: agent_offered=true, customer_accepted=false, offered=false
-- Reason: Not an exact acceptance phrase, customer wants more info
-
-❌ HANDOFF = FALSE (Not exact acceptance phrase):
-- Agent: "I'll transfer you to our sales team"
-- Customer: "Okay, but what about the certificate?"
-- Result: agent_offered=true, customer_accepted=false, offered=false
-- Reason: Even though they said "Okay", they're asking more questions, not accepting handoff
-
-❌ HANDOFF = FALSE (Not exact acceptance phrase):
-- Agent: "Our expert will call you"
-- Customer: "I see. Can you send me details first?"
-- Result: agent_offered=true, customer_accepted=false, offered=false
-- Reason: Not an acceptance phrase
-
-❌ HANDOFF = FALSE (Explicit decline):
-- Agent: "Let me have someone call you"
-- Customer: "Wait, I still have questions"
+- Customer: "Can you tell me more about pricing?" ← NOT IN THE LIST
 - Result: agent_offered=true, customer_accepted=false, offered=false
 
 ❌ NOT A HANDOFF AT ALL:
@@ -6196,7 +6175,7 @@ EXAMPLES:
 - "Feel free to reach out" (passive invitation)
 - "I'll send you details on WhatsApp" (sending info, not transferring)
 
-CRITICAL RULE: If customer's response doesn't EXACTLY or VERY CLOSELY match one of the 24 acceptance phrases above, mark customer_accepted=false. No exceptions. Be STRICT.
+CRITICAL: Match customer response against the 6 acceptance phrases or 5 decline phrases. Anything else = false.
 
 CRITICAL: Every field must be a direct quote from the transcript or marked as NOT MENTIONED/NOT REVEALED."""
 
