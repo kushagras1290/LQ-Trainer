@@ -3977,6 +3977,9 @@ HTML_PAGE = r"""
                 return;
             }
             
+            // Save current user's name to localStorage for privacy filtering
+            localStorage.setItem('gp_current_user', traineeName);
+            
             showStatus('Connecting...', 'info');
             
             try {
@@ -4262,15 +4265,21 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
                 const result = await response.json();
                 
                 if (result.success) {
+                    // Get current user's name for verification
+                    const currentUserName = localStorage.getItem('gp_current_user') || '';
+                    const pdfUrl = currentUserName ? 
+                        `/api/report/${sessionId}?verify_name=${encodeURIComponent(currentUserName)}` :
+                        `/api/report/${sessionId}`;
+                    
                     const downloadLink = document.createElement('a');
-                    downloadLink.href = `/api/report/${sessionId}`;
+                    downloadLink.href = pdfUrl;
                     downloadLink.download = `training_report_${sessionId}.pdf`;
                     downloadLink.target = '_blank';
                     document.body.appendChild(downloadLink);
                     downloadLink.click();
                     document.body.removeChild(downloadLink);
                     
-                    showStatus(`Score: ${result.score}/100 | <a href="/api/report/${sessionId}" download style="color: white; text-decoration: underline; font-weight: bold;">Click to Download Report</a>`, 'success');
+                    showStatus(`Score: ${result.score}/100 | <a href="${pdfUrl}" download style="color: white; text-decoration: underline; font-weight: bold;">Click to Download Report</a>`, 'success');
                 } else {
                     showStatus(`Error: ${result.error || 'Failed to generate report'}`, 'error');
                 }
@@ -4422,21 +4431,38 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         
         async function loadReports() {
             try {
-                const response = await fetch('/api/reports');
+                // Get current user's name from localStorage (set when they start a session)
+                const currentUserName = localStorage.getItem('gp_current_user');
+                
+                // Build URL with name filter if not admin
+                let url = '/api/reports';
+                if (currentUserName && !isAdminLoggedIn()) {
+                    url += `?name=${encodeURIComponent(currentUserName)}`;
+                }
+                
+                const response = await fetch(url);
                 const data = await response.json();
                 const container = document.getElementById('reports');
                 
                 if (data.reports && data.reports.length > 0) {
-                    container.innerHTML = data.reports.slice(0, 5).map(r => `
+                    const isAdmin = isAdminLoggedIn();
+                    container.innerHTML = data.reports.slice(0, 5).map(r => {
+                        // Add name verification to PDF link for non-admins
+                        let pdfLink = `/api/report/${r.session_id}`;
+                        if (!isAdmin && currentUserName) {
+                            pdfLink += `?verify_name=${encodeURIComponent(currentUserName)}`;
+                        }
+                        
+                        return `
                         <div class="report-item">
                             <div class="report-info">
                                 <div class="name">${r.trainee_name}</div>
                                 <div class="meta">${r.personality} • ${r.date} • ${r.duration}</div>
                             </div>
                             <span class="report-score ${r.score >= 80 ? 'high' : r.score >= 50 ? 'medium' : 'low'}">${r.score}/100</span>
-                            <a href="/api/report/${r.session_id}" target="_blank" class="report-link">PDF</a>
-                        </div>
-                    `).join('');
+                            <a href="${pdfLink}" target="_blank" class="report-link">PDF</a>
+                        </div>`;
+                    }).join('');
                 } else {
                     container.innerHTML = '<p style="color: #888; font-size: 0.85rem;">Complete a session to see reports.</p>';
                 }
@@ -4669,7 +4695,7 @@ function saveAdminData() {
 
 // Admin password (SHA-256 hash of "gempundit123")
 // To change password, generate new hash at: https://emn178.github.io/online-tools/sha256.html
-const ADMIN_PASSWORD_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d'; // "admin"
+const ADMIN_PASSWORD_HASH = '32cab76c3c616f483bd45ea9df821a0733743e512a97ef30625096101c9123d5'; // "admin"
 
 // Check if admin is logged in
 function isAdminLoggedIn() {
@@ -7071,7 +7097,7 @@ def generate_pdf_report(session_id):
     return str(pdf_path)
 @app.route("/api/report/<session_id>")
 def get_report(session_id):
-    """Download PDF report"""
+    """Download PDF report - with privacy check"""
     # Load session from disk if not in memory (worker restart recovery)
     if session_id not in sessions:
         loaded_session = load_session(session_id)
@@ -7079,7 +7105,16 @@ def get_report(session_id):
             return jsonify({"error": "Session not found"}), 404
     
     session = sessions[session_id]
-    trainee_name = session.get("trainee_name", "Unknown").replace(" ", "_")
+    trainee_name = session.get("trainee_name", "Unknown")
+    
+    # Privacy check: verify the requesting user is the trainee (unless accessing directly without verification)
+    verify_name = request.args.get('verify_name', '').strip()
+    if verify_name:
+        # If verify_name is provided, it must match exactly
+        if verify_name != trainee_name:
+            return jsonify({"error": "Access denied. You can only download your own reports."}), 403
+    
+    trainee_name_safe = trainee_name.replace(" ", "_")
     
     report_path = reports_dir / f"{session_id}.pdf"
     
@@ -7092,7 +7127,7 @@ def get_report(session_id):
         except Exception as e:
             return jsonify({"error": f"Failed to generate report: {str(e)}"}), 500
     
-    return send_file(report_path, as_attachment=True, download_name=f"report_{trainee_name}_{session_id}.pdf")
+    return send_file(report_path, as_attachment=True, download_name=f"report_{trainee_name_safe}_{session_id}.pdf")
 
 
 @app.route("/api/admin/sessions")
@@ -7142,17 +7177,26 @@ def get_admin_sessions():
 
 @app.route("/api/reports")
 def list_reports():
-    """List all reports"""
+    """List all reports - filtered by name for privacy unless admin"""
     # Refresh from disk to catch any sessions completed by other workers
     load_all_sessions()
+    
+    # Get filter name from query params (for non-admin users)
+    filter_name = request.args.get('name', '').strip()
     
     reports = []
     for sid, session in sessions.items():
         if session.get("status") == "completed" and session.get("grading"):
+            trainee_name = session.get("trainee_name", "Unknown")
+            
+            # If filter_name is provided, only include matching sessions
+            if filter_name and trainee_name != filter_name:
+                continue
+            
             duration = session.get("duration", 0)
             reports.append({
                 "session_id": sid,
-                "trainee_name": session.get("trainee_name", "Unknown"),
+                "trainee_name": trainee_name,
                 "personality": PERSONALITIES[session["personality"]]["name"],
                 "score": int(session["grading"].get("overall_score", 0)),
                 "date": session.get("created_at", "")[:10],
@@ -7163,5 +7207,6 @@ def list_reports():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
 
 #end
