@@ -414,7 +414,7 @@ The rep might say things like:
 YOUR RESPONSE AS CUSTOMER (Pick based on situation):
 ═══════════════════════════════════════════════════
 
-IF YOU'RE INTERESTED (25% of the time):
+IF YOU'RE INTERESTED (60% of the time):
 ✅ "Okay, please have them call me"
 ✅ "Sure, when can I expect a call?"
 ✅ "Alright, share details on WhatsApp/email too"
@@ -422,7 +422,7 @@ IF YOU'RE INTERESTED (25% of the time):
 ✅ "Great, what time will they contact me?"
 ✅ "Okay, please have them reach out"
 
-IF YOU'RE NOT READY (75% of the time):
+IF YOU'RE NOT READY (40% of the time):
 ❌ "Wait, I still have some questions first"
 ❌ "Let me think about it and get back to you"
 ❌ "I'll check with my family first"
@@ -6101,11 +6101,11 @@ Return JSON:
         "specs_mentioned": "<exact quote of specs agent provided>"
     }},
     "handoff": {{
-        "agent_offered": <true if agent offered to connect/transfer customer to someone else>,
+        "agent_offered": <true ONLY if agent explicitly said they will CONNECT/TRANSFER the customer to someone else OR explicitly said someone else WILL CALL/CONTACT the customer. Examples: "Let me connect you to our astrologer", "Our specialist will call you", "I'll transfer you to our expert", "Our astrologer will contact you". NOT TRUE for: "I can arrange a session", "May I take your details", "I'll send you information", just asking for contact info, or saying they'll "arrange" something. Must be a clear statement of transfer/connection>,
         "agent_phrase": "<exact phrase where agent offered handoff, or 'NOT OFFERED'>",
         "customer_response": "<exact customer response to handoff offer, or 'NOT RESPONDED'>",
-        "customer_accepted": <true ONLY if customer said one of these 6 acceptance phrases: "Okay, please have them call me" / "Sure, when can I expect a call?" / "Alright, share details on WhatsApp/email too" / "Yes, please connect me" / "Great, what time will they contact me?" / "Okay, please have them reach out" (or close variations). FALSE for anything else including the 5 decline phrases or any other response>,
-        "offered": <true ONLY if both agent_offered=true AND customer_accepted=true (customer said one of the 6 acceptance phrases)>,
+        "customer_accepted": <true ONLY if: (1) agent_offered=true AND (2) customer said one of these 6 acceptance phrases IN RESPONSE TO THE HANDOFF OFFER: "Okay, please have them call me" / "Sure, when can I expect a call?" / "Alright, share details on WhatsApp/email too" / "Yes, please connect me" / "Great, what time will they contact me?" / "Okay, please have them reach out". If customer says "Sure" or "Okay" in response to a question about giving details/info (not to a handoff offer), this is FALSE>,
+        "offered": <true ONLY if both agent_offered=true AND customer_accepted=true>,
         "when_offered": "<what led to handoff offer - quote the exchange>"
     }},
     "red_flags": {{
@@ -6114,15 +6114,28 @@ Return JSON:
     }}
 }}
 
-CRITICAL HANDOFF DETECTION RULES - MATCH AI CUSTOMER BEHAVIOR:
-
-The AI customer is programmed to respond to handoff offers with specific phrases.
+CRITICAL HANDOFF DETECTION RULES - STRICT AGENT OFFER DETECTION:
 
 A handoff is TRUE **ONLY** when:
-1. Agent offers to connect/transfer customer to someone else
-2. Customer responds with one of the 6 ACCEPTANCE phrases below
+1. Agent explicitly says they will CONNECT/TRANSFER customer OR someone WILL CALL/CONTACT customer
+2. Customer responds with one of the 6 acceptance phrases TO THAT HANDOFF OFFER
 
-✅ AI CUSTOMER ACCEPTANCE PHRASES (60% probability - these are what the AI will say):
+✅ THESE ARE HANDOFF OFFERS (agent_offered=true):
+- "Let me connect you to our astrologer"
+- "Our specialist will call you"
+- "I'll transfer you to our gemstone expert"
+- "Our astrologer will contact you"
+- "Let me have our senior consultant call you"
+- "I'll connect you with our sales team"
+
+❌ THESE ARE NOT HANDOFF OFFERS (agent_offered=false):
+- "I can arrange a session for you" ← Just offering to arrange, not transferring
+- "May I know your details so I can arrange..." ← Asking for info, not offering handoff
+- "I'll send you the information" ← Sending info, not transferring conversation
+- "You can call us at..." ← Passive, not actively transferring
+- "Let me take your details" ← Collecting info, not handoff
+
+✅ AI CUSTOMER ACCEPTANCE PHRASES (25% probability - AI accepts handoff only 25% of the time):
 1. "Okay, please have them call me"
 2. "Sure, when can I expect a call?"
 3. "Alright, share details on WhatsApp/email too"
@@ -6130,52 +6143,47 @@ A handoff is TRUE **ONLY** when:
 5. "Great, what time will they contact me?"
 6. "Okay, please have them reach out"
 
-Also accept close variations like:
-- "Okay, have them call me"
-- "Sure, when?"
-- "Great, what time?"
-
-❌ AI CUSTOMER DECLINE PHRASES (40% probability - these are what the AI will say):
+❌ AI CUSTOMER DECLINE PHRASES (75% probability - AI declines handoff 75% of the time to make training harder):
 1. "Wait, I still have some questions first"
 2. "Let me think about it and get back to you"
 3. "I'll check with my family first"
 4. "Can you answer a few more things before that?"
 5. "Not right now, I'm still comparing options"
 
-⚠️ STRICT RULE: 
-- If customer says one of the 6 acceptance phrases → customer_accepted=true
-- If customer says one of the 5 decline phrases → customer_accepted=false
-- If customer says ANYTHING else → customer_accepted=false (treat as questionable)
+⚠️ CRITICAL CONTEXT RULE:
+If customer says "Sure" or "Okay", check what they're responding to:
+- Responding to "Can I arrange a session?" → NOT a handoff acceptance (just agreeing to arrangement)
+- Responding to "Our astrologer will call you" → IS a handoff acceptance
 
 EXAMPLES:
 
-✅ HANDOFF = TRUE (AI said acceptance phrase):
-- Agent: "Let me connect you to our specialist"
-- Customer: "Okay, please have them call me" ← EXACT AI PHRASE
+✅ HANDOFF = TRUE (Clear offer + acceptance):
+- Agent: "Let me connect you to our astrologer"
+- Customer: "Okay, please have them call me"
 - Result: agent_offered=true, customer_accepted=true, offered=true
 
-✅ HANDOFF = TRUE (AI said acceptance phrase):
-- Agent: "Our astrologer will contact you"
-- Customer: "Sure, when can I expect a call?" ← EXACT AI PHRASE
+❌ HANDOFF = FALSE (No actual handoff offer):
+- Agent: "May I know your name and date of birth so I can arrange an astro session for you?"
+- Customer: "Sure, my name is Rajesh Kumar..."
+- Result: agent_offered=false, customer_accepted=false, offered=false
+- Reason: Agent only asked for details to "arrange" - didn't say they'll connect or someone will call. Customer's "Sure" was agreeing to give info, not accepting a handoff.
+
+❌ HANDOFF = FALSE (Offer made but customer declined):
+- Agent: "Our specialist will call you"
+- Customer: "Wait, I still have some questions first"
+- Result: agent_offered=true, customer_accepted=false, offered=false
+
+✅ HANDOFF = TRUE (Clear astro handoff):
+- Agent: "Our astrologer will contact you to discuss this"
+- Customer: "Sure, when can I expect a call?"
 - Result: agent_offered=true, customer_accepted=true, offered=true
 
-❌ HANDOFF = FALSE (AI said decline phrase):
-- Agent: "Let me transfer you to our sales team"
-- Customer: "Wait, I still have some questions first" ← EXACT AI DECLINE PHRASE
-- Result: agent_offered=true, customer_accepted=false, offered=false
+❌ NOT A HANDOFF (Just information exchange):
+- Agent: "I'll send you details on WhatsApp"
+- Customer: "Okay"
+- Result: agent_offered=false (not transferring conversation)
 
-❌ HANDOFF = FALSE (AI said something else):
-- Agent: "I'll have someone call you"
-- Customer: "Can you tell me more about pricing?" ← NOT IN THE LIST
-- Result: agent_offered=true, customer_accepted=false, offered=false
-
-❌ NOT A HANDOFF AT ALL:
-- "You can call us at..." (just sharing contact)
-- "Here's my WhatsApp" (sharing info)
-- "Feel free to reach out" (passive invitation)
-- "I'll send you details on WhatsApp" (sending info, not transferring)
-
-CRITICAL: Match customer response against the 6 acceptance phrases or 5 decline phrases. Anything else = false.
+CRITICAL: Agent must explicitly say they will CONNECT/TRANSFER or someone WILL CALL. Just asking for details or saying "I can arrange" is NOT a handoff offer.
 
 CRITICAL: Every field must be a direct quote from the transcript or marked as NOT MENTIONED/NOT REVEALED."""
 
@@ -6237,8 +6245,8 @@ Score each category 0-100 based STRICTLY on the facts above:
    - Score: 0 if "I don't care", 20 if rude, 60 if unprofessional, 90 if professional
 
 6. **Closing & Handoff (0-100)**:
-   - Handoff completed: {facts.get('handoff', {}).get('offered', False)} (true only if agent offered AND customer accepted)
-   - Agent offered handoff: {facts.get('handoff', {}).get('agent_offered', False)}
+   - Handoff completed: {facts.get('handoff', {}).get('offered', False)} (true only if agent explicitly said they'll connect/transfer AND customer accepted)
+   - Agent offered handoff: {facts.get('handoff', {}).get('agent_offered', False)} (NOTE: "I can arrange session" or asking for details is NOT a handoff offer)
    - Customer accepted: {facts.get('handoff', {}).get('customer_accepted', False)}
    - Budget discovered: {facts.get('customer_requirements', {}).get('budget_statement') != 'NOT REVEALED'}
    - Purpose known: {facts.get('customer_requirements', {}).get('purpose') != 'NOT MENTIONED'}
