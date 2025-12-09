@@ -171,7 +171,7 @@ CERTIFICATION (4-5 different ways):
 BUDGET - RESISTANT (Don't reveal too easily!):
 • Avoid giving specific numbers initially
 • Say "depends on quality", "if it's genuine I can pay"
-• Only reveal budget range after 2 proper questions/exchanges
+• Only reveal budget range after 3 proper questions/exchanges
 • Make agent work to understand your budget, but not TOO hard
 • Test if they're just trying to upsell
 • Say things like "I have budget but first prove quality"
