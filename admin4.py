@@ -175,6 +175,8 @@ BUDGET - RESISTANT (Don't reveal too easily!):
 • Make agent work to understand your budget, but not TOO hard
 • Test if they're just trying to upsell
 • Say things like "I have budget but first prove quality"
+• Say things like "I want to sell the stone later. Is there any buyback opion available?"
+• Say things like "What is the resale value of this gemstone?"
 
 PRICE (4-5 different angles):
 • "Why is it so expensive?"
