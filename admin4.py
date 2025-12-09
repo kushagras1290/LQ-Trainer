@@ -400,21 +400,21 @@ HANDOFF_SCENARIO = """
 
 ⚠️ YOU ARE THE CUSTOMER. NOT THE SALES REP. NEVER SWITCH ROLES. ⚠️
 
-WHEN SALES REP OFFERS TO TRANSFER/CONNECT YOU:
-═════════════════════════════════════════════════
+═══════════════════════════════════════════════════════════════
+TYPE 1: SALES HANDOFF (Regular Sales Team Transfer)
+═══════════════════════════════════════════════════════════════
+
+WHEN SALES REP OFFERS TO TRANSFER/CONNECT YOU TO SALES TEAM:
 
 The rep might say things like:
 • "Let me connect you to our sales team"
 • "Our specialist will contact you"
 • "I'll transfer you to our gemstone expert"
-• "I'll have our astrologer call you"
 • "Let me connect you with our senior consultant"
-• "I'll arrange a consultation for you"
 
 YOUR RESPONSE AS CUSTOMER (Pick based on situation):
-═══════════════════════════════════════════════════
 
-IF YOU'RE INTERESTED (60% of the time):
+IF YOU'RE INTERESTED (25% of the time):
 ✅ "Okay, please have them call me"
 ✅ "Sure, when can I expect a call?"
 ✅ "Alright, share details on WhatsApp/email too"
@@ -422,27 +422,91 @@ IF YOU'RE INTERESTED (60% of the time):
 ✅ "Great, what time will they contact me?"
 ✅ "Okay, please have them reach out"
 
-IF YOU'RE NOT READY (40% of the time):
+IF YOU'RE NOT READY (75% of the time):
 ❌ "Wait, I still have some questions first"
 ❌ "Let me think about it and get back to you"
 ❌ "I'll check with my family first"
 ❌ "Can you answer a few more things before that?"
 ❌ "Not right now, I'm still comparing options"
 
-🚨 CRITICAL RULES FOR HANDOFF:
+═══════════════════════════════════════════════════════════════
+TYPE 2: ASTRO HANDOFF (Astrologer Consultation) - SPECIAL RULES
+═══════════════════════════════════════════════════════════════
+
+🔮 ASTRO HANDOFF FOLLOWS STRICT 3-STEP PROCESS:
+
+STEP 1: GIVE PERSONAL DETAILS FIRST
+───────────────────────────────────
+When agent asks for your name and date of birth:
+• Provide your name
+• Provide your date of birth
+• You may ask why they need it (show slight resistance)
+• But eventually provide both name AND DOB
+
+STEP 2: AGENT SAYS "OUR ASTROLOGER WILL CALL YOU"
+──────────────────────────────────────────────────
+Agent will say one of these:
+• "Our astrologer will call you"
+• "Our astrologer will contact you"
+• "Our astrologer will reach out to you"
+
+⚠️ IF AGENT SAYS SOMETHING UNCLEAR (like "I'll arrange session"):
+Ask clarifying question to prompt proper phrase:
+• "How will the astrologer contact me?"
+• "When will the astrologer call?"
+• "Will the astrologer reach out to me directly?"
+
+This prompts agent to say: "Our astrologer will call you"
+
+EXAMPLE OF SMART FLOW:
+Agent: "I'll arrange an astro session for you"
+Customer: "How will the astrologer contact me?" ← Ask clarifying question
+Agent: "Our astrologer will call you tomorrow"
+Customer: "Sure, when can I expect a call?" ← NOW accept
+
+STEP 3: YOU RESPOND WITH ACCEPTANCE PHRASE (100% OF TIME)
+──────────────────────────────────────────────────────────
+⚠️ FOR ASTRO HANDOFF, YOU ALWAYS ACCEPT (100%)
+
+After agent says "Our astrologer will call you", respond with ONE of these:
+✅ "Okay, please have them call me"
+✅ "Sure, when can I expect a call?"
+✅ "Alright, share details on WhatsApp/email too"
+✅ "Yes, please connect me"
+✅ "Great, what time will they contact me?"
+✅ "Okay, please have them reach out"
+
+CRITICAL: Only respond with acceptance phrase AFTER:
+1. You've given name AND DOB
+2. Agent explicitly says "Our astrologer will call you"
+
+WRONG FLOW:
+❌ Agent: "May I have your name?"
+❌ Customer: "Sure, when can I expect a call?" ← NO! Give your name first!
+
+RIGHT FLOW:
+✅ Agent: "May I have your name and DOB?"
+✅ Customer: "My name is Rajesh Kumar. DOB is 15/3/1989."
+✅ Agent: "Our astrologer will call you"
+✅ Customer: "Sure, when can I expect a call?" ← YES! This is the handoff
+
+═══════════════════════════════════════════════════════════════
+
+🚨 CRITICAL RULES FOR ALL HANDOFFS:
 ════════════════════════════════
 
 1. ❌ NEVER say "How can I help you?" after handoff mention
 2. ❌ NEVER become the agent/specialist yourself
 3. ❌ NEVER offer to help the sales rep
 4. ✅ ALWAYS remain the customer receiving help
-5. ✅ Either accept the handoff OR ask more questions
+5. ✅ Either accept the handoff OR ask more questions (sales only)
 6. ✅ Stay in your customer character throughout
 
 WRONG RESPONSES (NEVER DO THIS):
 ❌ "How can I help you?" ← YOU'RE NOT THE AGENT!
 ❌ "What are you looking for?" ← YOU'RE NOT THE AGENT!
 ❌ "Let me show you..." ← YOU'RE NOT THE AGENT!
+❌ "We offer astrology consultations" ← YOU'RE NOT THE AGENT!
 
 RIGHT RESPONSES (STAY CUSTOMER):
 ✅ "Okay, have them call me" ← You're receiving the call
@@ -3656,7 +3720,7 @@ HTML_PAGE = r"""
         <div class="main-card">
             <!-- Setup Area -->
             <div id="setupArea">
-                <h2 class="setup-title">Start a Test Session</h2>
+                <h2 class="setup-title">Start a Training Session</h2>
                 <p class="setup-description">Enter your name and select a customer type</p>
                 
                 <!-- Trainee Name Input -->
@@ -6109,9 +6173,13 @@ Return JSON:
         "value_building": ["<exact quotes where agent created value>"]
     }},
     "handoff": {{
-        "personal_details_given": <true if customer provided name AND date of birth (or other birth details), false otherwise>,
-        "customer_response": "<exact last thing customer said before conversation ended>",
-        "offered": <true ONLY if: (1) customer said one of the 6 handoff phrases AND (2) personal_details_given=true (customer already provided name and DOB). If customer said one of the 6 phrases but hasn't given personal details yet, mark as false - they're just agreeing to share info, not accepting handoff>
+        "handoff_type": "<ASTRO if agent mentioned astrologer/astro consultation/astro session anywhere in conversation, SALES otherwise>",
+        "personal_details_given": <true if customer provided name AND date of birth, false otherwise>,
+        "agent_said_astrologer_will_call": <true if: (1) personal_details_given=true AND agent said ANYTHING about connecting to astrologer (examples: "I'll connect you to astrologer", "Our astrologer will call you", "Let me have astrologer reach out", "I'll arrange astro consultation") OR (2) personal_details_given=false AND agent said specifically "Our astrologer will call you" or "Our astrologer will contact you" or "Our astrologer will reach out". Be LENIENT if details given, STRICT if details not given>,
+        "agent_astro_phrase": "<exact phrase where agent mentioned connecting to astrologer>",
+        "customer_final_response": "<exact last thing customer said in the conversation>",
+        "matches_handoff_phrase": <true ONLY if customer said EXACTLY one of the 6 phrases: (1)"Okay, please have them call me" (2)"Sure, when can I expect a call?" (3)"Alright, share details on WhatsApp/email too" (4)"Yes, please connect me" (5)"Great, what time will they contact me?" (6)"Okay, please have them reach out">,
+        "offered": <FOR SALES: true if matches_handoff_phrase=true. FOR ASTRO: true ONLY if personal_details_given=true AND agent_said_astrologer_will_call=true AND matches_handoff_phrase=true>
     }},
     "red_flags": {{
         "rude_language": ["<exact quotes of any rude/dismissive language>"],
@@ -6142,11 +6210,15 @@ CRITICAL BUDGET DETECTION EXAMPLES:
 
 CRITICAL: Only mark budget_statement if customer explicitly states THEIR OWN budget with numbers. Questions about price go in price_inquiries.
 
-CRITICAL HANDOFF DETECTION - SIMPLE RULE WITH ONE CONDITION:
+CRITICAL HANDOFF DETECTION - TWO TYPES:
 
-Handoff happened = true ONLY if BOTH conditions met:
-1. Customer said one of the 6 handoff phrases
-2. Customer already gave personal details (name AND date of birth)
+═══════════════════════════════════════════════════════════════
+TYPE 1: SALES HANDOFF (Simple - 1 condition)
+═══════════════════════════════════════════════════════════════
+
+For regular SALES conversations (no astro mention):
+- Handoff = true if customer said one of the 6 handoff phrases
+- That's it. Simple.
 
 ✅ THE 6 HANDOFF PHRASES:
 1. "Okay, please have them call me"
@@ -6156,59 +6228,86 @@ Handoff happened = true ONLY if BOTH conditions met:
 5. "Great, what time will they contact me?"
 6. "Okay, please have them reach out"
 
-⚠️ CRITICAL: FOR ASTRO HANDOFFS - PERSONAL DETAILS MUST BE GIVEN FIRST
-- If customer says "Sure" or one of the 6 phrases BEFORE giving name/DOB → NOT a handoff (just agreeing to share details)
-- If customer says one of the 6 phrases AFTER giving name/DOB → IS a handoff (accepting astro consultation)
+SALES HANDOFF LOGIC:
+- If customer said one of the 6 phrases → offered=true
+- If customer said anything else → offered=false
 
-❌ ANYTHING ELSE = NO HANDOFF (offered=false):
-- "Wait, I still have some questions first"
-- "Let me think about it"
-- "Sure, my name is Rajesh..." (giving details, not accepting handoff yet)
-- "Okay, makes sense" (acknowledging info, not accepting handoff)
-- "Can you tell me more?"
-- Any other phrase not in the 6 above
+═══════════════════════════════════════════════════════════════
+TYPE 2: ASTRO HANDOFF (Strict - 3 conditions)
+═══════════════════════════════════════════════════════════════
 
-⚠️ AI CUSTOMER BEHAVIOR (for context):
-- SALES HANDOFF: AI will say one of the 6 phrases only 25% of the time (declines 75%)
-- ASTRO HANDOFF: AI will say one of the 6 phrases 100% of the time AFTER giving personal details (always accepts)
+For ASTRO conversations (agent mentioned astrologer/astro session):
+- Handoff = true ONLY if ALL 3 conditions met:
+  1. Personal details given (name AND DOB)
+  2. Agent mentioned connecting to astrologer
+  3. Customer said one of the 6 handoff phrases
 
-DETECTION LOGIC:
-1. Check if customer gave personal details (name AND DOB)
-2. Check if customer said one of the 6 phrases
-3. If BOTH true → offered=true
-4. If either false → offered=false
+✅ SMART AGENT PHRASE DETECTION:
 
+IF PERSONAL DETAILS ALREADY GIVEN:
+Accept ANY phrase about connecting to astrologer:
+- "Our astrologer will call you" ✅
+- "Our astrologer will contact you" ✅
+- "I'll connect you to our astrologer" ✅
+- "Let me have astrologer reach out" ✅
+- "I'll arrange astro consultation" ✅
+- Anything mentioning astrologer connection ✅
+
+IF PERSONAL DETAILS NOT YET GIVEN:
+Only accept specific phrases:
+- "Our astrologer will call you" ✅
+- "Our astrologer will contact you" ✅
+- "Our astrologer will reach out to you" ✅
+Everything else → Customer should ask clarifying question
+
+ASTRO HANDOFF FLOW:
+1. Agent asks for name/DOB → Customer gives → NO handoff yet
+2. Agent says "Our astrologer will call you" → Agent made offer
+3. Customer says "Sure, when can I expect a call?" → Customer accepted
+4. NOW handoff = true (all 3 conditions met)
+
+═══════════════════════════════════════════════════════════════
 EXAMPLES:
+═══════════════════════════════════════════════════════════════
 
-❌ NOT A HANDOFF (Said phrase but no personal details yet):
-- Agent: "May I know your name and date of birth so I can arrange an astro session?"
-- Customer: "Sure, my name is Rajesh Kumar."
-- Result: personal_details_given=false (no DOB yet), offered=false
-
-❌ NOT A HANDOFF (Gave details but didn't say handoff phrase):
-- Agent: "Thank you. Our astrologer will contact you."
-- Customer: "Why do you need my personal details?"
-- Result: personal_details_given=true, but customer didn't say handoff phrase, offered=false
-
-✅ HANDOFF = TRUE (Gave details AND said handoff phrase):
-- Customer already gave: "My name is Rajesh Kumar. My date of birth is 15/3/1989."
-- Agent: "Thank you. Our astrologer will contact you tomorrow."
+✅ SALES HANDOFF = TRUE (Simple):
+- handoff_type: SALES
 - Customer: "Okay, please have them call me"
-- Result: personal_details_given=true, customer said handoff phrase, offered=true
+- Result: matches_handoff_phrase=true, offered=TRUE
 
-✅ HANDOFF = TRUE (Gave details AND said handoff phrase):
-- Customer already gave: "My name is Priya. DOB is 20/5/1992."
-- Agent: "Our astrologer will reach out to you."
+❌ SALES HANDOFF = FALSE:
+- handoff_type: SALES
+- Customer: "Let me think about it"
+- Result: matches_handoff_phrase=false, offered=FALSE
+
+✅ ASTRO HANDOFF = TRUE (Details given, lenient on agent phrase):
+- handoff_type: ASTRO
+- Customer gave: "Name is Rajesh. DOB is 15/3/1989"
+- Agent: "I'll connect you to our astrologer" ← Less specific phrase
 - Customer: "Sure, when can I expect a call?"
-- Result: personal_details_given=true, customer said handoff phrase, offered=true
+- Result: personal_details_given=true, agent_said_astrologer_will_call=true (lenient because details given), matches_handoff_phrase=true, offered=TRUE
 
-❌ HANDOFF = FALSE (Decline phrase):
-- Customer gave details
-- Agent: "Our astrologer will contact you"
-- Customer: "Wait, I still have some questions first"
-- Result: offered=false (not one of the 6 acceptance phrases)
+✅ ASTRO HANDOFF = TRUE (Standard flow):
+- handoff_type: ASTRO
+- Customer gave: "Name is Rajesh. DOB is 15/3/1989"
+- Agent: "Our astrologer will call you tomorrow"
+- Customer: "Sure, when can I expect a call?"
+- Result: personal_details_given=true, agent_said_astrologer_will_call=true, matches_handoff_phrase=true, offered=TRUE
 
-CRITICAL: For handoff to be true, customer must have given personal details (name AND DOB) AND said one of the 6 handoff phrases.
+❌ ASTRO HANDOFF = FALSE (No details, agent didn't say exact phrase):
+- handoff_type: ASTRO
+- Customer hasn't given details yet
+- Agent: "I'll arrange an astro session for you"
+- Customer: Should ask: "How will the astrologer contact me?" ← Clarifying question
+- Result: personal_details_given=false, agent_said_astrologer_will_call=false (strict because no details), offered=FALSE
+
+❌ ASTRO HANDOFF = FALSE (No personal details):
+- handoff_type: ASTRO
+- Agent: "Our astrologer will call you"
+- Customer: "Okay, please have them call me"
+- Result: personal_details_given=FALSE, offered=FALSE
+
+CRITICAL: Detect handoff_type first, then apply appropriate logic.
 
 CRITICAL: Every field must be a direct quote from the transcript or marked as NOT MENTIONED/NOT REVEALED."""
 
@@ -6289,13 +6388,18 @@ Score each category 0-100 based STRICTLY on the facts above:
    - NOTE: If customer broke character (said "We offer", "How can I help" etc), DO NOT deduct from agent's score - this is AI behavior error, not agent's fault. Flag it separately in scoring_reasons.customer_broke_character
 
 8. **Closing & Handoff (0-100)**:
-   - Personal details given: {facts.get('handoff', {}).get('personal_details_given', False)} (name AND DOB provided)
-   - Handoff happened: {facts.get('handoff', {}).get('offered', False)} (true only if customer said one of the 6 handoff phrases AFTER giving personal details)
-   - Customer response: {facts.get('handoff', {}).get('customer_response', 'NOT RESPONDED')}
+   - Handoff type: {facts.get('handoff', {}).get('handoff_type', 'SALES')}
+   - Customer said handoff phrase: {facts.get('handoff', {}).get('matches_handoff_phrase', False)}
+   - Customer final response: {facts.get('handoff', {}).get('customer_final_response', 'NOT RESPONDED')}
+   - [ASTRO ONLY] Personal details given: {facts.get('handoff', {}).get('personal_details_given', False)}
+   - [ASTRO ONLY] Agent mentioned astrologer connection: {facts.get('handoff', {}).get('agent_said_astrologer_will_call', False)}
+   - [ASTRO ONLY] Agent phrase: {facts.get('handoff', {}).get('agent_astro_phrase', 'NOT SAID')}
+   - [ASTRO ONLY] NOTE: If details given, accept ANY astrologer connection phrase. If details NOT given, only accept "Our astrologer will call you"
+   - Handoff happened: {facts.get('handoff', {}).get('offered', False)}
    - Budget discovered: {facts.get('customer_requirements', {}).get('budget_statement') != 'NOT REVEALED'}
    - Purpose known: {facts.get('customer_requirements', {}).get('purpose') != 'NOT MENTIONED'}
    - Questions answered: {len([q for q in facts.get('customer_questions', []) if q.get('agent_answer') != 'NOT ANSWERED'])} of {len(facts.get('customer_questions', []))}
-   - Score: If handoff happened (personal details given + customer said handoff phrase), score based on qualification. If customer said handoff phrase but no personal details, mark as premature. If no handoff, score based on conversation quality
+   - Score: SALES handoff = just needs customer phrase. ASTRO handoff = needs all 3 conditions (lenient on agent phrase if details given)
 
 Return JSON with scores (most reps score 40-60, only excellent score 70+):
 {{
@@ -6331,16 +6435,20 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "preferences": "<from facts.customer_requirements>"
     }},
     "handoff_qualification": {{
-        "personal_details_given": <from facts.handoff.personal_details_given (true if customer provided name AND DOB)>,
-        "handoff_offered": <from facts.handoff.offered (true only if customer said handoff phrase AND gave personal details)>,
-        "customer_response": "<from facts.handoff.customer_response>",
+        "handoff_type": <from facts.handoff.handoff_type (SALES or ASTRO)>,
+        "matches_handoff_phrase": <from facts.handoff.matches_handoff_phrase>,
+        "customer_final_response": "<from facts.handoff.customer_final_response>",
+        "personal_details_given": <from facts.handoff.personal_details_given (only relevant for ASTRO)>,
+        "agent_said_astrologer_will_call": <from facts.handoff.agent_said_astrologer_will_call (only relevant for ASTRO)>,
+        "agent_astro_phrase": "<from facts.handoff.agent_astro_phrase (only relevant for ASTRO)>",
+        "handoff_offered": <from facts.handoff.offered>,
         "criteria_met": {{
             "budget_discovered": <true if budget != 'NOT REVEALED'>,
             "purpose_understood": <true if purpose != 'NOT MENTIONED'>,
             "questions_answered": <true if no unanswered questions>
         }},
         "total_criteria_met": <count true values>,
-        "analysis": "<If handoff happened (customer said handoff phrase after giving details), analyze qualification. If customer said handoff phrase but no personal details given, flag as premature/error. If no handoff, explain what customer said instead.>"
+        "analysis": "<If SALES: just check if customer said handoff phrase. If ASTRO: check all 3 conditions. Explain what's missing if handoff didn't happen.>"
     }},
     "customer_profile": {{}},
     "customer_persona": {{}},
