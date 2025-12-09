@@ -3656,7 +3656,7 @@ HTML_PAGE = r"""
         <div class="main-card">
             <!-- Setup Area -->
             <div id="setupArea">
-                <h2 class="setup-title">Start a Training Session</h2>
+                <h2 class="setup-title">Start a Test Session</h2>
                 <p class="setup-description">Enter your name and select a customer type</p>
                 
                 <!-- Trainee Name Input -->
