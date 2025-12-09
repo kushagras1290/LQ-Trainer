@@ -1057,11 +1057,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Shani dasha already hitting hard, need stone urgently
-   • 10% → Warm Lead: Preparing for upcoming Shani period, being proactive
-   • 15% → Unsure Lead: Have read a lot, want the "right" Neelam, not the cheapest
-   • 30% → Researcher: Evaluating local jewellers and multiple online sites
-   • 40% → Browser: Just Browsing about Ceylon Neelam
+   • 5% → Hot Lead: Shani dasha already hitting hard, need stone urgently (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Preparing for upcoming Shani period, being proactive (Budget: ₹50,000-₹1,50,000)
+   • 15% → Unsure Lead: Have read a lot, want the "right" Neelam, not the cheapest (Budget: ₹50,000-₹90,000)
+   • 30% → Researcher: Evaluating local jewellers and multiple online sites (Budget: ₹20,000-₹80,000)
+   • 40% → Browser: Just Browsing about Ceylon Neelam (Budget: ₹10,000-₹30,000)
 
    PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
@@ -1322,11 +1322,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Guru dasha going badly, needs remedy soon
-   • 10% → Warm Lead: Marriage/career decision phase, wants strong Guru support
-   • 30% → Researcher: Comparing high-end Pukhraj from many sources
-   • 15% → Unsure Lead: Strong recommendation from trusted astrologer, verifying implementation details
-   • 40% → Browser: Just browsing Ceylon Pukhraj
+   • 5% → Hot Lead: Guru dasha going badly, needs remedy soon (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Marriage/career decision phase, wants strong Guru support (Budget: ₹50,000-₹1,50,000)
+   • 30% → Researcher: Comparing high-end Pukhraj from many sources (Budget: ₹20,000-₹80,000)
+   • 15% → Unsure Lead: Strong recommendation from trusted astrologer, verifying implementation details (Budget: ₹50,000-₹90,000)
+   • 40% → Browser: Just browsing Ceylon Pukhraj (Budget: ₹10,000-₹30,000)
 
    PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
    
@@ -1565,11 +1565,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Mercury dasha ongoing with heavy issues
-   • 10% → Warm Lead: Career/business heavily Mercury-linked (sales, communication, finance)
-   • 30% → Researcher: Studied Panna remedies and now wants best quality
-   • 15% → Unsure Lead: Strong recommendation from reliable astrologer
-   • 40% → Browser: Just browsing Columbian Emerald 
+   • 5% → Hot Lead: Mercury dasha ongoing with heavy issues (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Career/business heavily Mercury-linked (sales, communication, finance) (Budget: ₹50,000-₹1,50,000)
+   • 30% → Researcher: Studied Panna remedies and now wants best quality (Budget: ₹20,000-₹80,000)
+   • 15% → Unsure Lead: Strong recommendation from reliable astrologer (Budget: ₹50,000-₹90,000)
+   • 40% → Browser: Just browsing Columbian Emerald (Budget: ₹10,000-₹30,000)
 
 PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
@@ -1785,11 +1785,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Severe anxiety/emotional instability, wants strong remedy
-   • 10% → Warm Lead: Ongoing relationship/family stress
-   • 30% → Researcher: Read deeply about Basra & natural pearls
-   • 15% → Unsure Lead: Guru specifically said "high-grade natural pearl"
-   • 40% → Browser: Just browsing Basra Pearl
+   • 5% → Hot Lead: Severe anxiety/emotional instability, wants strong remedy (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Ongoing relationship/family stress (Budget: ₹50,000-₹1,50,000)
+   • 30% → Researcher: Read deeply about Basra & natural pearls (Budget: ₹20,000-₹80,000)
+   • 15% → Unsure Lead: Guru specifically said "high-grade natural pearl" (Budget: ₹50,000-₹90,000)
+   • 40% → Browser: Just browsing Basra Pearl (Budget: ₹10,000-₹30,000)
 
    PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
@@ -2010,7 +2010,7 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ⚠️ RANDOMIZATION: Most ruby buyers are researchers due to high price!
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Anniversary next month (Budget: ₹1,00,000-₹30,00,000)
+   • 5% → Hot Lead: Anniversary next month (Budget: ₹3,00,000-₹10,00,000)
    • 10% → Warm Lead: Serious, planning (Budget: ₹50,000-₹1,50,000)
    • 15% → Unsure Lead: Considering options (Budget: ₹50,000-₹90,000)
    • 30% → Researcher: Comparing high-end options (Budget: ₹20,000-₹80,000)
@@ -2312,11 +2312,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Intense court/property dispute or conflict
-   • 10% → Warm Lead: Business/leadership role requires strong Mars
-   • 30% → Researcher: Deeply studied Moonga and origin differences
-   • 15% → Unsure Lead: High-end Moonga specifically recommended
-   • 40% → Browser: Just browsing Italian Moonga
+   • 5% → Hot Lead: Intense court/property dispute or conflict (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Business/leadership role requires strong Mars (Budget: ₹50,000-₹1,50,000)
+   • 30% → Researcher: Deeply studied Moonga and origin differences (Budget: ₹20,000-₹80,000)
+   • 15% → Unsure Lead: High-end Moonga specifically recommended (Budget: ₹50,000-₹90,000)
+   • 40% → Browser: Just browsing Italian Moonga (Budget: ₹10,000-₹30,000)
 
    PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
@@ -2530,11 +2530,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Very serious Rahu dasha issues (court, politics, enemies)
-   • 10% → Warm Lead: Ongoing confusion/obstacles, wants strong support
-   • 30% → Researcher: Has read about Gomed quality and origin
-   • 15% → Unsure Lead: Astrologer-guided premium recommendation
-   • 40% → Browser: Just browsing Ceylon Gomed
+   • 5% → Hot Lead: Very serious Rahu dasha issues (court, politics, enemies) (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Ongoing confusion/obstacles, wants strong support (Budget: ₹50,000-₹1,50,000)
+   • 30% → Researcher: Has read about Gomed quality and origin (Budget: ₹20,000-₹80,000)
+   • 15% → Unsure Lead: Astrologer-guided premium recommendation (Budget: ₹50,000-₹90,000)
+   • 40% → Browser: Just browsing Ceylon Gomed (Budget: ₹10,000-₹30,000)
 
    PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
@@ -2748,11 +2748,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Ketu causing serious life up-downs or health scares
-   • 10% → Warm Lead: Strong spiritual seeker needing clarity and protection
-   • 30% → Researcher: Learned about Chrysoberyl vs cheaper varieties
-   • 15% → Unsure Lead: Astrologer-guided to buy premium stone
-   • 40% → Browser: Just browsing Chrysoberyl Cat’s Eye
+   • 5% → Hot Lead: Ketu causing serious life up-downs or health scares (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Strong spiritual seeker needing clarity and protection (Budget: ₹50,000-₹1,50,000)
+   • 30% → Researcher: Learned about Chrysoberyl vs cheaper varieties (Budget: ₹20,000-₹80,000)
+   • 15% → Unsure Lead: Astrologer-guided to buy premium stone (Budget: ₹50,000-₹90,000)
+   • 40% → Browser: Just browsing Chrysoberyl Cat’s Eye (Budget: ₹10,000-₹30,000)
 
    PICK RANDOMLY! MOST (70%) should be Researcher/Browser!
 
@@ -2965,11 +2965,11 @@ CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
 ================================================================
 
 1. BUYER INTENT (Choose ONE):
-   • 5% → Hot Lead: Venus dasha issues – relationships or finances in trouble
-   • 10% → Warm Lead: Wants more Venus support for love/marriage/luxury
-   • 30% → Researcher: Comparing diamond vs white sapphire for Venus remedy
-   • 15% → Unsure Lead: Specific recommendation for Safed Pukhraj
-   • 40% → Browser: Just browsing Ceylon White Sapphire
+   • 5% → Hot Lead: Venus dasha issues – relationships or finances in trouble (Budget: ₹3,00,000-₹10,00,000)
+   • 10% → Warm Lead: Wants more Venus support for love/marriage/luxury (Budget: ₹50,000-₹90,000)
+   • 30% → Researcher: Comparing diamond vs white sapphire for Venus remedy (Budget: ₹20,000-₹80,000)
+   • 15% → Unsure Lead: Specific recommendation for Safed Pukhraj (Budget: ₹50,000-₹90,000)
+   • 40% → Browser: Just browsing Ceylon White Sapphire (Budget: ₹10,000-₹30,000)
 
 2. LANGUAGE:
    • 35% → English
