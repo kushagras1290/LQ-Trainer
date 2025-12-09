@@ -6101,15 +6101,102 @@ Return JSON:
         "specs_mentioned": "<exact quote of specs agent provided>"
     }},
     "handoff": {{
-        "offered": <true/false>,
-        "phrase": "<exact handoff phrase, or 'NOT OFFERED'>",
-        "when_offered": "<what led to handoff - quote previous exchange>"
+        "agent_offered": <true if agent offered to connect/transfer customer to someone else>,
+        "agent_phrase": "<exact phrase where agent offered handoff, or 'NOT OFFERED'>",
+        "customer_response": "<exact customer response to handoff offer, or 'NOT RESPONDED'>",
+        "customer_accepted": <true ONLY if customer's response EXACTLY or VERY CLOSELY matches one of the 24 acceptance phrases from the list. If customer says ANYTHING else - even if it sounds positive but isn't on the list - mark as FALSE. Be STRICT.>,
+        "offered": <true ONLY if both agent_offered=true AND customer_accepted=true (customer said one of the exact acceptance phrases)>,
+        "when_offered": "<what led to handoff offer - quote the exchange>"
     }},
     "red_flags": {{
         "rude_language": ["<exact quotes of any rude/dismissive language>"],
         "unanswered_questions": ["<customer questions that went unanswered>"]
     }}
 }}
+
+CRITICAL HANDOFF DETECTION RULES - STRICT MATCHING:
+
+A handoff is TRUE **ONLY** when:
+1. Agent offers to connect/transfer customer to someone else
+2. Customer responds with one of the EXACT acceptance phrases below
+
+✅ EXACT CUSTOMER ACCEPTANCE PHRASES - These are the ONLY phrases that count as acceptance:
+- "Okay, please have them call me"
+- "Sure, when can I expect a call?"
+- "Alright, share details on WhatsApp/email too"
+- "Yes, please connect me"
+- "Great, what time will they contact me?"
+- "Okay, please have them reach out"
+- "Sure, have them call"
+- "Yes, when will they call?"
+- "Okay, that works"
+- "Sure, please connect me"
+- "Yes, please"
+- "Okay"
+- "Sure"
+- "Great"
+- "Alright"
+- "Fine, have them call"
+- "Yes, that's fine"
+- "Okay, when?"
+- "Sure, what time?"
+- "Yes, connect me"
+- "Please do"
+- "Go ahead"
+- "That's fine"
+- "That works"
+
+⚠️ IMPORTANT: Customer response must EXACTLY or VERY CLOSELY match one of the above phrases. If customer says something else, even if it sounds positive, mark as customer_accepted=false.
+
+❌ EVERYTHING ELSE = NOT ACCEPTED (set customer_accepted=false):
+- Any question that isn't about timing ("What else can you tell me?", "How does this work?")
+- Any hesitation ("Wait...", "Hold on...", "Let me think...")
+- Any request for more info ("Can you explain more?", "Tell me about...")
+- Any phrase not in the exact acceptance list above
+- Silence or no response
+
+EXAMPLES:
+
+✅ HANDOFF = TRUE (Exact acceptance phrase):
+- Agent: "Let me connect you to our specialist"
+- Customer: "Okay, please have them call me" ← EXACT MATCH
+- Result: agent_offered=true, customer_accepted=true, offered=true
+
+✅ HANDOFF = TRUE (Exact acceptance phrase):
+- Agent: "I'll have someone call you"
+- Customer: "Sure" ← EXACT MATCH
+- Result: agent_offered=true, customer_accepted=true, offered=true
+
+❌ HANDOFF = FALSE (Not exact acceptance phrase):
+- Agent: "Let me connect you to our specialist"
+- Customer: "That sounds good, but can you tell me more about pricing first?"
+- Result: agent_offered=true, customer_accepted=false, offered=false
+- Reason: Not an exact acceptance phrase, customer wants more info
+
+❌ HANDOFF = FALSE (Not exact acceptance phrase):
+- Agent: "I'll transfer you to our sales team"
+- Customer: "Okay, but what about the certificate?"
+- Result: agent_offered=true, customer_accepted=false, offered=false
+- Reason: Even though they said "Okay", they're asking more questions, not accepting handoff
+
+❌ HANDOFF = FALSE (Not exact acceptance phrase):
+- Agent: "Our expert will call you"
+- Customer: "I see. Can you send me details first?"
+- Result: agent_offered=true, customer_accepted=false, offered=false
+- Reason: Not an acceptance phrase
+
+❌ HANDOFF = FALSE (Explicit decline):
+- Agent: "Let me have someone call you"
+- Customer: "Wait, I still have questions"
+- Result: agent_offered=true, customer_accepted=false, offered=false
+
+❌ NOT A HANDOFF AT ALL:
+- "You can call us at..." (just sharing contact)
+- "Here's my WhatsApp" (sharing info)
+- "Feel free to reach out" (passive invitation)
+- "I'll send you details on WhatsApp" (sending info, not transferring)
+
+CRITICAL RULE: If customer's response doesn't EXACTLY or VERY CLOSELY match one of the 24 acceptance phrases above, mark customer_accepted=false. No exceptions. Be STRICT.
 
 CRITICAL: Every field must be a direct quote from the transcript or marked as NOT MENTIONED/NOT REVEALED."""
 
@@ -6171,11 +6258,13 @@ Score each category 0-100 based STRICTLY on the facts above:
    - Score: 0 if "I don't care", 20 if rude, 60 if unprofessional, 90 if professional
 
 6. **Closing & Handoff (0-100)**:
-   - Handoff offered: {facts.get('handoff', {}).get('offered', False)}
+   - Handoff completed: {facts.get('handoff', {}).get('offered', False)} (true only if agent offered AND customer accepted)
+   - Agent offered handoff: {facts.get('handoff', {}).get('agent_offered', False)}
+   - Customer accepted: {facts.get('handoff', {}).get('customer_accepted', False)}
    - Budget discovered: {facts.get('customer_requirements', {}).get('budget_statement') != 'NOT REVEALED'}
    - Purpose known: {facts.get('customer_requirements', {}).get('purpose') != 'NOT MENTIONED'}
    - Questions answered: {len([q for q in facts.get('customer_questions', []) if q.get('agent_answer') != 'NOT ANSWERED'])} of {len(facts.get('customer_questions', []))}
-   - Score: 80-100 if all criteria met, 40-60 if partial, 0-30 if <3 criteria
+   - Score: If handoff completed (offered=true), score based on qualification criteria. If no handoff, score based on conversation quality and next steps
 
 Return JSON with scores (most reps score 40-60, only excellent score 70+):
 {{
@@ -6205,14 +6294,16 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "preferences": "<from facts.customer_requirements>"
     }},
     "handoff_qualification": {{
-        "handoff_offered": <from facts.handoff.offered>,
+        "agent_offered_handoff": <from facts.handoff.agent_offered>,
+        "customer_accepted": <from facts.handoff.customer_accepted>,
+        "handoff_offered": <from facts.handoff.offered (true only if both agent offered AND customer accepted)>,
         "criteria_met": {{
             "budget_discovered": <true if budget != 'NOT REVEALED'>,
             "purpose_understood": <true if purpose != 'NOT MENTIONED'>,
             "questions_answered": <true if no unanswered questions>
         }},
         "total_criteria_met": <count true values>,
-        "analysis": "<is handoff appropriate based on criteria?>"
+        "analysis": "<If agent offered but customer declined, explain why customer said no. If handoff completed (customer accepted), analyze if qualification criteria were met. If no handoff at all, state that.>"
     }},
     "customer_profile": {{}},
     "customer_persona": {{}},
