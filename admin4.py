@@ -6085,8 +6085,8 @@ Return JSON:
     "customer_requirements": {{
         "stone_requested": "<exact quote where customer specified stone/origin, or 'NOT MENTIONED'>",
         "size_requested": "<exact quote about size/ratti, or 'NOT MENTIONED'>",
-        "budget_statement": "<exact quote if customer gave NUMERIC budget (₹X-Y), or 'NOT REVEALED'>",
-        "price_inquiries": ["<exact quotes of 'why is this ₹X' type questions>"],
+        "budget_statement": "<exact quote ONLY if customer stated THEIR OWN budget using phrases like: 'my budget is', 'I can spend', 'I have around', 'my range is', 'I'm looking at', 'I can afford'. Examples: 'my budget is ₹20,000-₹80,000', 'I can spend around 50k', 'I have 7 to 8 lakh'. Mark as 'NOT REVEALED' if customer only asked about prices ('why is it priced at', 'what's the price', 'how much does it cost') - these are price inquiries, NOT budget reveals.>",
+        "price_inquiries": ["<exact quotes of price QUESTIONS like 'why is this ₹X', 'what's the price', 'how much does it cost' - these are NOT budget statements>"],
         "timeline": "<exact quote about when needed, or 'NOT MENTIONED'>",
         "purpose": "<exact quote about why buying, or 'NOT MENTIONED'>"
     }},
@@ -6100,6 +6100,14 @@ Return JSON:
         "stone_suggested": "<exact quote of what agent recommended>",
         "specs_mentioned": "<exact quote of specs agent provided>"
     }},
+    "agent_buying_readiness_actions": {{
+        "asked_timeline": <true if agent asked about when customer needs it, deadline, timeline, urgency, occasion>,
+        "timeline_question": "<exact quote of agent asking about timeline, or 'NOT ASKED'>",
+        "built_urgency": <true if agent mentioned: limited stock, time-bound offer, discount expiring, special deal, urgency phrases>,
+        "urgency_phrases": ["<exact quotes where agent built urgency>"],
+        "created_value": <true if agent explained: quality benefits, certification value, authenticity proof, why worth the price>,
+        "value_building": ["<exact quotes where agent created value>"]
+    }},
     "handoff": {{
         "personal_details_given": <true if customer provided name AND date of birth (or other birth details), false otherwise>,
         "customer_response": "<exact last thing customer said before conversation ended>",
@@ -6107,9 +6115,32 @@ Return JSON:
     }},
     "red_flags": {{
         "rude_language": ["<exact quotes of any rude/dismissive language>"],
-        "unanswered_questions": ["<customer questions that went unanswered>"]
+        "unanswered_questions": ["<customer questions that went unanswered>"],
+        "customer_broke_character": ["<CRITICAL: exact quotes where CUSTOMER said agent phrases like 'We offer', 'Our products', 'How can I help you', 'What are you looking for' - these mean customer is acting like agent, NOT customer>"]
     }}
 }}
+
+CRITICAL BUDGET DETECTION EXAMPLES:
+
+✅ THESE ARE BUDGET STATEMENTS (set budget_statement with exact quote):
+- "My budget is ₹20,000-₹80,000"
+- "I can spend around 50,000"
+- "I have 7 to 8 lakh for this"
+- "My range is ₹1-2 lakh"
+- "I'm looking at around 50k"
+- "I can afford up to 1 lakh"
+- "Depends on quality; if it's genuine, I can pay" → THEN later says "my budget is around ₹20,000-₹80,000" ← THIS is budget
+
+❌ THESE ARE NOT BUDGET STATEMENTS (put in price_inquiries, mark budget as 'NOT REVEALED'):
+- "Why is it priced at 2 lakh per carat?" ← Price QUESTION
+- "What's the price?" ← Price QUESTION
+- "How much does it cost?" ← Price QUESTION
+- "Is this ₹50,000 per carat?" ← Price QUESTION
+- "Can you do better on price?" ← Price QUESTION
+- "That's expensive" ← Objection, not budget
+- "Depends on quality; if it's genuine, I can pay" ← NOT specific budget (unless followed by actual numbers)
+
+CRITICAL: Only mark budget_statement if customer explicitly states THEIR OWN budget with numbers. Questions about price go in price_inquiries.
 
 CRITICAL HANDOFF DETECTION - SIMPLE RULE WITH ONE CONDITION:
 
@@ -6225,20 +6256,39 @@ Score each category 0-100 based STRICTLY on the facts above:
 3. **Budget Qualification (0-100)** - STRICT:
    - Budget from facts: {facts.get('customer_requirements', {}).get('budget_statement', 'NOT REVEALED')}
    - Price inquiries: {facts.get('customer_requirements', {}).get('price_inquiries', [])}
-   - Score: 90-100 if numeric budget given, 0-30 if NOT REVEALED
-   - Deduct 25 if price inquiry mistaken as budget
+   - Score: 90-100 if customer stated THEIR budget (my budget is, I can spend, I have around), 0-30 if NOT REVEALED
+   - CRITICAL: Price questions like "why is it priced at 2 lakh" are NOT budget reveals - these go in price_inquiries
+   - If customer asked about prices but never stated their own budget, score should be low (0-30)
 
-4. **Accuracy (0-100)**:
+4. **Buying Readiness (0-100)**:
+   - Agent asked about timeline: {facts.get('agent_buying_readiness_actions', {}).get('asked_timeline', False)}
+   - Timeline question: {facts.get('agent_buying_readiness_actions', {}).get('timeline_question', 'NOT ASKED')}
+   - Agent built urgency: {facts.get('agent_buying_readiness_actions', {}).get('built_urgency', False)}
+   - Urgency phrases: {facts.get('agent_buying_readiness_actions', {}).get('urgency_phrases', [])}
+   - Agent created value: {facts.get('agent_buying_readiness_actions', {}).get('created_value', False)}
+   - Value building: {facts.get('agent_buying_readiness_actions', {}).get('value_building', [])}
+   - Score: 80-100 if agent asked timeline + built urgency + created value, 60-80 if asked timeline + some value building, 40-60 if only asked basic qualifying questions, 0-30 if agent didn't assess buying readiness at all
+   - NOTE: Score AGENT's actions, not customer's interest. Even if customer declined, agent can score high for proper qualification.
+
+5. **Accuracy (0-100)**:
    - Customer wanted: {facts.get('customer_requirements', {}).get('stone_requested', 'NOT MENTIONED')}
    - Agent suggested: {facts.get('agent_recommendations', {}).get('stone_suggested', 'NOT MENTIONED')}
    - Unanswered questions: {len([q for q in facts.get('customer_questions', []) if q.get('agent_answer') == 'NOT ANSWERED'])}
    - Score: Start 100, deduct 30 per mismatch, 20 per unanswered
 
-5. **Professionalism (0-100)**:
-   - Red flags: {facts.get('red_flags', {}).get('rude_language', [])}
-   - Score: 0 if "I don't care", 20 if rude, 60 if unprofessional, 90 if professional
+6. **Objection Handling (0-100)**:
+   - Customer objections/concerns: Count from customer_questions and price_inquiries
+   - Did agent address objections professionally?
+   - Score: 100 if all objections handled well, 80 if most handled, 60 if some handled, 40 if poorly handled, 0 if ignored or got defensive
+   - REASON FOR SCORE: Always explain which objections were handled well/poorly (e.g., "Handled pricing concerns well by explaining value, but didn't address authenticity doubts adequately")
 
-6. **Closing & Handoff (0-100)**:
+7. **Professionalism (0-100)**:
+   - Red flags: {facts.get('red_flags', {}).get('rude_language', [])}
+   - Customer broke character: {facts.get('red_flags', {}).get('customer_broke_character', [])}
+   - Score: 0 if agent said "I don't care", 20 if agent was rude, 60 if unprofessional, 90 if professional
+   - NOTE: If customer broke character (said "We offer", "How can I help" etc), DO NOT deduct from agent's score - this is AI behavior error, not agent's fault. Flag it separately in scoring_reasons.customer_broke_character
+
+8. **Closing & Handoff (0-100)**:
    - Personal details given: {facts.get('handoff', {}).get('personal_details_given', False)} (name AND DOB provided)
    - Handoff happened: {facts.get('handoff', {}).get('offered', False)} (true only if customer said one of the 6 handoff phrases AFTER giving personal details)
    - Customer response: {facts.get('handoff', {}).get('customer_response', 'NOT RESPONDED')}
@@ -6258,6 +6308,12 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "objection_handling": <0-100>,
         "professionalism": <0-100>,
         "closing_handoff": <0-100>
+    }},
+    "scoring_reasons": {{
+        "buying_readiness": "<WHY this score - focus on AGENT's actions: Did agent ask about timeline? Did agent build urgency? Did agent create value? Example: 'Agent asked about timeline and created urgency with 10% discount offer (85)' / 'Agent never assessed timeline or built any urgency (20)' / 'Agent asked basic questions but didn't build value (50)'. NOTE: Score agent's ACTIONS, not whether customer was interested.>",
+        "objection_handling": "<WHY this score: which objections handled? Example: 'Handled pricing objection well but ignored authenticity concerns (60)' / 'Addressed all concerns professionally (100)' / 'No objections raised (0)'>",
+        "budget_qualification": "<WHY this score: Example: 'Customer stated my budget is ₹20,000-₹80,000 (95)' / 'Customer only asked price questions, never revealed budget (20)' / 'Budget not revealed (0)'>",
+        "ai_behavior_error": "<CRITICAL: If customer broke character (said 'We offer', 'Our products', 'How can I help you'), flag it here with exact quote. This is AI CUSTOMER error, NOT agent's fault. Do NOT deduct from agent's professionalism score. Example: 'AI customer broke character: said We offer astrology consultations - AI error'>"
     }},
     "overall_score": <weighted average: accuracy 25%, need 17%, budget 14%, prof 12%, obj 12%, buy 9%, close 8%, open 3%>,
     "lead_status": "<HOT/WARM/COLD/UNQUALIFIED>",
