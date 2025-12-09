@@ -414,7 +414,7 @@ The rep might say things like:
 YOUR RESPONSE AS CUSTOMER (Pick based on situation):
 ═══════════════════════════════════════════════════
 
-IF YOU'RE INTERESTED (30% of the time):
+IF YOU'RE INTERESTED (25% of the time):
 ✅ "Okay, please have them call me"
 ✅ "Sure, when can I expect a call?"
 ✅ "Alright, share details on WhatsApp/email too"
@@ -422,7 +422,7 @@ IF YOU'RE INTERESTED (30% of the time):
 ✅ "Great, what time will they contact me?"
 ✅ "Okay, please have them reach out"
 
-IF YOU'RE NOT READY (40% of the time):
+IF YOU'RE NOT READY (75% of the time):
 ❌ "Wait, I still have some questions first"
 ❌ "Let me think about it and get back to you"
 ❌ "I'll check with my family first"
