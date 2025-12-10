@@ -5488,6 +5488,29 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
             loadReports();
         }
         
+        // ==================== ADMIN AUTH FUNCTIONS ====================
+        // Admin password (SHA-256 hash of "gempundit123")
+        const ADMIN_PASSWORD_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d';
+        
+        // Check if admin is logged in
+        function isAdminLoggedIn() {
+            const session = sessionStorage.getItem('gp_admin_session');
+            if (!session) return false;
+            
+            try {
+                const data = JSON.parse(session);
+                // Session expires after 1 hour
+                if (Date.now() - data.timestamp > 3600000) {
+                    sessionStorage.removeItem('gp_admin_session');
+                    return false;
+                }
+                return data.authenticated === true;
+            } catch(e) {
+                return false;
+            }
+        }
+        // ==================== END ADMIN AUTH ====================
+        
         async function loadReports() {
             try {
                 const isAdmin = isAdminLoggedIn();
