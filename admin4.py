@@ -6354,18 +6354,6 @@ function resetWeights() {
         alert('✅ Weights reset to default values!');
     }
 }
-            budgetQualification: 2.0,
-            buyingReadiness: 1.0,
-            accuracy: 1.5,
-            objectionHandling: 1.2,
-            professionalism: 1.0,
-            closing: 1.3
-        };
-        saveAdminData();
-        loadWeights();
-        alert('✅ Weights reset to default values!');
-    }
-}
 
 // Save custom personality
 function saveCustom() {
