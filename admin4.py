@@ -5732,15 +5732,23 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
 // Admin state
 let adminState = {
     disabled: new Set(),
-    weights: {
-        opening: 1.0,
-        needDiscovery: 1.5,
-        budgetQualification: 2.0,
-        buyingReadiness: 1.0,
-        accuracy: 1.5,
-        objectionHandling: 1.2,
-        professionalism: 1.0,
-        closing: 1.3
+    salesWeights: {
+        accuracy: 25,
+        needDiscovery: 17,
+        budgetQualification: 14,
+        professionalism: 12,
+        objectionHandling: 12,
+        buyingReadiness: 9,
+        closing: 8,
+        opening: 3
+    },
+    astroWeights: {
+        accuracy: 30,
+        needDiscovery: 20,
+        professionalism: 15,
+        objectionHandling: 15,
+        closing: 15,
+        opening: 5
     }
 };
 
@@ -5751,7 +5759,6 @@ function loadAdminData() {
         try {
             const data = JSON.parse(saved);
             adminState.disabled = new Set(data.disabled || []);
-            adminState.weights = data.weights || adminState.weights;
             adminState.salesWeights = data.salesWeights || adminState.salesWeights;
             adminState.astroWeights = data.astroWeights || adminState.astroWeights;
             return data; // Return the full data for API calls
@@ -5770,7 +5777,6 @@ function saveAdminData() {
     try {
         localStorage.setItem('gp_admin', JSON.stringify({
             disabled: Array.from(adminState.disabled),
-            weights: adminState.weights,
             salesWeights: adminState.salesWeights,
             astroWeights: adminState.astroWeights
         }));
