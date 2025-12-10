@@ -6326,34 +6326,6 @@ async function saveWeights() {
     
     alert(summary);
 }
-        alert(`❌ ASTRO weights must total 100%!\n\nCurrent total: ${astroTotal}%\n\nPlease adjust the values.`);
-        return;
-    }
-    
-    saveAdminData();
-    
-    // Show summary
-    let summary = '✅ Scoring weights saved successfully!\n\n';
-    summary += '📊 SALES WEIGHTS:\n';
-    summary += `• Accuracy: ${adminState.salesWeights.accuracy}%\n`;
-    summary += `• Need Discovery: ${adminState.salesWeights.needDiscovery}%\n`;
-    summary += `• Budget Qualification: ${adminState.salesWeights.budgetQualification}%\n`;
-    summary += `• Professionalism: ${adminState.salesWeights.professionalism}%\n`;
-    summary += `• Objection Handling: ${adminState.salesWeights.objectionHandling}%\n`;
-    summary += `• Buying Readiness: ${adminState.salesWeights.buyingReadiness}%\n`;
-    summary += `• Closing & Handoff: ${adminState.salesWeights.closing}%\n`;
-    summary += `• Opening: ${adminState.salesWeights.opening}%\n\n`;
-    summary += '🔮 ASTRO WEIGHTS:\n';
-    summary += `• Accuracy: ${adminState.astroWeights.accuracy}%\n`;
-    summary += `• Need Discovery: ${adminState.astroWeights.needDiscovery}%\n`;
-    summary += `• Professionalism: ${adminState.astroWeights.professionalism}%\n`;
-    summary += `• Objection Handling: ${adminState.astroWeights.objectionHandling}%\n`;
-    summary += `• Closing & Handoff: ${adminState.astroWeights.closing}%\n`;
-    summary += `• Opening: ${adminState.astroWeights.opening}%`;
-    
-    alert(summary);
-}
-
 // Reset weights to default
 function resetWeights() {
     const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\n📊 SALES:\n• Accuracy: 25%\n• Need Discovery: 17%\n• Budget: 14%\n• Prof: 12%\n• Objection: 12%\n• Buying: 9%\n• Close: 8%\n• Open: 3%\n\n🔮 ASTRO:\n• Accuracy: 30%\n• Need Discovery: 20%\n• Prof: 15%\n• Objection: 15%\n• Close: 15%\n• Open: 5%');
