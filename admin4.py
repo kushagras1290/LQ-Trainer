@@ -36,6 +36,28 @@ openai_client = openai.OpenAI(api_key=OPENAI_API_KEY)
 
 # Storage for sessions and reports - PERSISTENT DISK
 sessions = {}
+
+# Global scoring weights configuration (loaded from admin panel)
+SCORING_WEIGHTS = {
+    "sales": {
+        "accuracy": 25,
+        "needDiscovery": 17,
+        "budgetQualification": 14,
+        "professionalism": 12,
+        "objectionHandling": 12,
+        "buyingReadiness": 9,
+        "closing": 8,
+        "opening": 3
+    },
+    "astro": {
+        "accuracy": 30,
+        "needDiscovery": 20,
+        "professionalism": 15,
+        "objectionHandling": 15,
+        "closing": 15,
+        "opening": 5
+    }
+}
 reports_dir = Path("/var/data/reports")
 reports_dir.mkdir(exist_ok=True, parents=True)
 sessions_dir = Path("/var/data/sessions_data")  # Persist sessions to survive worker restarts
@@ -859,8 +881,8 @@ YOUR RESPONSE TO ASTROLOGER QUESTION:
 If the sales rep asks: "Have you consulted an astrologer?" or "Did you speak with an astrologer about which stone suits you?"
 
 YOUR RESPONSE (Pick ONE randomly):
-• 50% → Say "No, I haven't consulted anyone yet" or "No, should I?"
-• 50% → Say "Yes, my pandit suggested this stone" (then continue normally)
+• 30% → Say "No, I haven't consulted anyone yet" or "No, should I?"
+• 70% → Say "Yes, my pandit suggested this stone" (then continue normally)
 
 IF YOU SAID NO - WAIT FOR AGENT TO OFFER:
 ══════════════════════════════════════════
@@ -5290,6 +5312,15 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
                 formData.append('ai_responses', JSON.stringify(aiResponses));
                 if (audioBlob && audioBlob.size > 0) formData.append('audio', audioBlob, 'conversation.webm');
                 
+                // Add admin scoring weights
+                const adminData = loadAdminData();
+                if (adminData.salesWeights) {
+                    formData.append('sales_weights', JSON.stringify(adminData.salesWeights));
+                }
+                if (adminData.astroWeights) {
+                    formData.append('astro_weights', JSON.stringify(adminData.astroWeights));
+                }
+                
                 document.getElementById('voiceSessionStatus').innerHTML = 'Generating report... <span class="loading"></span>';
                 
                 const response = await fetch('/api/session/grade', { method: 'POST', body: formData });
@@ -5559,8 +5590,28 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         <!-- Tab 3: Scoring Weights -->
         <div id="content3" class="admin-content" style="display:none;">
             <h2>Adjust Scoring Weights</h2>
-            <p style="color:#666; margin-bottom:20px;">Adjust the importance of each category. Higher = more valuable in final score. These weights multiply the raw scores to calculate the final overall score.</p>
-            <div id="weightControls" style="margin-top:20px;"></div>
+            <p style="color:#666; margin-bottom:20px;">Set percentage weights for SALES and ASTRO handoffs separately. Each set must total 100%.</p>
+            
+            <!-- SALES Weights -->
+            <div style="background:#f0f8ff; padding:20px; border-radius:10px; margin-bottom:20px; border:2px solid #52a2d9;">
+                <h3 style="color:#52a2d9; margin-top:0;">📊 SALES Handoff Weights</h3>
+                <p style="font-size:14px; color:#666; margin-bottom:15px;">For regular product sales conversations</p>
+                <div id="salesWeightControls" style="margin-top:10px;"></div>
+                <div style="margin-top:10px; padding:10px; background:#fff; border-radius:5px;">
+                    <strong>Total: <span id="salesTotal" style="color:#52a2d9;">100</span>%</strong>
+                </div>
+            </div>
+            
+            <!-- ASTRO Weights -->
+            <div style="background:#f5f0ff; padding:20px; border-radius:10px; margin-bottom:20px; border:2px solid #8a2be2;">
+                <h3 style="color:#8a2be2; margin-top:0;">🔮 ASTRO Consultation Weights</h3>
+                <p style="font-size:14px; color:#666; margin-bottom:15px;">For astrology consultation handoffs (Budget & Buying not applicable)</p>
+                <div id="astroWeightControls" style="margin-top:10px;"></div>
+                <div style="margin-top:10px; padding:10px; background:#fff; border-radius:5px;">
+                    <strong>Total: <span id="astroTotal" style="color:#8a2be2;">100</span>%</strong>
+                </div>
+            </div>
+            
             <div style="display:flex; gap:10px; margin-top:20px;">
                 <button onclick="saveWeights()" style="padding:10px 30px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">💾 Save Changes</button>
                 <button onclick="resetWeights()" style="padding:10px 30px; background:#FF6B6B; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">🔄 Reset to Default</button>
@@ -5701,10 +5752,17 @@ function loadAdminData() {
             const data = JSON.parse(saved);
             adminState.disabled = new Set(data.disabled || []);
             adminState.weights = data.weights || adminState.weights;
+            adminState.salesWeights = data.salesWeights || adminState.salesWeights;
+            adminState.astroWeights = data.astroWeights || adminState.astroWeights;
+            return data; // Return the full data for API calls
         } catch(e) {
             console.error('Error loading admin data:', e);
         }
     }
+    return {
+        salesWeights: adminState.salesWeights,
+        astroWeights: adminState.astroWeights
+    };
 }
 
 // Save admin data to localStorage
@@ -5712,7 +5770,9 @@ function saveAdminData() {
     try {
         localStorage.setItem('gp_admin', JSON.stringify({
             disabled: Array.from(adminState.disabled),
-            weights: adminState.weights
+            weights: adminState.weights,
+            salesWeights: adminState.salesWeights,
+            astroWeights: adminState.astroWeights
         }));
     } catch(e) {
         console.error('Error saving admin data:', e);
@@ -6073,71 +6133,226 @@ function getActivePersonalities() {
 
 // Load scoring weights
 function loadWeights() {
-    let html = '';
-    const categories = {
-        opening: 'Opening',
+    // SALES weights
+    const salesCategories = {
+        accuracy: 'Accuracy & Knowledge',
         needDiscovery: 'Need Discovery',
         budgetQualification: 'Budget Qualification',
-        buyingReadiness: 'Buying Readiness',
-        accuracy: 'Accuracy & Knowledge',
-        objectionHandling: 'Objection Handling',
         professionalism: 'Professionalism',
-        closing: 'Closing & Handoff'
+        objectionHandling: 'Objection Handling',
+        buyingReadiness: 'Buying Readiness',
+        closing: 'Closing & Handoff',
+        opening: 'Opening'
     };
     
-    for (const [key, label] of Object.entries(categories)) {
-        const val = adminState.weights[key];
-        html += `<div class="weight-control">
-            <label>${label}: <span id="w_${key}" style="color:#FF6B6B; font-size:18px;">${val.toFixed(1)}</span>x</label>
-            <input type="range" class="weight-slider" min="0.5" max="3.0" step="0.1" value="${val}" oninput="updateWeight('${key}', this.value)">
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:#999; margin-top:5px;">
-                <span>0.5x (Less Important)</span>
-                <span>3.0x (More Important)</span>
-            </div>
-        </div>`;
+    // ASTRO weights (no budget, no buying)
+    const astroCategories = {
+        accuracy: 'Accuracy & Knowledge',
+        needDiscovery: 'Need Discovery (Astro Details)',
+        professionalism: 'Professionalism',
+        objectionHandling: 'Objection Handling',
+        closing: 'Closing & Handoff',
+        opening: 'Opening'
+    };
+    
+    // Initialize if not exists
+    if (!adminState.salesWeights) {
+        adminState.salesWeights = {
+            accuracy: 25, needDiscovery: 17, budgetQualification: 14,
+            professionalism: 12, objectionHandling: 12, buyingReadiness: 9,
+            closing: 8, opening: 3
+        };
+    }
+    if (!adminState.astroWeights) {
+        adminState.astroWeights = {
+            accuracy: 30, needDiscovery: 20, professionalism: 15,
+            objectionHandling: 15, closing: 15, opening: 5
+        };
     }
     
-    document.getElementById('weightControls').innerHTML = html;
+    // Render SALES controls
+    let salesHTML = '';
+    for (const [key, label] of Object.entries(salesCategories)) {
+        const val = adminState.salesWeights[key] || 0;
+        salesHTML += `<div class="weight-control">
+            <label style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <span>${label}</span>
+                <span id="sw_${key}" style="color:#52a2d9; font-size:18px; font-weight:600;">${val}%</span>
+            </label>
+            <input type="range" class="weight-slider" min="0" max="50" step="1" value="${val}" 
+                   oninput="updateSalesWeight('${key}', this.value)" 
+                   style="width:100%; accent-color:#52a2d9;">
+        </div>`;
+    }
+    document.getElementById('salesWeightControls').innerHTML = salesHTML;
+    
+    // Render ASTRO controls
+    let astroHTML = '';
+    for (const [key, label] of Object.entries(astroCategories)) {
+        const val = adminState.astroWeights[key] || 0;
+        astroHTML += `<div class="weight-control">
+            <label style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <span>${label}</span>
+                <span id="aw_${key}" style="color:#8a2be2; font-size:18px; font-weight:600;">${val}%</span>
+            </label>
+            <input type="range" class="weight-slider" min="0" max="50" step="1" value="${val}" 
+                   oninput="updateAstroWeight('${key}', this.value)"
+                   style="width:100%; accent-color:#8a2be2;">
+        </div>`;
+    }
+    document.getElementById('astroWeightControls').innerHTML = astroHTML;
+    
+    updateTotals();
 }
 
-// Update weight value
-function updateWeight(key, val) {
-    adminState.weights[key] = parseFloat(val);
-    document.getElementById('w_' + key).textContent = parseFloat(val).toFixed(1);
+// Update weight value for SALES
+function updateSalesWeight(key, val) {
+    adminState.salesWeights[key] = parseInt(val);
+    document.getElementById('sw_' + key).textContent = val + '%';
+    updateTotals();
+}
+
+// Update weight value for ASTRO
+function updateAstroWeight(key, val) {
+    adminState.astroWeights[key] = parseInt(val);
+    document.getElementById('aw_' + key).textContent = val + '%';
+    updateTotals();
+}
+
+// Update totals display
+function updateTotals() {
+    const salesTotal = Object.values(adminState.salesWeights || {}).reduce((a, b) => a + b, 0);
+    const astroTotal = Object.values(adminState.astroWeights || {}).reduce((a, b) => a + b, 0);
+    
+    const salesEl = document.getElementById('salesTotal');
+    const astroEl = document.getElementById('astroTotal');
+    
+    if (salesEl) {
+        salesEl.textContent = salesTotal;
+        salesEl.style.color = salesTotal === 100 ? '#4CAF50' : '#FF6B6B';
+    }
+    if (astroEl) {
+        astroEl.textContent = astroTotal;
+        astroEl.style.color = astroTotal === 100 ? '#4CAF50' : '#FF6B6B';
+    }
 }
 
 // Save weights
-function saveWeights() {
+async function saveWeights() {
+    // Validate totals
+    const salesTotal = Object.values(adminState.salesWeights).reduce((a, b) => a + b, 0);
+    const astroTotal = Object.values(adminState.astroWeights).reduce((a, b) => a + b, 0);
+    
+    if (salesTotal !== 100) {
+        alert(`❌ SALES weights must total 100%!\n\nCurrent total: ${salesTotal}%\n\nPlease adjust the values.`);
+        return;
+    }
+    if (astroTotal !== 100) {
+        alert(`❌ ASTRO weights must total 100%!\n\nCurrent total: ${astroTotal}%\n\nPlease adjust the values.`);
+        return;
+    }
+    
+    // Save to backend
+    try {
+        const response = await fetch('/api/admin/weights', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                sales: adminState.salesWeights,
+                astro: adminState.astroWeights
+            })
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            alert(`❌ Error saving weights: ${error.error}`);
+            return;
+        }
+    } catch (err) {
+        alert(`❌ Failed to save weights to server: ${err.message}`);
+        return;
+    }
+    
+    // Save to localStorage as backup
     saveAdminData();
     
-    // Show summary of current weights
-    let summary = '✅ Scoring weights saved successfully!\n\nCurrent weights:\n';
-    const categories = {
-        opening: 'Opening',
-        needDiscovery: 'Need Discovery',
-        budgetQualification: 'Budget Qualification',
-        buyingReadiness: 'Buying Readiness',
-        accuracy: 'Accuracy & Knowledge',
-        objectionHandling: 'Objection Handling',
-        professionalism: 'Professionalism',
-        closing: 'Closing & Handoff'
-    };
+    // Show summary
+    let summary = '✅ Scoring weights saved successfully!\n\n';
+    summary += '📊 SALES WEIGHTS:\n';
+    summary += `• Accuracy: ${adminState.salesWeights.accuracy}%\n`;
+    summary += `• Need Discovery: ${adminState.salesWeights.needDiscovery}%\n`;
+    summary += `• Budget Qualification: ${adminState.salesWeights.budgetQualification}%\n`;
+    summary += `• Professionalism: ${adminState.salesWeights.professionalism}%\n`;
+    summary += `• Objection Handling: ${adminState.salesWeights.objectionHandling}%\n`;
+    summary += `• Buying Readiness: ${adminState.salesWeights.buyingReadiness}%\n`;
+    summary += `• Closing & Handoff: ${adminState.salesWeights.closing}%\n`;
+    summary += `• Opening: ${adminState.salesWeights.opening}%\n\n`;
+    summary += '🔮 ASTRO WEIGHTS:\n';
+    summary += `• Accuracy: ${adminState.astroWeights.accuracy}%\n`;
+    summary += `• Need Discovery: ${adminState.astroWeights.needDiscovery}%\n`;
+    summary += `• Professionalism: ${adminState.astroWeights.professionalism}%\n`;
+    summary += `• Objection Handling: ${adminState.astroWeights.objectionHandling}%\n`;
+    summary += `• Closing & Handoff: ${adminState.astroWeights.closing}%\n`;
+    summary += `• Opening: ${adminState.astroWeights.opening}%`;
     
-    for (const [key, label] of Object.entries(categories)) {
-        summary += `• ${label}: ${adminState.weights[key].toFixed(1)}x\n`;
+    alert(summary);
+}
+        alert(`❌ ASTRO weights must total 100%!\n\nCurrent total: ${astroTotal}%\n\nPlease adjust the values.`);
+        return;
     }
+    
+    saveAdminData();
+    
+    // Show summary
+    let summary = '✅ Scoring weights saved successfully!\n\n';
+    summary += '📊 SALES WEIGHTS:\n';
+    summary += `• Accuracy: ${adminState.salesWeights.accuracy}%\n`;
+    summary += `• Need Discovery: ${adminState.salesWeights.needDiscovery}%\n`;
+    summary += `• Budget Qualification: ${adminState.salesWeights.budgetQualification}%\n`;
+    summary += `• Professionalism: ${adminState.salesWeights.professionalism}%\n`;
+    summary += `• Objection Handling: ${adminState.salesWeights.objectionHandling}%\n`;
+    summary += `• Buying Readiness: ${adminState.salesWeights.buyingReadiness}%\n`;
+    summary += `• Closing & Handoff: ${adminState.salesWeights.closing}%\n`;
+    summary += `• Opening: ${adminState.salesWeights.opening}%\n\n`;
+    summary += '🔮 ASTRO WEIGHTS:\n';
+    summary += `• Accuracy: ${adminState.astroWeights.accuracy}%\n`;
+    summary += `• Need Discovery: ${adminState.astroWeights.needDiscovery}%\n`;
+    summary += `• Professionalism: ${adminState.astroWeights.professionalism}%\n`;
+    summary += `• Objection Handling: ${adminState.astroWeights.objectionHandling}%\n`;
+    summary += `• Closing & Handoff: ${adminState.astroWeights.closing}%\n`;
+    summary += `• Opening: ${adminState.astroWeights.opening}%`;
     
     alert(summary);
 }
 
 // Reset weights to default
 function resetWeights() {
-    const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\nThis will restore:\n• Opening: 1.0x\n• Need Discovery: 1.5x\n• Budget Qualification: 2.0x\n• Buying Readiness: 1.0x\n• Accuracy & Knowledge: 1.5x\n• Objection Handling: 1.2x\n• Professionalism: 1.0x\n• Closing & Handoff: 1.3x');
+    const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\n📊 SALES:\n• Accuracy: 25%\n• Need Discovery: 17%\n• Budget: 14%\n• Prof: 12%\n• Objection: 12%\n• Buying: 9%\n• Close: 8%\n• Open: 3%\n\n🔮 ASTRO:\n• Accuracy: 30%\n• Need Discovery: 20%\n• Prof: 15%\n• Objection: 15%\n• Close: 15%\n• Open: 5%');
     
     if (confirm) {
-        adminState.weights = {
-            opening: 1.0,
-            needDiscovery: 1.5,
+        adminState.salesWeights = {
+            accuracy: 25,
+            needDiscovery: 17,
+            budgetQualification: 14,
+            professionalism: 12,
+            objectionHandling: 12,
+            buyingReadiness: 9,
+            closing: 8,
+            opening: 3
+        };
+        adminState.astroWeights = {
+            accuracy: 30,
+            needDiscovery: 20,
+            professionalism: 15,
+            objectionHandling: 15,
+            closing: 15,
+            opening: 5
+        };
+        saveAdminData();
+        loadWeights();
+        alert('✅ Weights reset to default values!');
+    }
+}
             budgetQualification: 2.0,
             buyingReadiness: 1.0,
             accuracy: 1.5,
@@ -6359,6 +6574,41 @@ def grade_session():
             fallback_transcript = request.form.get("fallback_transcript", "")
             ai_responses_json = request.form.get("ai_responses", "[]")
             audio_file = request.files.get("audio")
+            
+            # Load admin weights from form data (sent from client)
+            try:
+                sales_weights_json = request.form.get("sales_weights")
+                astro_weights_json = request.form.get("astro_weights")
+                
+                if sales_weights_json:
+                    sales_weights = json.loads(sales_weights_json)
+                else:
+                    # Default SALES weights
+                    sales_weights = {
+                        'accuracy': 25, 'needDiscovery': 17, 'budgetQualification': 14,
+                        'professionalism': 12, 'objectionHandling': 12, 'buyingReadiness': 9,
+                        'closing': 8, 'opening': 3
+                    }
+                
+                if astro_weights_json:
+                    astro_weights = json.loads(astro_weights_json)
+                else:
+                    # Default ASTRO weights
+                    astro_weights = {
+                        'accuracy': 30, 'needDiscovery': 20, 'professionalism': 15,
+                        'objectionHandling': 15, 'closing': 15, 'opening': 5
+                    }
+            except json.JSONDecodeError:
+                print("[WARN] Failed to parse admin weights, using defaults")
+                sales_weights = {
+                    'accuracy': 25, 'needDiscovery': 17, 'budgetQualification': 14,
+                    'professionalism': 12, 'objectionHandling': 12, 'buyingReadiness': 9,
+                    'closing': 8, 'opening': 3
+                }
+                astro_weights = {
+                    'accuracy': 30, 'needDiscovery': 20, 'professionalism': 15,
+                    'objectionHandling': 15, 'closing': 15, 'opening': 5
+                }
         else:
             data = request.json
             session_id = data.get("session_id")
@@ -6367,6 +6617,17 @@ def grade_session():
             fallback_transcript = data.get("transcript", "")
             ai_responses_json = "[]"
             audio_file = None
+            
+            # Default weights for JSON requests
+            sales_weights = {
+                'accuracy': 25, 'needDiscovery': 17, 'budgetQualification': 14,
+                'professionalism': 12, 'objectionHandling': 12, 'buyingReadiness': 9,
+                'closing': 8, 'opening': 3
+            }
+            astro_weights = {
+                'accuracy': 30, 'needDiscovery': 20, 'professionalism': 15,
+                'objectionHandling': 15, 'closing': 15, 'opening': 5
+            }
         
         # Validate inputs
         if not session_id:
@@ -6943,15 +7204,25 @@ NOTE: If customer came with astrology doubts and chose free/paid consultation, m
 
 === OVERALL SCORE CALCULATION ===
 
-Overall score = weighted average:
-- Accuracy & Knowledge: 25% (most important - matching requirements)
-- Need Discovery: 17%
-- Budget Qualification: 14%
-- Professionalism: 12% (CRITICAL - unprofessional behavior tanks overall score)
-- Objection Handling: 12%
-- Buying Readiness: 9%
-- Closing & Handoff: 8%
-- Opening: 3%
+⚠️ WEIGHTS DIFFER BASED ON HANDOFF TYPE AND ARE SET IN ADMIN PANEL:
+
+CURRENT SALES HANDOFF WEIGHTS (from admin settings):
+- Accuracy & Knowledge: {sales_weights['accuracy']}%
+- Need Discovery: {sales_weights['needDiscovery']}%
+- Budget Qualification: {sales_weights['budgetQualification']}%
+- Professionalism: {sales_weights['professionalism']}%
+- Objection Handling: {sales_weights['objectionHandling']}%
+- Buying Readiness: {sales_weights['buyingReadiness']}%
+- Closing & Handoff: {sales_weights['closing']}%
+- Opening: {sales_weights['opening']}%
+
+CURRENT ASTRO HANDOFF WEIGHTS (from admin settings - Budget & Buying not counted):
+- Accuracy & Knowledge: {astro_weights['accuracy']}%
+- Need Discovery: {astro_weights['needDiscovery']}% (astro details collection)
+- Professionalism: {astro_weights['professionalism']}%
+- Objection Handling: {astro_weights['objectionHandling']}%
+- Closing & Handoff: {astro_weights['closing']}%
+- Opening: {astro_weights['opening']}%
 
 BE STRICT: 
 - 90-100 = Exceptional (rare, top 5%)
@@ -7124,6 +7395,16 @@ Return JSON:
     "handoff": {{
         "handoff_type": "<ASTRO if agent mentioned astrologer/astro consultation/astro session anywhere in conversation, SALES otherwise>",
         "personal_details_given": <true if customer provided name AND date of birth, false otherwise>,
+        "astro_details_collected": {{
+            "name": "<exact customer name if given, or 'NOT COLLECTED'>",
+            "date_of_birth": "<exact DOB if given, or 'NOT COLLECTED'>",
+            "place_of_birth": "<exact place of birth if given, or 'NOT COLLECTED'>",
+            "country": "<exact country if given, or 'NOT COLLECTED'>",
+            "time_of_birth": "<exact time of birth if given, or 'NOT COLLECTED'>",
+            "body_weight": "<exact weight if given, or 'NOT COLLECTED'>",
+            "age": "<exact age if given, or 'NOT COLLECTED'>"
+        }},
+        "astro_details_count": <count how many of the 7 astro details were collected (name, DOB, place, country, time, weight, age)>,
         "agent_said_astrologer_will_call": <true if: (1) personal_details_given=true AND agent said ANYTHING about connecting to astrologer (examples: "I'll connect you to astrologer", "Our astrologer will call you", "Let me have astrologer reach out", "I'll arrange astro consultation") OR (2) personal_details_given=false AND agent said specifically "Our astrologer will call you" or "Our astrologer will contact you" or "Our astrologer will reach out". Be LENIENT if details given, STRICT if details not given>,
         "agent_astro_phrase": "<exact phrase where agent mentioned connecting to astrologer>",
         "customer_final_response": "<exact last thing customer said in the conversation>",
@@ -7283,6 +7564,10 @@ CRITICAL: Every field must be a direct quote from the transcript or marked as NO
             try:
                 print(f"[DEBUG] PASS 2: Scoring based on facts (attempt {attempt + 1}/{max_retries})")
                 
+                # Get current scoring weights
+                sales_weights = SCORING_WEIGHTS["sales"]
+                astro_weights = SCORING_WEIGHTS["astro"]
+                
                 scoring_prompt = f"""You are grading a sales conversation. Use ONLY the facts below (extracted from transcript).
 
 EXTRACTED FACTS FROM TRANSCRIPT:
@@ -7291,29 +7576,86 @@ EXTRACTED FACTS FROM TRANSCRIPT:
 ORIGINAL TRANSCRIPT (for context only):
 {transcript[:8000]}
 
+⚠️⚠️⚠️ CRITICAL: CHECK HANDOFF TYPE FIRST ⚠️⚠️⚠️
+
+Handoff Type: {facts.get('handoff', {}).get('handoff_type', 'SALES')}
+
+📊 SCORING WEIGHTS TO USE (from admin settings):
+
+IF HANDOFF TYPE = "SALES":
+- Accuracy: {sales_weights['accuracy']}%
+- Need Discovery: {sales_weights['needDiscovery']}%
+- Budget Qualification: {sales_weights['budgetQualification']}%
+- Professionalism: {sales_weights['professionalism']}%
+- Objection Handling: {sales_weights['objectionHandling']}%
+- Buying Readiness: {sales_weights['buyingReadiness']}%
+- Closing & Handoff: {sales_weights['closing']}%
+- Opening: {sales_weights['opening']}%
+
+IF HANDOFF TYPE = "ASTRO":
+- Accuracy: {astro_weights['accuracy']}%
+- Need Discovery: {astro_weights['needDiscovery']}%
+- Professionalism: {astro_weights['professionalism']}%
+- Objection Handling: {astro_weights['objectionHandling']}%
+- Closing & Handoff: {astro_weights['closing']}%
+- Opening: {astro_weights['opening']}%
+- Budget & Buying: NOT COUNTED (marked as 100 but not in formula)
+
+
+IF HANDOFF TYPE = "ASTRO":
+- Need Discovery = Did agent collect ASTRO details? (name, DOB, place, country, time, weight, age)
+- Budget Qualification = NOT RELEVANT (mark as 100 or N/A)
+- Buying Readiness = NOT RELEVANT (mark as 100 or N/A)
+- Focus on: Did agent collect personal details needed for astro consultation?
+
+IF HANDOFF TYPE = "SALES":
+- Use normal sales criteria (budget, timeline, product questions)
+
 Score each category 0-100 based STRICTLY on the facts above:
 
 1. **Opening (0-100)**: 
    - Greeting from facts: {facts.get('opening', {}).get('greeting', 'NOT MENTIONED')}
    - Score: 100 if professional greeting with name, 60 if basic greeting, 20 if poor/none
 
-2. **Need Discovery (0-100)**:
+2. **Need Discovery (0-100)** - CONDITIONAL:
+   
+   IF HANDOFF_TYPE = "ASTRO":
+   - Astro details collected: {facts.get('handoff', {}).get('astro_details_count', 0)} out of 7
+   - Details: {json.dumps(facts.get('handoff', {}).get('astro_details_collected', {}))}
+   - Score: 100 if 7/7 collected, 85 if 6/7, 70 if 5/7, 50 if 3-4/7, 30 if 2/7, 0 if 0-1/7
+   - REQUIRED astro details: name, DOB, place of birth, country, time of birth, weight, age
+   
+   IF HANDOFF_TYPE = "SALES":
    - Questions asked: {len(facts.get('questions_agent_asked', []))} 
    - Score: 100 if 5+ questions, 80 if 4, 60 if 3, 40 if 2, 20 if 1, 0 if 0
 
-3. **Budget Qualification (0-100)** - STRICT:
+3. **Budget Qualification (0-100)** - CONDITIONAL:
+   
+   IF HANDOFF_TYPE = "ASTRO":
+   - Budget NOT relevant for astro consultation
+   - Score: 100 (N/A - not applicable for astro handoff)
+   
+   IF HANDOFF_TYPE = "SALES":
    - Budget from facts: {facts.get('customer_requirements', {}).get('budget_statement', 'NOT REVEALED')}
    - Price inquiries: {facts.get('customer_requirements', {}).get('price_inquiries', [])}
    - Score: 90-100 if customer stated THEIR budget (my budget is, I can spend, I have around), 0-30 if NOT REVEALED
-   - CRITICAL: Price questions like "why is it priced at 2 lakh" are NOT budget reveals - these go in price_inquiries
-   - If customer asked about prices but never stated their own budget, score should be low (0-30)
+   - CRITICAL: Price questions like "why is it priced at 2 lakh" are NOT budget reveals
 
-4. **Buying Readiness (0-100)**:
+4. **Buying Readiness (0-100)** - CONDITIONAL:
+   
+   IF HANDOFF_TYPE = "ASTRO":
+   - Buying readiness NOT relevant for astro consultation
+   - Score: 100 (N/A - customer is getting consultation, not buying product yet)
+   
+   IF HANDOFF_TYPE = "SALES":
    - Agent asked about timeline: {facts.get('agent_buying_readiness_actions', {}).get('asked_timeline', False)}
    - Timeline question: {facts.get('agent_buying_readiness_actions', {}).get('timeline_question', 'NOT ASKED')}
    - Agent built urgency: {facts.get('agent_buying_readiness_actions', {}).get('built_urgency', False)}
    - Urgency phrases: {facts.get('agent_buying_readiness_actions', {}).get('urgency_phrases', [])}
    - Agent created value: {facts.get('agent_buying_readiness_actions', {}).get('created_value', False)}
+   - Value building: {facts.get('agent_buying_readiness_actions', {}).get('value_building', [])}
+   - Score: 80-100 if agent asked timeline + built urgency + created value, 60-80 if asked timeline + some value building, 40-60 if only asked basic qualifying questions, 0-30 if agent didn't assess buying readiness at all
+   - NOTE: Score AGENT's actions, not customer's interest. Even if customer declined, agent can score high for proper qualification.
    - Value building: {facts.get('agent_buying_readiness_actions', {}).get('value_building', [])}
    - Score: 80-100 if agent asked timeline + built urgency + created value, 60-80 if asked timeline + some value building, 40-60 if only asked basic qualifying questions, 0-30 if agent didn't assess buying readiness at all
    - NOTE: Score AGENT's actions, not customer's interest. Even if customer declined, agent can score high for proper qualification.
@@ -7351,6 +7693,9 @@ Score each category 0-100 based STRICTLY on the facts above:
    - Score: SALES handoff = just needs customer phrase. ASTRO handoff = needs all 3 conditions (lenient on agent phrase if details given)
 
 Return JSON with scores (most reps score 40-60, only excellent score 70+):
+
+⚠️ CRITICAL: The "scoring_reasons" field is MANDATORY. You MUST provide clear explanations for WHY each score was given. These will be shown to the user in the report. Never leave scoring_reasons empty or say "No explanation provided".
+
 {{
     "scores": {{
         "opening": <0-100>,
@@ -7363,12 +7708,37 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "closing_handoff": <0-100>
     }},
     "scoring_reasons": {{
-        "buying_readiness": "<WHY this score - focus on AGENT's actions: Did agent ask about timeline? Did agent build urgency? Did agent create value? Example: 'Agent asked about timeline and created urgency with 10% discount offer (85)' / 'Agent never assessed timeline or built any urgency (20)' / 'Agent asked basic questions but didn't build value (50)'. NOTE: Score agent's ACTIONS, not whether customer was interested.>",
-        "objection_handling": "<WHY this score: which objections handled? Example: 'Handled pricing objection well but ignored authenticity concerns (60)' / 'Addressed all concerns professionally (100)' / 'No objections raised (0)'>",
-        "budget_qualification": "<WHY this score: Example: 'Customer stated my budget is ₹20,000-₹80,000 (95)' / 'Customer only asked price questions, never revealed budget (20)' / 'Budget not revealed (0)'>",
+        "need_discovery": "<REQUIRED: Check handoff_type first. IF ASTRO: 'Agent collected X out of 7 required astro details (name, DOB, place of birth, country, time of birth, weight, age). Missing: [list]. Score based on completion.' IF SALES: 'Agent asked Y questions - minimum 5 needed for good score. Explained what was asked and what was missed.'>",
+        "buying_readiness": "<REQUIRED: Check handoff_type first. IF ASTRO: 'N/A - Not applicable for astro consultation (100)' IF SALES: WHY this score - Did agent ask timeline? Build urgency? Create value? Example: 'Agent asked about timeline and created urgency (85)' / 'Agent never assessed timeline (20)'>",
+        "objection_handling": "<REQUIRED: WHY this score: which objections handled? Example: 'Handled pricing objection well but ignored authenticity concerns (60)' / 'Addressed all concerns professionally (100)' / 'No objections raised (100)'>",
+        "budget_qualification": "<REQUIRED: Check handoff_type first. IF ASTRO: 'N/A - Not applicable for astro consultation (100)' IF SALES: 'Customer stated budget ₹X-Y (95)' / 'Budget not revealed (20)'>",
         "ai_behavior_error": "<CRITICAL: If customer broke character (said 'We offer', 'Our products', 'How can I help you'), flag it here with exact quote. This is AI CUSTOMER error, NOT agent's fault. Do NOT deduct from agent's professionalism score. Example: 'AI customer broke character: said We offer astrology consultations - AI error'>"
     }},
-    "overall_score": <weighted average: accuracy 25%, need 17%, budget 14%, prof 12%, obj 12%, buy 9%, close 8%, open 3%>,
+    "overall_score": <CONDITIONAL CALCULATION:
+    
+    IF handoff_type = "ASTRO":
+    Use ASTRO weights from admin panel:
+    - Accuracy: {astro_weights['accuracy']}%
+    - Need Discovery: {astro_weights['needDiscovery']}%
+    - Professionalism: {astro_weights['professionalism']}%
+    - Objection Handling: {astro_weights['objectionHandling']}%
+    - Closing & Handoff: {astro_weights['closing']}%
+    - Opening: {astro_weights['opening']}%
+    Formula: (accuracy * {astro_weights['accuracy']}/100) + (need * {astro_weights['needDiscovery']}/100) + (prof * {astro_weights['professionalism']}/100) + (obj * {astro_weights['objectionHandling']}/100) + (close * {astro_weights['closing']}/100) + (open * {astro_weights['opening']}/100)
+    
+    IF handoff_type = "SALES":
+    Use SALES weights from admin panel:
+    - Accuracy: {sales_weights['accuracy']}%
+    - Need Discovery: {sales_weights['needDiscovery']}%
+    - Budget Qualification: {sales_weights['budgetQualification']}%
+    - Professionalism: {sales_weights['professionalism']}%
+    - Objection Handling: {sales_weights['objectionHandling']}%
+    - Buying Readiness: {sales_weights['buyingReadiness']}%
+    - Closing & Handoff: {sales_weights['closing']}%
+    - Opening: {sales_weights['opening']}%
+    Formula: (accuracy * {sales_weights['accuracy']}/100) + (need * {sales_weights['needDiscovery']}/100) + (budget * {sales_weights['budgetQualification']}/100) + (prof * {sales_weights['professionalism']}/100) + (obj * {sales_weights['objectionHandling']}/100) + (buy * {sales_weights['buyingReadiness']}/100) + (close * {sales_weights['closing']}/100) + (open * {sales_weights['opening']}/100)
+    
+    >,
     "lead_status": "<HOT/WARM/COLD/UNQUALIFIED>",
     "summary": "<2-3 sentences based on facts>",
     "strengths": ["<strength with quote from facts>"],
@@ -7809,6 +8179,16 @@ def generate_pdf_report(session_id):
     else:
         pdf.set_text_color(149, 165, 166)
     pdf.cell(0, 10, f"Lead Status: {lead_status}", ln=True, align="C")
+    
+    # Handoff Type Indicator
+    handoff_type = safe_get(grading, "handoff_qualification.handoff_type", "SALES")
+    pdf.set_font(font_name, "B", 12)
+    if handoff_type == "ASTRO":
+        pdf.set_text_color(138, 43, 226)  # Purple for ASTRO
+        pdf.cell(0, 8, "Handoff Type: ASTRO CONSULTATION", ln=True, align="C")
+    else:
+        pdf.set_text_color(52, 152, 219)  # Blue for SALES
+        pdf.cell(0, 8, "Handoff Type: SALES", ln=True, align="C")
     pdf.ln(5)
     
     # Summary
@@ -7851,6 +8231,78 @@ def generate_pdf_report(session_id):
         pdf.cell(100, 6, f"  {label}")
         pdf.cell(0, 6, f"{int(score)}/100", ln=True)
     pdf.ln(5)
+    
+    # ==================== SCORING BREAKDOWN - WHY EACH SCORE ====================
+    handoff_type = safe_get(grading, "handoff_qualification.handoff_type", "SALES")
+    
+    pdf.set_font(font_name, "B", 12)
+    pdf.set_text_color(51, 51, 51)
+    pdf.cell(0, 8, f"Scoring Breakdown - Why These Scores? (Type: {handoff_type})", ln=True)
+    pdf.ln(2)
+    
+    # Show which scoring system was used
+    pdf.set_font(font_name, "I", 9)
+    pdf.set_text_color(120, 120, 120)
+    if handoff_type == "ASTRO":
+        pdf.multi_cell(effective_width, 4, "Note: ASTRO consultation scoring used - Need Discovery based on personal details collected, Budget/Buying Readiness marked as N/A")
+    else:
+        pdf.multi_cell(effective_width, 4, "Note: SALES scoring used - Standard sales qualification criteria applied")
+    pdf.ln(3)
+    
+    scoring_reasons = grading.get("scoring_reasons", {})
+    
+    # Need Discovery Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Need Discovery ({safe_score(scores.get('need_discovery', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    need_reason = clean(scoring_reasons.get('need_discovery', f"Agent asked {len(safe_get(grading, 'facts.questions_agent_asked', []))} questions. Minimum 5 needed for good score."))
+    pdf.multi_cell(effective_width, 4, f"  {need_reason}")
+    pdf.ln(2)
+    
+    # Buying Readiness Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Buying Readiness ({safe_score(scores.get('buying_readiness', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    buying_reason = clean(scoring_reasons.get('buying_readiness', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {buying_reason}")
+    pdf.ln(2)
+    
+    # Budget Qualification Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Budget Qualification ({safe_score(scores.get('budget_qualification', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    budget_reason = clean(scoring_reasons.get('budget_qualification', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {budget_reason}")
+    pdf.ln(2)
+    
+    # Objection Handling Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Objection Handling ({safe_score(scores.get('objection_handling', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    objection_reason = clean(scoring_reasons.get('objection_handling', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {objection_reason}")
+    pdf.ln(2)
+    
+    # AI Behavior Error (if any)
+    ai_error = scoring_reasons.get('ai_behavior_error', '')
+    if ai_error and ai_error != 'No explanation provided' and 'AI customer broke character' in ai_error:
+        pdf.set_font(font_name, "B", 10)
+        pdf.set_text_color(231, 76, 60)
+        pdf.cell(0, 6, "AI Behavior Error Detected:", ln=True)
+        pdf.set_font(font_name, "", 9)
+        pdf.set_text_color(80, 80, 80)
+        pdf.multi_cell(effective_width, 4, f"  {clean(ai_error)}")
+        pdf.ln(2)
+    
+    pdf.ln(3)
     
     # ==================== PAGE 2: CUSTOMER ANALYSIS ====================
     pdf.add_page()
@@ -8404,6 +8856,36 @@ def list_reports():
                 "duration": f"{duration//60}m {duration%60}s"
             })
     return jsonify({"reports": sorted(reports, key=lambda x: x["date"], reverse=True)})
+
+
+@app.route("/api/admin/weights", methods=["GET", "POST"])
+def manage_weights():
+    """Get or update scoring weights"""
+    global SCORING_WEIGHTS
+    
+    if request.method == "GET":
+        return jsonify(SCORING_WEIGHTS)
+    
+    if request.method == "POST":
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate sales weights total 100%
+        if "sales" in data:
+            sales_total = sum(data["sales"].values())
+            if sales_total != 100:
+                return jsonify({"error": f"SALES weights must total 100%, got {sales_total}%"}), 400
+            SCORING_WEIGHTS["sales"] = data["sales"]
+        
+        # Validate astro weights total 100%
+        if "astro" in data:
+            astro_total = sum(data["astro"].values())
+            if astro_total != 100:
+                return jsonify({"error": f"ASTRO weights must total 100%, got {astro_total}%"}), 400
+            SCORING_WEIGHTS["astro"] = data["astro"]
+        
+        return jsonify({"success": True, "weights": SCORING_WEIGHTS})
 
 
 if __name__ == "__main__":
