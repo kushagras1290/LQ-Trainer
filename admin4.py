@@ -5223,13 +5223,9 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
         
         async function loadReports() {
             try {
-                const isAdmin = isAdminLoggedIn();
-                
-                // Build URL with device filter if not admin
-                let url = '/api/reports';
-                if (!isAdmin) {
-                    url += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
-                }
+                // Regular dashboard ALWAYS shows only this device's sessions
+                // Only the Admin Panel shows all sessions
+                let url = `/api/reports?device_id=${encodeURIComponent(DEVICE_ID)}`;
                 
                 const response = await fetch(url);
                 const data = await response.json();
@@ -5237,11 +5233,8 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
                 
                 if (data.reports && data.reports.length > 0) {
                     container.innerHTML = data.reports.slice(0, 5).map(r => {
-                        // Add device verification to PDF link for non-admins
-                        let pdfLink = `/api/report/${r.session_id}`;
-                        if (!isAdmin) {
-                            pdfLink += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
-                        }
+                        // Device verification for PDF links
+                        let pdfLink = `/api/report/${r.session_id}?device_id=${encodeURIComponent(DEVICE_ID)}`;
                         
                         return `
                         <div class="report-item">
@@ -5536,6 +5529,20 @@ function isAdminLoggedIn() {
     }
 }
 
+// Get admin hash if logged in (for API calls)
+function getAdminHash() {
+    const session = sessionStorage.getItem('gp_admin_session');
+    if (!session) return null;
+    
+    try {
+        const data = JSON.parse(session);
+        if (data.authenticated && data.hash) {
+            return data.hash;
+        }
+    } catch(e) {}
+    return null;
+}
+
 // Hash password (simple SHA-256)
 async function hashPassword(password) {
     const msgBuffer = new TextEncoder().encode(password);
@@ -5594,10 +5601,11 @@ async function verifyAdminPassword() {
     const hash = await hashPassword(password);
     
     if (hash === ADMIN_PASSWORD_HASH) {
-        // Store session
+        // Store session with hash for API calls
         sessionStorage.setItem('gp_admin_session', JSON.stringify({
             authenticated: true,
-            timestamp: Date.now()
+            timestamp: Date.now(),
+            hash: hash  // Store hash for admin API calls
         }));
         return true;
     } else {
@@ -5658,7 +5666,15 @@ async function loadPerformance() {
     
     try {
         // Fetch sessions from server
-        const response = await fetch('/api/admin/sessions');
+        // Admin panel shows ALL sessions, regular users see only their device's sessions
+        const adminHash = getAdminHash();
+        let url = '/api/admin/sessions';
+        if (adminHash) {
+            url += `?admin_hash=${encodeURIComponent(adminHash)}`;
+        } else {
+            url += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
+        }
+        const response = await fetch(url);
         const data = await response.json();
         
         if (!data.success) {
@@ -5765,7 +5781,15 @@ function downloadReport(sessionId) {
 async function exportExcel() {
     try {
         // Fetch sessions from server
-        const response = await fetch('/api/admin/sessions');
+        // Admin panel exports ALL sessions, regular users export only their device's sessions
+        const adminHash = getAdminHash();
+        let url = '/api/admin/sessions';
+        if (adminHash) {
+            url += `?admin_hash=${encodeURIComponent(adminHash)}`;
+        } else {
+            url += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
+        }
+        const response = await fetch(url);
         const data = await response.json();
         
         if (!data.success) {
@@ -6947,7 +6971,7 @@ Return JSON:
     "customer_requirements": {{
         "stone_requested": "<exact quote where customer specified stone/origin, or 'NOT MENTIONED'>",
         "size_requested": "<exact quote about size/ratti, or 'NOT MENTIONED'>",
-        "budget_statement": "<exact quote ONLY if customer stated THEIR OWN budget using phrases like: 'my budget is', 'I can spend', 'I have around', 'my range is', 'I'm looking at', 'I can afford'. Examples: 'my budget is ₹20,000-₹80,000', 'I can spend around 50k', 'I have 7 to 8 lakh'. Mark as 'NOT REVEALED' if customer only asked about prices ('why is it priced at', 'what's the price', 'how much does it cost') - these are price inquiries, NOT budget reveals.>",
+        "budget_statement": "<exact quote ONLY if customer stated THEIR OWN budget with numbers. Look for: 'my budget is', 'I can spend', 'I can pay', 'I have around', 'my range is', 'I'm looking at', 'I can afford' + ANY numbers (including formats like 30-50K, 30K-50K, 30,000-50,000, 30 to 50 thousand, etc). Examples: 'my budget is ₹20,000-₹80,000', 'I can spend around 50k', 'I can pay somewhere in the range of ₹30-50K'. Mark as 'NOT REVEALED' ONLY if customer never gave any numbers for their budget.>",
         "price_inquiries": ["<exact quotes of price QUESTIONS like 'why is this ₹X', 'what's the price', 'how much does it cost' - these are NOT budget statements>"],
         "timeline": "<exact quote about when needed, or 'NOT MENTIONED'>",
         "purpose": "<exact quote about why buying, or 'NOT MENTIONED'>"
@@ -6995,7 +7019,17 @@ CRITICAL BUDGET DETECTION EXAMPLES:
 - "My range is ₹1-2 lakh"
 - "I'm looking at around 50k"
 - "I can afford up to 1 lakh"
+- "I can pay somewhere in the range of ₹30-50K" ← THIS IS A BUDGET (customer said "I can pay" + gave range)
+- "I can pay in the range of 30-50K" ← BUDGET (has numbers and "I can pay")
+- "somewhere around 30,000 to 50,000" ← BUDGET (numeric range)
+- "around ₹30K to ₹50K" ← BUDGET (numeric range with K notation)
 - "Depends on quality; if it's genuine, I can pay" → THEN later says "my budget is around ₹20,000-₹80,000" ← THIS is budget
+
+⚠️ KEY PATTERNS TO RECOGNIZE AS BUDGET:
+- "I can pay" + any number = BUDGET
+- "I can spend" + any number = BUDGET  
+- Any numeric range like "X-Y", "X to Y", "X lakh", "Xk", "X thousand" = BUDGET
+- Look for: K, k, lakh, L, thousand, rupees, ₹ followed by numbers
 
 ❌ THESE ARE NOT BUDGET STATEMENTS (put in price_inquiries, mark budget as 'NOT REVEALED'):
 - "Why is it priced at 2 lakh per carat?" ← Price QUESTION
@@ -8133,13 +8167,26 @@ def get_report(session_id):
 
 @app.route("/api/admin/sessions")
 def get_admin_sessions():
-    """Get all session details for admin dashboard"""
+    """Get all session details for admin dashboard - PRIVACY FILTERED"""
     try:
+        # Check for admin authorization
+        admin_hash = request.args.get('admin_hash', '').strip()
+        is_admin = admin_hash == ADMIN_HASH
+        
+        # Get device_id for filtering (non-admin users only see their own sessions)
+        filter_device_id = request.args.get('device_id', '').strip()
+        
         # Refresh from disk to catch any sessions completed by other workers
         load_all_sessions()
         
         session_list = []
         for sid, session in sessions.items():
+            session_device_id = session.get("device_id", "unknown_device")
+            
+            # Privacy filter: non-admin users only see their own sessions
+            if not is_admin and filter_device_id and session_device_id != filter_device_id:
+                continue
+            
             session_data = {
                 "session_id": sid,
                 "trainee_name": session.get("trainee_name", "Unknown"),
