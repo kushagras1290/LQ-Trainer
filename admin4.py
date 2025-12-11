@@ -5515,13 +5515,19 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
             try {
                 const isAdmin = isAdminLoggedIn();
                 
-                // Build URL with device filter if not admin
+                // Build URL with device filter OR admin auth
                 let url = '/api/reports';
-                if (!isAdmin) {
+                if (isAdmin) {
+                    // Admin uses admin-specific endpoint instead
+                    url = `/api/admin/reports?admin_hash=${encodeURIComponent(ADMIN_PASSWORD_HASH)}`;
+                } else {
+                    // Regular users must provide device_id
                     url += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
                 }
                 
-                const response = await fetch(url);
+                const response = await fetch(url, isAdmin ? {
+                    headers: { 'X-Admin-Auth': ADMIN_PASSWORD_HASH }
+                } : {});
                 const data = await response.json();
                 const container = document.getElementById('reports');
                 
@@ -5529,7 +5535,9 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
                     container.innerHTML = data.reports.slice(0, 5).map(r => {
                         // Add device verification to PDF link for non-admins
                         let pdfLink = `/api/report/${r.session_id}`;
-                        if (!isAdmin) {
+                        if (isAdmin) {
+                            pdfLink += `?admin_hash=${encodeURIComponent(ADMIN_PASSWORD_HASH)}`;
+                        } else {
                             pdfLink += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
                         }
                         
@@ -5947,8 +5955,12 @@ async function loadPerformance() {
     performanceDiv.innerHTML = '<div style="padding:40px; text-align:center; color:#666;">⏳ Loading sessions from server...</div>';
     
     try {
-        // Fetch sessions from server
-        const response = await fetch('/api/admin/sessions');
+        // Fetch sessions from server with admin auth
+        const response = await fetch('/api/admin/sessions', {
+            headers: {
+                'X-Admin-Auth': ADMIN_PASSWORD_HASH  // Send admin hash for backend verification
+            }
+        });
         const data = await response.json();
         
         if (!data.success) {
@@ -6046,16 +6058,20 @@ async function loadPerformance() {
     }
 }
 
-// Download report PDF
+// Download report PDF (admin version - uses admin auth)
 function downloadReport(sessionId) {
-    window.open(`/api/report/${sessionId}`, '_blank');
+    window.open(`/api/report/${sessionId}?admin_hash=${encodeURIComponent(ADMIN_PASSWORD_HASH)}`, '_blank');
 }
 
 // Export to Excel (CSV)
 async function exportExcel() {
     try {
-        // Fetch sessions from server
-        const response = await fetch('/api/admin/sessions');
+        // Fetch sessions from server with admin auth
+        const response = await fetch('/api/admin/sessions', {
+            headers: {
+                'X-Admin-Auth': ADMIN_PASSWORD_HASH  // Send admin hash for backend verification
+            }
+        });
         const data = await response.json();
         
         if (!data.success) {
@@ -6281,7 +6297,10 @@ async function saveWeights() {
     try {
         const response = await fetch('/api/admin/weights', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Admin-Auth': ADMIN_PASSWORD_HASH  // Send admin hash for backend verification
+            },
             body: JSON.stringify({
                 sales: adminState.salesWeights,
                 astro: adminState.astroWeights
@@ -8734,7 +8753,7 @@ def generate_pdf_report(session_id):
     return str(pdf_path)
 @app.route("/api/report/<session_id>")
 def get_report(session_id):
-    """Download PDF report - with device-based privacy check"""
+    """Download PDF report - with MANDATORY device-based privacy check OR admin auth"""
     # Load session from disk if not in memory (worker restart recovery)
     if session_id not in sessions:
         loaded_session = load_session(session_id)
@@ -8745,10 +8764,19 @@ def get_report(session_id):
     trainee_name = session.get("trainee_name", "Unknown")
     session_device_id = session.get("device_id", "unknown_device")
     
-    # Privacy check: verify the requesting device is the same device that created the session
-    verify_device_id = request.args.get('device_id', '').strip()
-    if verify_device_id:
-        # If device_id is provided, it must match exactly
+    # Check for admin auth first (admins can access any report)
+    if verify_admin_auth():
+        # Admin authenticated - allow access
+        pass
+    else:
+        # Non-admin: REQUIRE device_id verification
+        verify_device_id = request.args.get('device_id', '').strip()
+        
+        # If no device_id provided, deny access
+        if not verify_device_id:
+            return jsonify({"error": "Access denied. Device verification required."}), 403
+        
+        # device_id MUST match exactly
         if verify_device_id != session_device_id:
             return jsonify({"error": "Access denied. You can only download reports from sessions completed on this device."}), 403
     
@@ -8768,9 +8796,23 @@ def get_report(session_id):
     return send_file(report_path, as_attachment=True, download_name=f"report_{trainee_name_safe}_{session_id}.pdf")
 
 
+# Admin password hash (same as frontend) - SHA-256 of "gempundit123"
+ADMIN_PASSWORD_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d'
+
+def verify_admin_auth():
+    """Verify admin authentication from request header or query param"""
+    # Check header first, then query param
+    admin_hash = request.headers.get('X-Admin-Auth', '') or request.args.get('admin_hash', '')
+    return admin_hash == ADMIN_PASSWORD_HASH
+
+
 @app.route("/api/admin/sessions")
 def get_admin_sessions():
-    """Get all session details for admin dashboard"""
+    """Get all session details for admin dashboard - REQUIRES ADMIN AUTH"""
+    # SECURITY: Verify admin authentication
+    if not verify_admin_auth():
+        return jsonify({"success": False, "error": "Admin authentication required"}), 403
+    
     try:
         # Refresh from disk to catch any sessions completed by other workers
         load_all_sessions()
@@ -8815,20 +8857,24 @@ def get_admin_sessions():
 
 @app.route("/api/reports")
 def list_reports():
-    """List all reports - filtered by device_id for privacy unless admin"""
+    """List all reports - filtered by device_id for privacy (REQUIRED for non-admin access)"""
     # Refresh from disk to catch any sessions completed by other workers
     load_all_sessions()
     
-    # Get filter device_id from query params (for non-admin users)
+    # Get filter device_id from query params - REQUIRED for privacy
     filter_device_id = request.args.get('device_id', '').strip()
+    
+    # PRIVACY FIX: If no device_id provided, return empty results (don't leak all sessions)
+    if not filter_device_id:
+        return jsonify({"reports": [], "error": "device_id required for privacy"})
     
     reports = []
     for sid, session in sessions.items():
         if session.get("status") == "completed" and session.get("grading"):
             session_device_id = session.get("device_id", "unknown_device")
             
-            # If filter_device_id is provided, only include matching sessions
-            if filter_device_id and session_device_id != filter_device_id:
+            # STRICT: Only include sessions that match the device_id
+            if session_device_id != filter_device_id:
                 continue
             
             duration = session.get("duration", 0)
@@ -8843,10 +8889,39 @@ def list_reports():
     return jsonify({"reports": sorted(reports, key=lambda x: x["date"], reverse=True)})
 
 
+@app.route("/api/admin/reports")
+def list_admin_reports():
+    """List ALL reports - ADMIN ONLY endpoint"""
+    # SECURITY: Verify admin authentication
+    if not verify_admin_auth():
+        return jsonify({"success": False, "error": "Admin authentication required", "reports": []}), 403
+    
+    # Refresh from disk to catch any sessions completed by other workers
+    load_all_sessions()
+    
+    reports = []
+    for sid, session in sessions.items():
+        if session.get("status") == "completed" and session.get("grading"):
+            duration = session.get("duration", 0)
+            reports.append({
+                "session_id": sid,
+                "trainee_name": session.get("trainee_name", "Unknown"),
+                "personality": PERSONALITIES[session["personality"]]["name"],
+                "score": int(session["grading"].get("overall_score", 0)),
+                "date": session.get("created_at", "")[:10],
+                "duration": f"{duration//60}m {duration%60}s"
+            })
+    return jsonify({"reports": sorted(reports, key=lambda x: x["date"], reverse=True)})
+
+
 @app.route("/api/admin/weights", methods=["GET", "POST"])
 def manage_weights():
-    """Get or update scoring weights"""
+    """Get or update scoring weights - REQUIRES ADMIN AUTH"""
     global SCORING_WEIGHTS
+    
+    # SECURITY: Verify admin authentication for POST (modifications)
+    if request.method == "POST" and not verify_admin_auth():
+        return jsonify({"error": "Admin authentication required"}), 403
     
     if request.method == "GET":
         return jsonify(SCORING_WEIGHTS)
