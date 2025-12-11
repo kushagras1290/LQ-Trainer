@@ -5513,33 +5513,18 @@ IF SALES REP OFFERS HANDOFF, RESPOND AS CUSTOMER ACCEPTING/DECLINING - DON'T BEC
         
         async function loadReports() {
             try {
-                const isAdmin = isAdminLoggedIn();
+                // MAIN PAGE: Always show only THIS device's sessions
+                // Admin "all sessions" view is ONLY in the Admin Dashboard panel
+                const url = `/api/reports?device_id=${encodeURIComponent(DEVICE_ID)}`;
                 
-                // Build URL with device filter OR admin auth
-                let url = '/api/reports';
-                if (isAdmin) {
-                    // Admin uses admin-specific endpoint instead
-                    url = `/api/admin/reports?admin_hash=${encodeURIComponent(ADMIN_PASSWORD_HASH)}`;
-                } else {
-                    // Regular users must provide device_id
-                    url += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
-                }
-                
-                const response = await fetch(url, isAdmin ? {
-                    headers: { 'X-Admin-Auth': ADMIN_PASSWORD_HASH }
-                } : {});
+                const response = await fetch(url);
                 const data = await response.json();
                 const container = document.getElementById('reports');
                 
                 if (data.reports && data.reports.length > 0) {
                     container.innerHTML = data.reports.slice(0, 5).map(r => {
-                        // Add device verification to PDF link for non-admins
-                        let pdfLink = `/api/report/${r.session_id}`;
-                        if (isAdmin) {
-                            pdfLink += `?admin_hash=${encodeURIComponent(ADMIN_PASSWORD_HASH)}`;
-                        } else {
-                            pdfLink += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
-                        }
+                        // Device verification for PDF link
+                        const pdfLink = `/api/report/${r.session_id}?device_id=${encodeURIComponent(DEVICE_ID)}`;
                         
                         return `
                         <div class="report-item">
@@ -5908,6 +5893,7 @@ async function verifyAdminPassword() {
 function logoutAdmin() {
     sessionStorage.removeItem('gp_admin_session');
     document.getElementById('adminPanel').style.display = 'none';
+    loadReports();  // Refresh reports after logout
     alert('✅ Logged out from admin panel');
 }
 
@@ -5919,6 +5905,7 @@ async function toggleAdmin() {
     if (isOpen) {
         // Close panel
         panel.style.display = 'none';
+        loadReports();  // Refresh reports when closing admin panel
     } else {
         // Check if logged in
         if (!isAdminLoggedIn()) {
