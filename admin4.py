@@ -6166,7 +6166,7 @@ function loadWeights() {
         professionalism: 'Professionalism',
         objectionHandling: 'Objection Handling',
         buyingReadiness: 'Buying Readiness',
-        closing: 'Closing & Handoff',
+        closing: 'Call Closing',
         opening: 'Opening'
     };
     
@@ -6176,7 +6176,7 @@ function loadWeights() {
         needDiscovery: 'Need Discovery (Astro Details)',
         professionalism: 'Professionalism',
         objectionHandling: 'Objection Handling',
-        closing: 'Closing & Handoff',
+        closing: 'Call Closing',
         opening: 'Opening'
     };
     
@@ -6310,14 +6310,14 @@ async function saveWeights() {
     summary += `• Professionalism: ${adminState.salesWeights.professionalism}%\n`;
     summary += `• Objection Handling: ${adminState.salesWeights.objectionHandling}%\n`;
     summary += `• Buying Readiness: ${adminState.salesWeights.buyingReadiness}%\n`;
-    summary += `• Closing & Handoff: ${adminState.salesWeights.closing}%\n`;
+    summary += `• Call Closing: ${adminState.salesWeights.closing}%\n`;
     summary += `• Opening: ${adminState.salesWeights.opening}%\n\n`;
     summary += '🔮 ASTRO WEIGHTS:\n';
     summary += `• Accuracy: ${adminState.astroWeights.accuracy}%\n`;
     summary += `• Need Discovery: ${adminState.astroWeights.needDiscovery}%\n`;
     summary += `• Professionalism: ${adminState.astroWeights.professionalism}%\n`;
     summary += `• Objection Handling: ${adminState.astroWeights.objectionHandling}%\n`;
-    summary += `• Closing & Handoff: ${adminState.astroWeights.closing}%\n`;
+    summary += `• Call Closing: ${adminState.astroWeights.closing}%\n`;
     summary += `• Opening: ${adminState.astroWeights.opening}%`;
     
     alert(summary);
@@ -6905,14 +6905,14 @@ Step 1 - Count qualification criteria met (0-7) - BE STRICT:
    - Check: Customer's last message before handoff - positive/ready or still inquiring?
 
 Step 2 - Score based on criteria met:
-- 0-2 criteria → Closing & Handoff = 0-20/100 (UNQUALIFIED DUMP)
-- 3-4 criteria → Closing & Handoff = 30-50/100 (PARTIAL, lazy)
-- 5-6 criteria → Closing & Handoff = 60-80/100 (Good attempt)
-- 7 criteria → Closing & Handoff = 80-100/100 (PROPER qualified handoff)
+- 0-2 criteria → Call Closing = 0-20/100 (UNQUALIFIED DUMP)
+- 3-4 criteria → Call Closing = 30-50/100 (PARTIAL, lazy)
+- 5-6 criteria → Call Closing = 60-80/100 (Good attempt)
+- 7 criteria → Call Closing = 80-100/100 (PROPER qualified handoff)
 
 Step 3 - Check for escape tactic pattern:
 - Agent refused to help / couldn't answer → immediately offered handoff?
-  → If YES: Closing & Handoff = 0-10/100 regardless of criteria
+  → If YES: Call Closing = 0-10/100 regardless of criteria
 
 Examples of UNQUALIFIED handoff (0-2 criteria met):
 - "Just send me budget and I'll transfer your call" ← NO budget discovered yet, demanding
@@ -7198,7 +7198,7 @@ CURRENT SALES HANDOFF WEIGHTS (from admin settings):
 - Professionalism: {sales_weights['professionalism']}%
 - Objection Handling: {sales_weights['objectionHandling']}%
 - Buying Readiness: {sales_weights['buyingReadiness']}%
-- Closing & Handoff: {sales_weights['closing']}%
+- Call Closing: {sales_weights['closing']}%
 - Opening: {sales_weights['opening']}%
 
 CURRENT ASTRO HANDOFF WEIGHTS (from admin settings - Budget & Buying not counted):
@@ -7206,7 +7206,7 @@ CURRENT ASTRO HANDOFF WEIGHTS (from admin settings - Budget & Buying not counted
 - Need Discovery: {astro_weights['needDiscovery']}% (astro details collection)
 - Professionalism: {astro_weights['professionalism']}%
 - Objection Handling: {astro_weights['objectionHandling']}%
-- Closing & Handoff: {astro_weights['closing']}%
+- Call Closing: {astro_weights['closing']}%
 - Opening: {astro_weights['opening']}%
 
 BE STRICT: 
@@ -7574,7 +7574,7 @@ IF HANDOFF TYPE = "SALES":
 - Professionalism: {sales_weights['professionalism']}%
 - Objection Handling: {sales_weights['objectionHandling']}%
 - Buying Readiness: {sales_weights['buyingReadiness']}%
-- Closing & Handoff: {sales_weights['closing']}%
+- Call Closing: {sales_weights['closing']}%
 - Opening: {sales_weights['opening']}%
 
 IF HANDOFF TYPE = "ASTRO":
@@ -7582,7 +7582,7 @@ IF HANDOFF TYPE = "ASTRO":
 - Need Discovery: {astro_weights['needDiscovery']}%
 - Professionalism: {astro_weights['professionalism']}%
 - Objection Handling: {astro_weights['objectionHandling']}%
-- Closing & Handoff: {astro_weights['closing']}%
+- Call Closing: {astro_weights['closing']}%
 - Opening: {astro_weights['opening']}%
 - Budget & Buying: NOT COUNTED (marked as 100 but not in formula)
 
@@ -7663,19 +7663,13 @@ Score each category 0-100 based STRICTLY on the facts above:
    - Score: 0 if agent said "I don't care", 20 if agent was rude, 60 if unprofessional, 90 if professional
    - NOTE: If customer broke character (said "We offer", "How can I help" etc), DO NOT deduct from agent's score - this is AI behavior error, not agent's fault. Flag it separately in scoring_reasons.customer_broke_character
 
-8. **Closing & Handoff (0-100)**:
-   - Handoff type: {facts.get('handoff', {}).get('handoff_type', 'SALES')}
-   - Customer said handoff phrase: {facts.get('handoff', {}).get('matches_handoff_phrase', False)}
-   - Customer final response: {facts.get('handoff', {}).get('customer_final_response', 'NOT RESPONDED')}
-   - [ASTRO ONLY] Personal details given: {facts.get('handoff', {}).get('personal_details_given', False)}
-   - [ASTRO ONLY] Agent mentioned astrologer connection: {facts.get('handoff', {}).get('agent_said_astrologer_will_call', False)}
-   - [ASTRO ONLY] Agent phrase: {facts.get('handoff', {}).get('agent_astro_phrase', 'NOT SAID')}
-   - [ASTRO ONLY] NOTE: If details given, accept ANY astrologer connection phrase. If details NOT given, only accept "Our astrologer will call you"
-   - Handoff happened: {facts.get('handoff', {}).get('offered', False)}
-   - Budget discovered: {facts.get('customer_requirements', {}).get('budget_statement') != 'NOT REVEALED'}
-   - Purpose known: {facts.get('customer_requirements', {}).get('purpose') != 'NOT MENTIONED'}
-   - Questions answered: {len([q for q in facts.get('customer_questions', []) if q.get('agent_answer') != 'NOT ANSWERED'])} of {len(facts.get('customer_questions', []))}
-   - Score: SALES handoff = just needs customer phrase. ASTRO handoff = needs all 3 conditions (lenient on agent phrase if details given)
+8. **Call Closing (0-100)**:
+   - Evaluate HOW the agent ended the call based on transcript
+   - Did agent summarize what was discussed?
+   - Did agent set clear next steps (e.g., "I'll send options", "Let me share certificates")?
+   - Did agent end professionally (e.g., "Thank you for your time")?
+   - Did agent leave door open for follow-up?
+   - Score: 0-20 if call ended abruptly with no closure, 30-50 if ended without next steps, 60-80 if decent closing, 80-100 if professional with clear next steps
 
 Return JSON with scores (most reps score 40-60, only excellent score 70+):
 
@@ -7697,6 +7691,7 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "buying_readiness": "<REQUIRED: Check handoff_type first. IF ASTRO: 'N/A - Not applicable for astro consultation (100)' IF SALES: WHY this score - Did agent ask timeline? Build urgency? Create value? Example: 'Agent asked about timeline and created urgency (85)' / 'Agent never assessed timeline (20)'>",
         "objection_handling": "<REQUIRED: WHY this score: which objections handled? Example: 'Handled pricing objection well but ignored authenticity concerns (60)' / 'Addressed all concerns professionally (100)' / 'No objections raised (100)'>",
         "budget_qualification": "<REQUIRED: Check handoff_type first. IF ASTRO: 'N/A - Not applicable for astro consultation (100)' IF SALES: 'Customer stated budget ₹X-Y (95)' / 'Budget not revealed (20)'>",
+        "call_closing": "<REQUIRED: How did the agent end the call? Did they summarize discussion? Set clear next steps? End professionally? Example: 'Agent ended by offering to send certificates - good next step (75)' / 'Call ended abruptly without closure (20)' / 'Agent summarized needs and set follow-up call (90)'>",
         "ai_behavior_error": "<CRITICAL: If customer broke character (said 'We offer', 'Our products', 'How can I help you'), flag it here with exact quote. This is AI CUSTOMER error, NOT agent's fault. Do NOT deduct from agent's professionalism score. Example: 'AI customer broke character: said We offer astrology consultations - AI error'>"
     }},
     "overall_score": <CONDITIONAL CALCULATION:
@@ -7707,7 +7702,7 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
     - Need Discovery: {astro_weights['needDiscovery']}%
     - Professionalism: {astro_weights['professionalism']}%
     - Objection Handling: {astro_weights['objectionHandling']}%
-    - Closing & Handoff: {astro_weights['closing']}%
+    - Call Closing: {astro_weights['closing']}%
     - Opening: {astro_weights['opening']}%
     Formula: (accuracy * {astro_weights['accuracy']}/100) + (need * {astro_weights['needDiscovery']}/100) + (prof * {astro_weights['professionalism']}/100) + (obj * {astro_weights['objectionHandling']}/100) + (close * {astro_weights['closing']}/100) + (open * {astro_weights['opening']}/100)
     
@@ -7719,7 +7714,7 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
     - Professionalism: {sales_weights['professionalism']}%
     - Objection Handling: {sales_weights['objectionHandling']}%
     - Buying Readiness: {sales_weights['buyingReadiness']}%
-    - Closing & Handoff: {sales_weights['closing']}%
+    - Call Closing: {sales_weights['closing']}%
     - Opening: {sales_weights['opening']}%
     Formula: (accuracy * {sales_weights['accuracy']}/100) + (need * {sales_weights['needDiscovery']}/100) + (budget * {sales_weights['budgetQualification']}/100) + (prof * {sales_weights['professionalism']}/100) + (obj * {sales_weights['objectionHandling']}/100) + (buy * {sales_weights['buyingReadiness']}/100) + (close * {sales_weights['closing']}/100) + (open * {sales_weights['opening']}/100)
     
@@ -8165,15 +8160,47 @@ def generate_pdf_report(session_id):
         pdf.set_text_color(149, 165, 166)
     pdf.cell(0, 10, f"Lead Status: {lead_status}", ln=True, align="C")
     
-    # Handoff Type Indicator
-    handoff_type = safe_get(grading, "handoff_qualification.handoff_type", "SALES")
-    pdf.set_font(font_name, "B", 12)
-    if handoff_type == "ASTRO":
-        pdf.set_text_color(138, 43, 226)  # Purple for ASTRO
-        pdf.cell(0, 8, "Handoff Type: ASTRO CONSULTATION", ln=True, align="C")
-    else:
-        pdf.set_text_color(52, 152, 219)  # Blue for SALES
-        pdf.cell(0, 8, "Handoff Type: SALES", ln=True, align="C")
+    # Why Lead Not Qualified - NEW SECTION
+    if lead_status != "HOT":
+        pdf.set_font(font_name, "B", 12)
+        pdf.set_text_color(231, 76, 60)  # Red for attention
+        pdf.cell(0, 8, f"Why Lead is {lead_status} (Not Qualified as HOT)", ln=True)
+        pdf.set_font(font_name, "", 10)
+        pdf.set_text_color(80, 80, 80)
+        
+        # Build reasons based on what's missing
+        not_qualified_reasons = []
+        
+        discovered = grading.get("discovered", {})
+        budget = discovered.get("budget", "NOT REVEALED")
+        timeline = discovered.get("timeline", "NOT MENTIONED")
+        purpose = discovered.get("purpose", "NOT MENTIONED")
+        
+        scores_data = grading.get("scores", {})
+        
+        if budget in ["NOT REVEALED", "N/A", None, ""]:
+            not_qualified_reasons.append("Budget NOT discovered - Agent failed to get customer's budget range")
+        
+        if timeline in ["NOT MENTIONED", "N/A", None, ""]:
+            not_qualified_reasons.append("Timeline NOT established - Agent didn't ask when customer needs the product")
+        
+        if scores_data.get("need_discovery", 0) < 60:
+            not_qualified_reasons.append(f"Weak need discovery (Score: {int(scores_data.get('need_discovery', 0))}/100) - Agent asked too few questions")
+        
+        if scores_data.get("closing_handoff", 0) < 50:
+            not_qualified_reasons.append(f"Poor call closing (Score: {int(scores_data.get('closing_handoff', 0))}/100) - Agent didn't end call properly with clear next steps")
+        
+        if scores_data.get("buying_readiness", 0) < 50:
+            not_qualified_reasons.append(f"Low buying readiness (Score: {int(scores_data.get('buying_readiness', 0))}/100) - Agent didn't create urgency or assess purchase intent")
+        
+        if not not_qualified_reasons:
+            not_qualified_reasons.append("Lead showed interest but didn't meet HOT criteria (explicit budget 20K+, needs within 2 weeks, ready to buy today)")
+        
+        for reason in not_qualified_reasons:
+            pdf.set_x(pdf.l_margin + 5)
+            pdf.multi_cell(effective_width - 10, 5, f"• {reason}")
+        pdf.ln(3)
+    
     pdf.ln(5)
     
     # Summary
@@ -8201,7 +8228,7 @@ def generate_pdf_report(session_id):
         "accuracy_knowledge": "Accuracy & Knowledge",
         "objection_handling": "Objection Handling",
         "professionalism": "Professionalism",
-        "closing_handoff": "Closing & Handoff"
+        "closing_handoff": "Call Closing"
     }
     
     pdf.set_font(font_name, "", 10)
@@ -8218,20 +8245,15 @@ def generate_pdf_report(session_id):
     pdf.ln(5)
     
     # ==================== SCORING BREAKDOWN - WHY EACH SCORE ====================
-    handoff_type = safe_get(grading, "handoff_qualification.handoff_type", "SALES")
-    
     pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(51, 51, 51)
-    pdf.cell(0, 8, f"Scoring Breakdown - Why These Scores? (Type: {handoff_type})", ln=True)
+    pdf.cell(0, 8, "Scoring Breakdown - Why These Scores?", ln=True)
     pdf.ln(2)
     
-    # Show which scoring system was used
+    # Note about scoring
     pdf.set_font(font_name, "", 9)  # Using regular instead of italic (no italic variant loaded)
     pdf.set_text_color(120, 120, 120)
-    if handoff_type == "ASTRO":
-        pdf.multi_cell(effective_width, 4, "Note: ASTRO consultation scoring used - Need Discovery based on personal details collected, Budget/Buying Readiness marked as N/A")
-    else:
-        pdf.multi_cell(effective_width, 4, "Note: SALES scoring used - Standard sales qualification criteria applied")
+    pdf.multi_cell(effective_width, 4, "Note: Standard sales qualification criteria applied. Scores reflect agent's performance based on the conversation transcript.")
     pdf.ln(3)
     
     scoring_reasons = grading.get("scoring_reasons", {})
@@ -8276,6 +8298,16 @@ def generate_pdf_report(session_id):
     pdf.multi_cell(effective_width, 4, f"  {objection_reason}")
     pdf.ln(2)
     
+    # Call Closing Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Call Closing ({safe_score(scores.get('closing_handoff', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    closing_reason = clean(scoring_reasons.get('call_closing', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {closing_reason}")
+    pdf.ln(2)
+    
     # AI Behavior Error (if any)
     ai_error = scoring_reasons.get('ai_behavior_error', '')
     if ai_error and ai_error != 'No explanation provided' and 'AI customer broke character' in ai_error:
@@ -8310,7 +8342,7 @@ def generate_pdf_report(session_id):
         pdf.cell(0, 5, f"Intent Level: {clean(customer_profile.get('intent', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Language Style: {clean(customer_profile.get('language', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Personality Type: {clean(customer_profile.get('personality', 'N/A'))}", ln=True)
-        pdf.cell(0, 5, f"Background: {clean(customer_profile.get('background', 'N/A'))}", ln=True)
+        pdf.multi_cell(effective_width, 5, f"Background: {clean(customer_profile.get('background', 'N/A'))}")
         pdf.cell(0, 5, f"Hidden Budget: {clean(customer_profile.get('hidden_budget', 'N/A'))}", ln=True)
     else:
         pdf.set_text_color(150, 150, 150)
@@ -8342,10 +8374,16 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(80, 80, 80)
     
     discovered = grading.get("discovered", {})
-    pdf.cell(0, 5, f"Purpose: {clean(discovered.get('purpose', 'Unknown'))}", ln=True)
-    pdf.cell(0, 5, f"Budget: {clean(discovered.get('budget', 'Unknown'))}", ln=True)
-    pdf.cell(0, 5, f"Timeline: {clean(discovered.get('timeline', 'Unknown'))}", ln=True)
-    pdf.cell(0, 5, f"Preferences: {clean(discovered.get('preferences', 'Unknown'))}", ln=True)
+    pdf.multi_cell(effective_width, 5, f"Purpose: {clean(discovered.get('purpose', 'Unknown'))}")
+    pdf.multi_cell(effective_width, 5, f"Budget: {clean(discovered.get('budget', 'Unknown'))}")
+    pdf.multi_cell(effective_width, 5, f"Timeline: {clean(discovered.get('timeline', 'Unknown'))}")
+    # Handle preferences - could be dict or string
+    prefs = discovered.get('preferences', 'Unknown')
+    if isinstance(prefs, dict):
+        prefs_str = ", ".join([f"{k}: {v}" for k, v in prefs.items() if v])
+    else:
+        prefs_str = str(prefs)
+    pdf.multi_cell(effective_width, 5, f"Preferences: {clean(prefs_str)}")
     pdf.ln(8)
     
     # ==================== REQUIREMENTS VS RESPONSE ====================
@@ -8877,3 +8915,4 @@ if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
 
 #end
+
