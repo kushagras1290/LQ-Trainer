@@ -7838,21 +7838,21 @@ def generate_pdf_report(session_id):
     # ==================== PAGE 2: CUSTOMER ANALYSIS ====================
     pdf.add_page()
     
-    pdf.set_font(font_name, "B", 16)
+    pdf.set_font(font_name, "B", 14)
     pdf.set_text_color(51, 51, 51)
-    pdf.cell(0, 10, "CUSTOMER ANALYSIS", ln=True, align="C")
-    pdf.ln(5)
+    pdf.cell(0, 8, "CUSTOMER ANALYSIS", ln=True, align="C")
+    pdf.ln(3)
     
     # Customer Profile
     customer_profile = session.get("customer_profile", {})
     
     pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(128, 0, 128)
-    pdf.cell(0, 8, "Customer Profile (Hidden Metadata)", ln=True)
+    pdf.cell(0, 6, "Customer Profile (Hidden Metadata)", ln=True)
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     
-    if customer_profile:
+    if customer_profile and any(customer_profile.values()):
         pdf.cell(0, 5, f"Intent Level: {clean(customer_profile.get('intent', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Language Style: {clean(customer_profile.get('language', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Personality Type: {clean(customer_profile.get('personality', 'N/A'))}", ln=True)
@@ -7860,30 +7860,31 @@ def generate_pdf_report(session_id):
         pdf.cell(0, 5, f"Hidden Budget: {clean(customer_profile.get('hidden_budget', 'N/A'))}", ln=True)
     else:
         pdf.set_text_color(150, 150, 150)
-        pdf.cell(0, 6, "No customer profile metadata available", ln=True)
-    pdf.ln(5)
+        pdf.cell(0, 5, "No customer profile metadata available", ln=True)
+    pdf.ln(3)
     
-    # Customer Persona
+    # Customer Persona - only show if there's actual meaningful data
     customer_persona = grading.get("customer_persona", {})
+    has_persona_data = customer_persona and any(v for v in customer_persona.values() if v and str(v).strip() and str(v).strip() not in ['N/A', 'Unknown', ''])
     
-    pdf.set_font(font_name, "B", 12)
-    pdf.set_text_color(51, 51, 51)
-    pdf.cell(0, 8, "Customer Persona (Behavioral Analysis)", ln=True)
-    pdf.set_font(font_name, "", 10)
-    pdf.set_text_color(80, 80, 80)
-    
-    if customer_persona:
+    if has_persona_data:
+        pdf.set_font(font_name, "B", 12)
+        pdf.set_text_color(51, 51, 51)
+        pdf.cell(0, 6, "Customer Persona (Behavioral Analysis)", ln=True)
+        pdf.set_font(font_name, "", 10)
+        pdf.set_text_color(80, 80, 80)
+        
         pdf.cell(0, 5, f"Funnel Stage: {clean(customer_persona.get('funnel', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Language: {clean(customer_persona.get('language', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Emotional State: {clean(customer_persona.get('emotion', 'N/A'))}", ln=True)
         discount_asked = customer_persona.get('asked_discount', False)
         pdf.cell(0, 5, f"Asked for Discount: {'Yes' if discount_asked else 'No'}", ln=True)
-    pdf.ln(5)
+        pdf.ln(3)
     
     # Information Discovered
     pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(51, 51, 51)
-    pdf.cell(0, 8, "Information Discovered by Agent", ln=True)
+    pdf.cell(0, 6, "Information Discovered by Agent", ln=True)
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     
@@ -7908,13 +7909,13 @@ def generate_pdf_report(session_id):
         prefs_str = str(prefs)
     print_labeled_field("Preferences", prefs_str if prefs_str else 'Unknown')
     
-    pdf.ln(5)
+    pdf.ln(3)
     
     # ==================== REQUIREMENTS VS RESPONSE ====================
     
-    pdf.set_font(font_name, "B", 14)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(153, 51, 153)
-    pdf.cell(0, 8, "CUSTOMER REQUIREMENTS VS AGENT RESPONSE", ln=True, align="C")
+    pdf.cell(0, 6, "CUSTOMER REQUIREMENTS VS AGENT RESPONSE", ln=True, align="C")
     pdf.ln(2)
     
     customer_reqs = grading.get("customer_requirements", {})
@@ -7977,15 +7978,14 @@ def generate_pdf_report(session_id):
         pdf.set_text_color(150, 150, 150)
         pdf.cell(0, 6, "No detailed requirement tracking available", ln=True)
     
-    pdf.ln(8)
+    pdf.ln(3)
     
-    # ==================== PAGE 3: CRITICAL ISSUES ====================
-    pdf.add_page()
+    # ==================== CRITICAL ISSUES (same page, no page break) ====================
     
-    pdf.set_font(font_name, "B", 16)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(231, 76, 60)
-    pdf.cell(0, 10, "CRITICAL ISSUES & ERRORS", ln=True, align="C")
-    pdf.ln(5)
+    pdf.cell(0, 6, "CRITICAL ISSUES & ERRORS", ln=True, align="C")
+    pdf.ln(2)
     
     # Requirement Gaps
     requirement_gaps = grading.get("requirement_gaps", [])
@@ -8051,20 +8051,26 @@ def generate_pdf_report(session_id):
             pdf.set_x(pdf.l_margin)
             pdf.multi_cell(effective_width, 5, clean(f"{idx}. {error}"))
         
-        pdf.ln(5)
+        pdf.ln(3)
     
     # ==================== BUDGET ANALYSIS ====================
     
     budget_analysis = grading.get("budget_analysis", {})
+    discovered = grading.get("discovered", {})
     
-    pdf.set_font(font_name, "B", 13)
+    pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(52, 152, 219)
-    pdf.cell(0, 8, "BUDGET QUALIFICATION ANALYSIS", ln=True)
-    pdf.ln(2)
+    pdf.cell(0, 6, "BUDGET QUALIFICATION ANALYSIS", ln=True)
     
     pdf.set_font(font_name, "", 10)
     
-    was_stated = budget_analysis.get('was_budget_explicitly_stated', False)
+    # Cross-reference: Check if discovered.budget has actual numbers
+    discovered_budget = str(discovered.get('budget', '')).strip()
+    has_budget_numbers = any(char.isdigit() for char in discovered_budget) or '₹' in discovered_budget
+    
+    # Use either budget_analysis flag OR discovered budget with numbers
+    was_stated = budget_analysis.get('was_budget_explicitly_stated', False) or (has_budget_numbers and discovered_budget.upper() not in ['NOT REVEALED', 'NOT MENTIONED', 'UNKNOWN', 'N/A', ''])
+    
     if was_stated:
         pdf.set_text_color(39, 174, 96)
         pdf.set_font(font_name, "B", 10)
@@ -8078,7 +8084,12 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(80, 80, 80)
     pdf.ln(2)
     
-    actual_statement = clean(budget_analysis.get('actual_budget_statement', 'Not stated'))
+    # Use discovered.budget as fallback if budget_analysis.actual_budget_statement is empty
+    actual_statement_raw = budget_analysis.get('actual_budget_statement', '')
+    if not actual_statement_raw or actual_statement_raw.lower() in ['not stated', 'n/a', '']:
+        actual_statement_raw = discovered_budget if has_budget_numbers else 'Not stated'
+    actual_statement = clean(actual_statement_raw)
+    
     pdf.set_font(font_name, "B", 9)
     pdf.cell(0, 5, "Actual Budget Statement:", ln=True)
     pdf.set_font(font_name, "", 9)
@@ -8107,20 +8118,19 @@ def generate_pdf_report(session_id):
         pdf.set_x(pdf.l_margin + 5)
         pdf.multi_cell(effective_width - 5, 4, comments)
     
-    pdf.ln(8)
-    
-    # ==================== PAGE 4: STRENGTHS & IMPROVEMENTS ====================
-    pdf.add_page()
-    
-    pdf.set_font(font_name, "B", 16)
-    pdf.set_text_color(51, 51, 51)
-    pdf.cell(0, 10, "STRENGTHS & IMPROVEMENTS", ln=True, align="C")
     pdf.ln(5)
+    
+    # ==================== STRENGTHS & IMPROVEMENTS (same page flow) ====================
+    
+    pdf.set_font(font_name, "B", 14)
+    pdf.set_text_color(51, 51, 51)
+    pdf.cell(0, 8, "STRENGTHS & IMPROVEMENTS", ln=True, align="C")
+    pdf.ln(3)
     
     # Strengths
     pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(39, 174, 96)
-    pdf.cell(0, 8, "Strengths", ln=True)
+    pdf.cell(0, 6, "Strengths", ln=True)
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     
@@ -8133,12 +8143,12 @@ def generate_pdf_report(session_id):
         pdf.set_text_color(150, 150, 150)
         pdf.cell(0, 5, "No specific strengths identified", ln=True)
     
-    pdf.ln(5)
+    pdf.ln(3)
     
     # Improvements
     pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(231, 76, 60)
-    pdf.cell(0, 8, "Detailed Areas to Improve", ln=True)
+    pdf.cell(0, 6, "Detailed Areas to Improve", ln=True)
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     
@@ -8147,17 +8157,16 @@ def generate_pdf_report(session_id):
         for idx, i in enumerate(improvements[:15], 1):
             pdf.set_x(pdf.l_margin)
             pdf.multi_cell(effective_width, 5, clean(f"{idx}. {i}"))
-            pdf.ln(2)
     else:
         pdf.set_text_color(39, 174, 96)
         pdf.cell(0, 5, "No major improvements needed", ln=True)
     
-    pdf.ln(5)
+    pdf.ln(3)
     
     # Recommended Action
     pdf.set_font(font_name, "B", 12)
     pdf.set_text_color(52, 152, 219)
-    pdf.cell(0, 8, "Recommended Next Steps", ln=True)
+    pdf.cell(0, 6, "Recommended Next Steps", ln=True)
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(80, 80, 80)
     
@@ -8171,7 +8180,7 @@ def generate_pdf_report(session_id):
     pdf.set_font(font_name, "B", 14)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 8, "COMPLETE CONVERSATION TRANSCRIPT", ln=True, align="C")
-    pdf.ln(5)
+    pdf.ln(3)
     
     transcript = session.get("transcript", "No transcript available")
     transcript = clean(transcript)
