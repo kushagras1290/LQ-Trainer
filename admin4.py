@@ -7139,7 +7139,32 @@ CRITICAL: Every field must be a direct quote from the transcript or marked as NO
                 sales_weights = SCORING_WEIGHTS["sales"]
                 astro_weights = SCORING_WEIGHTS["astro"]
                 
+                # Detect if this is an ASTRO HANDOFF session
+                transcript_lower = transcript.lower()
+                astro_indicators = [
+                    'astrologer will call', 'astrologer will contact', 'connect you to our astrologer',
+                    'connect with astrologer', 'our astrologer', 'speak with astrologer',
+                    'astro consultation', 'astrology consultation', 'birth chart', 'birth details',
+                    'date of birth', 'time of birth', 'place of birth', 'kundali', 'horoscope',
+                    'astrologer will reach', 'astrologer will get back'
+                ]
+                is_astro_session = any(indicator in transcript_lower for indicator in astro_indicators)
+                
+                # Use appropriate weights based on session type
+                if is_astro_session:
+                    active_weights = astro_weights
+                    weight_type = "ASTRO"
+                    scoring_note = """
+⚠️ ASTRO CONSULTATION DETECTED: This is an astrology handoff session where the agent is collecting 
+birth details and connecting customer to an astrologer. Budget and Buying Readiness are NOT applicable.
+Score based on: Information collection, professionalism, objection handling, and proper handoff."""
+                else:
+                    active_weights = sales_weights
+                    weight_type = "SALES"
+                    scoring_note = ""
+                
                 scoring_prompt = f"""You are grading a sales conversation. Use ONLY the facts below (extracted from transcript).
+{scoring_note}
 
 EXTRACTED FACTS FROM TRANSCRIPT:
 {json.dumps(facts, indent=2)}
@@ -7147,15 +7172,29 @@ EXTRACTED FACTS FROM TRANSCRIPT:
 ORIGINAL TRANSCRIPT (for context only):
 {transcript[:8000]}
 
-📊 SCORING WEIGHTS TO USE (from admin settings):
-- Accuracy: {sales_weights['accuracy']}%
-- Need Discovery: {sales_weights['needDiscovery']}%
-- Budget Qualification: {sales_weights['budgetQualification']}%
-- Professionalism: {sales_weights['professionalism']}%
-- Objection Handling: {sales_weights['objectionHandling']}%
-- Buying Readiness: {sales_weights['buyingReadiness']}%
-- Call Closing: {sales_weights['closing']}%
-- Opening: {sales_weights['opening']}%
+📊 SCORING WEIGHTS TO USE ({weight_type} - from admin settings):"""
+                
+                if is_astro_session:
+                    scoring_prompt += f"""
+- Accuracy & Knowledge: {active_weights['accuracy']}%
+- Need Discovery: {active_weights['needDiscovery']}% (collecting birth details, stone requirements)
+- Professionalism: {active_weights['professionalism']}%
+- Objection Handling: {active_weights['objectionHandling']}%
+- Call Closing: {active_weights['closing']}% (proper handoff to astrologer)
+- Opening: {active_weights['opening']}%
+NOTE: Budget Qualification and Buying Readiness are NOT scored for astro consultations."""
+                else:
+                    scoring_prompt += f"""
+- Accuracy: {active_weights['accuracy']}%
+- Need Discovery: {active_weights['needDiscovery']}%
+- Budget Qualification: {active_weights['budgetQualification']}%
+- Professionalism: {active_weights['professionalism']}%
+- Objection Handling: {active_weights['objectionHandling']}%
+- Buying Readiness: {active_weights['buyingReadiness']}%
+- Call Closing: {active_weights['closing']}%
+- Opening: {active_weights['opening']}%"""
+                
+                scoring_prompt += f"""
 
 Score each category 0-100 based STRICTLY on the facts above:
 
@@ -7228,22 +7267,23 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "need_discovery": "<REQUIRED: 'Agent asked Y questions - minimum 5 needed for good score. Explained what was asked and what was missed.'>",
         "buying_readiness": "<REQUIRED: WHY this score - Did agent ask timeline? Build urgency? Create value? Example: 'Agent asked about timeline and created urgency (85)' / 'Agent never assessed timeline (20)'>",
         "objection_handling": "<REQUIRED: WHY this score: which objections handled? Example: 'Handled pricing objection well but ignored authenticity concerns (60)' / 'Addressed all concerns professionally (100)' / 'No objections raised (100)'>",
-        "budget_qualification": "<REQUIRED: 'Customer stated budget ₹X-Y (95)' / 'Budget not revealed (20)'>",
+        "budget_qualification": "<REQUIRED: 'Customer stated budget ₹X-Y (95)' / 'Budget not revealed (20)' / 'N/A - Astro session'>",
         "call_closing": "<REQUIRED: How did the agent end the call? Did they summarize discussion? Set clear next steps? End professionally? Example: 'Agent ended by offering to send certificates - good next step (75)' / 'Call ended abruptly without closure (20)' / 'Agent summarized needs and set follow-up call (90)'>",
         "ai_behavior_error": "<CRITICAL: ONLY flag if the CUSTOMER (not Sales Rep) literally said phrases like 'We offer', 'Our products', 'How can I help you' IN THE TRANSCRIPT. Check CUSTOMER lines ONLY. If no such phrase exists in any CUSTOMER line, leave this EMPTY or say 'None detected'. Do NOT hallucinate or assume - only report EXACT quotes from CUSTOMER lines. Example: 'AI customer broke character: said [exact quote from transcript] - AI error'. If unsure, say 'None detected'.>"
     }},
-    "overall_score": <Calculate using SALES weights:
-    - Accuracy: {sales_weights['accuracy']}%
-    - Need Discovery: {sales_weights['needDiscovery']}%
-    - Budget Qualification: {sales_weights['budgetQualification']}%
-    - Professionalism: {sales_weights['professionalism']}%
-    - Objection Handling: {sales_weights['objectionHandling']}%
-    - Buying Readiness: {sales_weights['buyingReadiness']}%
-    - Call Closing: {sales_weights['closing']}%
-    - Opening: {sales_weights['opening']}%
-    Formula: (accuracy * {sales_weights['accuracy']}/100) + (need * {sales_weights['needDiscovery']}/100) + (budget * {sales_weights['budgetQualification']}/100) + (prof * {sales_weights['professionalism']}/100) + (obj * {sales_weights['objectionHandling']}/100) + (buy * {sales_weights['buyingReadiness']}/100) + (close * {sales_weights['closing']}/100) + (open * {sales_weights['opening']}/100)
+    "is_astro_session": {'true' if is_astro_session else 'false'},
+    "overall_score": <Calculate using {weight_type} weights:
+    - Accuracy: {active_weights['accuracy']}%
+    - Need Discovery: {active_weights['needDiscovery']}%{f'''
+    - Budget Qualification: {active_weights.get('budgetQualification', 0)}%
+    - Buying Readiness: {active_weights.get('buyingReadiness', 0)}%''' if not is_astro_session else ' (Budget/Buying N/A for astro)'}
+    - Professionalism: {active_weights['professionalism']}%
+    - Objection Handling: {active_weights['objectionHandling']}%
+    - Call Closing: {active_weights['closing']}%
+    - Opening: {active_weights['opening']}%
+    {'Formula for ASTRO: (accuracy * ' + str(active_weights['accuracy']) + '/100) + (need * ' + str(active_weights['needDiscovery']) + '/100) + (prof * ' + str(active_weights['professionalism']) + '/100) + (obj * ' + str(active_weights['objectionHandling']) + '/100) + (close * ' + str(active_weights['closing']) + '/100) + (open * ' + str(active_weights['opening']) + '/100)' if is_astro_session else 'Formula for SALES: (accuracy * ' + str(active_weights['accuracy']) + '/100) + (need * ' + str(active_weights['needDiscovery']) + '/100) + (budget * ' + str(active_weights.get('budgetQualification', 0)) + '/100) + (prof * ' + str(active_weights['professionalism']) + '/100) + (obj * ' + str(active_weights['objectionHandling']) + '/100) + (buy * ' + str(active_weights.get('buyingReadiness', 0)) + '/100) + (close * ' + str(active_weights['closing']) + '/100) + (open * ' + str(active_weights['opening']) + '/100)'}
     >,
-    "lead_status": "<HOT/WARM/COLD/UNQUALIFIED>",
+    "lead_status": "<{'ASTRO_HANDOFF if this is astro consultation, otherwise ' if is_astro_session else ''}HOT/WARM/COLD/UNQUALIFIED>",
     "summary": "<2-3 sentences based on facts>",
     "strengths": ["<strength with quote from facts>"],
     "improvements": [
@@ -7337,6 +7377,33 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         # Validate overall score
         overall_score = validate_score(grading.get("overall_score", 0))
         grading["overall_score"] = overall_score
+        
+        # Store session type for PDF display
+        grading["is_astro_session"] = is_astro_session
+        grading["session_type"] = "ASTRO" if is_astro_session else "SALES"
+        
+        # For astro sessions, recalculate overall score excluding budget and buying readiness
+        if is_astro_session:
+            scores = grading.get("scores", {})
+            astro_weights = SCORING_WEIGHTS["astro"]
+            
+            # Calculate using only astro-relevant scores
+            recalc_score = (
+                validate_score(scores.get("accuracy_knowledge", 70)) * astro_weights.get('accuracy', 30) / 100 +
+                validate_score(scores.get("need_discovery", 50)) * astro_weights.get('needDiscovery', 20) / 100 +
+                validate_score(scores.get("professionalism", 80)) * astro_weights.get('professionalism', 15) / 100 +
+                validate_score(scores.get("objection_handling", 70)) * astro_weights.get('objectionHandling', 15) / 100 +
+                validate_score(scores.get("closing_handoff", 70)) * astro_weights.get('closing', 15) / 100 +
+                validate_score(scores.get("opening", 60)) * astro_weights.get('opening', 5) / 100
+            )
+            grading["overall_score"] = round(recalc_score)
+            overall_score = grading["overall_score"]
+            
+            # Set appropriate lead status for astro sessions
+            if grading.get("lead_status") in ["UNQUALIFIED", "COLD"]:
+                grading["lead_status"] = "ASTRO_HANDOFF"
+            
+            print(f"[INFO] Astro session detected - recalculated score: {overall_score}")
         
         # Validate individual scores
         if "scores" in grading and isinstance(grading["scores"], dict):
@@ -7664,6 +7731,8 @@ def generate_pdf_report(session_id):
     
     # Lead Status
     lead_status = grading.get("lead_status", "UNQUALIFIED")
+    is_astro_session = grading.get("is_astro_session", False)
+    
     pdf.set_font(font_name, "B", 14)
     if lead_status == "HOT":
         pdf.set_text_color(231, 76, 60)
@@ -7671,12 +7740,21 @@ def generate_pdf_report(session_id):
         pdf.set_text_color(241, 196, 15)
     elif lead_status == "COLD":
         pdf.set_text_color(52, 152, 219)
+    elif lead_status == "ASTRO_HANDOFF":
+        pdf.set_text_color(138, 43, 226)  # Purple for astro
     else:
         pdf.set_text_color(149, 165, 166)
     pdf.cell(0, 10, f"Lead Status: {lead_status}", ln=True, align="C")
     
-    # Why Lead Not Qualified - NEW SECTION
-    if lead_status != "HOT":
+    # Session Type indicator for astro sessions
+    if is_astro_session:
+        pdf.set_font(font_name, "", 10)
+        pdf.set_text_color(138, 43, 226)
+        pdf.cell(0, 6, "🔮 Astrology Consultation Session - Budget/Buying Readiness not applicable", ln=True, align="C")
+        pdf.ln(3)
+    
+    # Why Lead Status - Different handling for astro vs sales
+    if lead_status not in ["HOT", "ASTRO_HANDOFF"]:
         pdf.set_font(font_name, "B", 12)
         pdf.set_text_color(231, 76, 60)  # Red for attention
         pdf.cell(0, 8, f"Why Lead is {lead_status} (Not Qualified as HOT)", ln=True)
@@ -7693,8 +7771,13 @@ def generate_pdf_report(session_id):
         
         scores_data = grading.get("scores", {})
         
-        if budget in ["NOT REVEALED", "N/A", None, ""]:
-            not_qualified_reasons.append("Budget NOT discovered - Agent failed to get customer's budget range")
+        # Only show budget/buying issues for non-astro sessions
+        if not is_astro_session:
+            if budget in ["NOT REVEALED", "N/A", None, ""]:
+                not_qualified_reasons.append("Budget NOT discovered - Agent failed to get customer's budget range")
+            
+            if scores_data.get("buying_readiness", 0) < 50:
+                not_qualified_reasons.append(f"Low buying readiness (Score: {int(scores_data.get('buying_readiness', 0))}/100) - Agent didn't create urgency or assess purchase intent")
         
         if timeline in ["NOT MENTIONED", "N/A", None, ""]:
             not_qualified_reasons.append("Timeline NOT established - Agent didn't ask when customer needs the product")
@@ -7704,9 +7787,6 @@ def generate_pdf_report(session_id):
         
         if scores_data.get("closing_handoff", 0) < 50:
             not_qualified_reasons.append(f"Poor call closing (Score: {int(scores_data.get('closing_handoff', 0))}/100) - Agent didn't end call properly with clear next steps")
-        
-        if scores_data.get("buying_readiness", 0) < 50:
-            not_qualified_reasons.append(f"Low buying readiness (Score: {int(scores_data.get('buying_readiness', 0))}/100) - Agent didn't create urgency or assess purchase intent")
         
         if not not_qualified_reasons:
             not_qualified_reasons.append("Lead showed interest but didn't meet HOT criteria (explicit budget 20K+, needs within 2 weeks, ready to buy today)")
@@ -7735,16 +7815,28 @@ def generate_pdf_report(session_id):
     pdf.cell(0, 8, "Performance Breakdown", ln=True)
     
     scores = grading.get("scores", {})
-    labels = {
-        "opening": "Opening",
-        "need_discovery": "Need Discovery", 
-        "budget_qualification": "Budget Qualification",
-        "buying_readiness": "Buying Readiness",
-        "accuracy_knowledge": "Accuracy & Knowledge",
-        "objection_handling": "Objection Handling",
-        "professionalism": "Professionalism",
-        "closing_handoff": "Call Closing"
-    }
+    
+    # Different labels based on session type
+    if is_astro_session:
+        labels = {
+            "opening": "Opening",
+            "need_discovery": "Need Discovery (Birth Details)", 
+            "accuracy_knowledge": "Accuracy & Knowledge",
+            "objection_handling": "Objection Handling",
+            "professionalism": "Professionalism",
+            "closing_handoff": "Call Closing (Handoff)"
+        }
+    else:
+        labels = {
+            "opening": "Opening",
+            "need_discovery": "Need Discovery", 
+            "budget_qualification": "Budget Qualification",
+            "buying_readiness": "Buying Readiness",
+            "accuracy_knowledge": "Accuracy & Knowledge",
+            "objection_handling": "Objection Handling",
+            "professionalism": "Professionalism",
+            "closing_handoff": "Call Closing"
+        }
     
     pdf.set_font(font_name, "", 10)
     for key, label in labels.items():
@@ -7768,7 +7860,10 @@ def generate_pdf_report(session_id):
     # Note about scoring
     pdf.set_font(font_name, "", 9)  # Using regular instead of italic (no italic variant loaded)
     pdf.set_text_color(120, 120, 120)
-    pdf.multi_cell(effective_width, 4, "Note: Standard sales qualification criteria applied. Scores reflect agent's performance based on the conversation transcript.")
+    if is_astro_session:
+        pdf.multi_cell(effective_width, 4, "Note: Astrology consultation scoring applied. Budget and Buying Readiness not evaluated for handoff sessions.")
+    else:
+        pdf.multi_cell(effective_width, 4, "Note: Standard sales qualification criteria applied. Scores reflect agent's performance based on the conversation transcript.")
     pdf.ln(3)
     
     scoring_reasons = grading.get("scoring_reasons", {})
@@ -7783,25 +7878,27 @@ def generate_pdf_report(session_id):
     pdf.multi_cell(effective_width, 4, f"  {need_reason}")
     pdf.ln(2)
     
-    # Buying Readiness Explanation
-    pdf.set_font(font_name, "B", 10)
-    pdf.set_text_color(52, 152, 219)
-    pdf.cell(0, 6, f"Buying Readiness ({safe_score(scores.get('buying_readiness', 0))}/100):", ln=True)
-    pdf.set_font(font_name, "", 9)
-    pdf.set_text_color(80, 80, 80)
-    buying_reason = clean(scoring_reasons.get('buying_readiness', 'No explanation provided'))
-    pdf.multi_cell(effective_width, 4, f"  {buying_reason}")
-    pdf.ln(2)
+    # Buying Readiness Explanation - Only for non-astro sessions
+    if not is_astro_session:
+        pdf.set_font(font_name, "B", 10)
+        pdf.set_text_color(52, 152, 219)
+        pdf.cell(0, 6, f"Buying Readiness ({safe_score(scores.get('buying_readiness', 0))}/100):", ln=True)
+        pdf.set_font(font_name, "", 9)
+        pdf.set_text_color(80, 80, 80)
+        buying_reason = clean(scoring_reasons.get('buying_readiness', 'No explanation provided'))
+        pdf.multi_cell(effective_width, 4, f"  {buying_reason}")
+        pdf.ln(2)
     
-    # Budget Qualification Explanation
-    pdf.set_font(font_name, "B", 10)
-    pdf.set_text_color(52, 152, 219)
-    pdf.cell(0, 6, f"Budget Qualification ({safe_score(scores.get('budget_qualification', 0))}/100):", ln=True)
-    pdf.set_font(font_name, "", 9)
-    pdf.set_text_color(80, 80, 80)
-    budget_reason = clean(scoring_reasons.get('budget_qualification', 'No explanation provided'))
-    pdf.multi_cell(effective_width, 4, f"  {budget_reason}")
-    pdf.ln(2)
+    # Budget Qualification Explanation - Only for non-astro sessions
+    if not is_astro_session:
+        pdf.set_font(font_name, "B", 10)
+        pdf.set_text_color(52, 152, 219)
+        pdf.cell(0, 6, f"Budget Qualification ({safe_score(scores.get('budget_qualification', 0))}/100):", ln=True)
+        pdf.set_font(font_name, "", 9)
+        pdf.set_text_color(80, 80, 80)
+        budget_reason = clean(scoring_reasons.get('budget_qualification', 'No explanation provided'))
+        pdf.multi_cell(effective_width, 4, f"  {budget_reason}")
+        pdf.ln(2)
     
     # Objection Handling Explanation
     pdf.set_font(font_name, "B", 10)
@@ -7816,7 +7913,8 @@ def generate_pdf_report(session_id):
     # Call Closing Explanation
     pdf.set_font(font_name, "B", 10)
     pdf.set_text_color(52, 152, 219)
-    pdf.cell(0, 6, f"Call Closing ({safe_score(scores.get('closing_handoff', 0))}/100):", ln=True)
+    closing_label = "Call Closing / Astrologer Handoff" if is_astro_session else "Call Closing"
+    pdf.cell(0, 6, f"{closing_label} ({safe_score(scores.get('closing_handoff', 0))}/100):", ln=True)
     pdf.set_font(font_name, "", 9)
     pdf.set_text_color(80, 80, 80)
     closing_reason = clean(scoring_reasons.get('call_closing', 'No explanation provided'))
@@ -7833,35 +7931,31 @@ def generate_pdf_report(session_id):
         pdf.set_text_color(80, 80, 80)
         pdf.multi_cell(effective_width, 4, f"  {clean(ai_error)}")
     
-    # Minimal gap before next section
+    pdf.ln(5)
     
-    # ==================== PAGE 2: CUSTOMER ANALYSIS ====================
-    pdf.add_page()
+    # ==================== CUSTOMER ANALYSIS (flows on same page if room) ====================
     
     pdf.set_font(font_name, "B", 14)
     pdf.set_text_color(51, 51, 51)
     pdf.cell(0, 8, "CUSTOMER ANALYSIS", ln=True, align="C")
     pdf.ln(3)
     
-    # Customer Profile
+    # Customer Profile - only show section if there's data
     customer_profile = session.get("customer_profile", {})
+    has_profile_data = customer_profile and any(v for v in customer_profile.values() if v and str(v).strip() and str(v).strip() not in ['N/A', 'Unknown', ''])
     
-    pdf.set_font(font_name, "B", 12)
-    pdf.set_text_color(128, 0, 128)
-    pdf.cell(0, 6, "Customer Profile (Hidden Metadata)", ln=True)
-    pdf.set_font(font_name, "", 10)
-    pdf.set_text_color(80, 80, 80)
-    
-    if customer_profile and any(customer_profile.values()):
+    if has_profile_data:
+        pdf.set_font(font_name, "B", 12)
+        pdf.set_text_color(128, 0, 128)
+        pdf.cell(0, 6, "Customer Profile (Hidden Metadata)", ln=True)
+        pdf.set_font(font_name, "", 10)
+        pdf.set_text_color(80, 80, 80)
         pdf.cell(0, 5, f"Intent Level: {clean(customer_profile.get('intent', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Language Style: {clean(customer_profile.get('language', 'N/A'))}", ln=True)
         pdf.cell(0, 5, f"Personality Type: {clean(customer_profile.get('personality', 'N/A'))}", ln=True)
         pdf.multi_cell(effective_width, 5, f"Background: {clean(customer_profile.get('background', 'N/A'))}")
         pdf.cell(0, 5, f"Hidden Budget: {clean(customer_profile.get('hidden_budget', 'N/A'))}", ln=True)
-    else:
-        pdf.set_text_color(150, 150, 150)
-        pdf.cell(0, 5, "No customer profile metadata available", ln=True)
-    pdf.ln(3)
+        pdf.ln(3)
     
     # Customer Persona - only show if there's actual meaningful data
     customer_persona = grading.get("customer_persona", {})
@@ -7911,17 +8005,21 @@ def generate_pdf_report(session_id):
     
     pdf.ln(3)
     
-    # ==================== REQUIREMENTS VS RESPONSE ====================
-    
-    pdf.set_font(font_name, "B", 12)
-    pdf.set_text_color(153, 51, 153)
-    pdf.cell(0, 6, "CUSTOMER REQUIREMENTS VS AGENT RESPONSE", ln=True, align="C")
-    pdf.ln(2)
+    # ==================== REQUIREMENTS VS RESPONSE - only show if data exists ====================
     
     customer_reqs = grading.get("customer_requirements", {})
     agent_resp = grading.get("agent_response", {})
     
-    if customer_reqs or agent_resp:
+    # Check if there's actual meaningful data
+    has_reqs_data = customer_reqs and any(v for v in customer_reqs.values() if v and (isinstance(v, list) and len(v) > 0) or (isinstance(v, str) and v.strip() and v.strip() not in ['Not specified', 'N/A', '']))
+    has_resp_data = agent_resp and any(v for v in agent_resp.values() if v and (isinstance(v, list) and len(v) > 0) or (isinstance(v, str) and v.strip() and v.strip() not in ['Not specified', 'N/A', '']))
+    
+    if has_reqs_data or has_resp_data:
+        pdf.set_font(font_name, "B", 12)
+        pdf.set_text_color(153, 51, 153)
+        pdf.cell(0, 6, "CUSTOMER REQUIREMENTS VS AGENT RESPONSE", ln=True, align="C")
+        pdf.ln(2)
+        
         # What Customer Asked For
         pdf.set_font(font_name, "B", 11)
         pdf.set_fill_color(230, 230, 230)
@@ -7973,152 +8071,144 @@ def generate_pdf_report(session_id):
             for ans in answers_given[:5]:
                 pdf.set_x(pdf.l_margin + 8)
                 pdf.multi_cell(effective_width - 8, 5, clean(f"- {ans}"))
-    else:
-        pdf.set_font(font_name, "", 10)
-        pdf.set_text_color(150, 150, 150)
-        pdf.cell(0, 6, "No detailed requirement tracking available", ln=True)
-    
-    pdf.ln(3)
-    
-    # ==================== CRITICAL ISSUES (same page, no page break) ====================
-    
-    pdf.set_font(font_name, "B", 12)
-    pdf.set_text_color(231, 76, 60)
-    pdf.cell(0, 6, "CRITICAL ISSUES & ERRORS", ln=True, align="C")
-    pdf.ln(2)
-    
-    # Requirement Gaps
-    requirement_gaps = grading.get("requirement_gaps", [])
-    
-    if requirement_gaps:
-        pdf.set_font(font_name, "B", 13)
-        pdf.set_text_color(231, 76, 60)
-        pdf.cell(0, 8, f"Critical Issues Found: {len(requirement_gaps)}", ln=True)
-        pdf.ln(2)
-        
-        for idx, gap in enumerate(requirement_gaps[:15], 1):
-            gap_type = gap.get('type', 'ISSUE')
-            severity = gap.get('severity', 'MEDIUM')
-            
-            # Severity color
-            if severity == "HIGH":
-                pdf.set_fill_color(255, 230, 230)
-                pdf.set_text_color(231, 76, 60)
-            elif severity == "MEDIUM":
-                pdf.set_fill_color(255, 250, 230)
-                pdf.set_text_color(241, 196, 15)
-            else:
-                pdf.set_fill_color(230, 240, 255)
-                pdf.set_text_color(52, 152, 219)
-            
-            pdf.set_font(font_name, "B", 10)
-            pdf.cell(0, 6, f"Issue #{idx}: [{gap_type}] - Severity: {severity}", ln=True, fill=True)
-            
-            pdf.set_font(font_name, "", 9)
-            pdf.set_text_color(60, 60, 60)
-            
-            customer_asked = clean(gap.get('customer_asked', 'N/A'))
-            agent_provided = clean(gap.get('agent_provided', 'N/A'))
-            impact = clean(gap.get('impact', 'N/A'))
-            
-            pdf.set_x(pdf.l_margin + 5)
-            pdf.multi_cell(effective_width - 5, 4, f"Customer Asked: {customer_asked}")
-            pdf.set_x(pdf.l_margin + 5)
-            pdf.multi_cell(effective_width - 5, 4, f"Agent Provided: {agent_provided}")
-            pdf.set_x(pdf.l_margin + 5)
-            pdf.multi_cell(effective_width - 5, 4, f"Impact: {impact}")
-            pdf.ln(3)
         
         pdf.ln(3)
-    else:
-        pdf.set_font(font_name, "", 10)
-        pdf.set_text_color(39, 174, 96)
-        pdf.cell(0, 6, "No critical requirement mismatches found!", ln=True)
-        pdf.ln(2)
     
-    # Critical Errors
+    # ==================== CRITICAL ISSUES - only show if there are issues ====================
+    
+    requirement_gaps = grading.get("requirement_gaps", [])
     critical_errors = grading.get("critical_errors", [])
     
-    if critical_errors:
-        pdf.set_font(font_name, "B", 13)
+    if requirement_gaps or critical_errors:
+        pdf.set_font(font_name, "B", 12)
         pdf.set_text_color(231, 76, 60)
-        pdf.cell(0, 8, f"Critical Errors: {len(critical_errors)}", ln=True)
+        pdf.cell(0, 6, "CRITICAL ISSUES & ERRORS", ln=True, align="C")
         pdf.ln(2)
+        
+        # Requirement Gaps
+        if requirement_gaps:
+            pdf.set_font(font_name, "B", 13)
+            pdf.set_text_color(231, 76, 60)
+            pdf.cell(0, 8, f"Critical Issues Found: {len(requirement_gaps)}", ln=True)
+            pdf.ln(2)
+            
+            for idx, gap in enumerate(requirement_gaps[:15], 1):
+                gap_type = gap.get('type', 'ISSUE')
+                severity = gap.get('severity', 'MEDIUM')
+                
+                # Severity color
+                if severity == "HIGH":
+                    pdf.set_fill_color(255, 230, 230)
+                    pdf.set_text_color(231, 76, 60)
+                elif severity == "MEDIUM":
+                    pdf.set_fill_color(255, 250, 230)
+                    pdf.set_text_color(241, 196, 15)
+                else:
+                    pdf.set_fill_color(230, 240, 255)
+                    pdf.set_text_color(52, 152, 219)
+                
+                pdf.set_font(font_name, "B", 10)
+                pdf.cell(0, 6, f"Issue #{idx}: [{gap_type}] - Severity: {severity}", ln=True, fill=True)
+                
+                pdf.set_font(font_name, "", 9)
+                pdf.set_text_color(60, 60, 60)
+                
+                customer_asked = clean(gap.get('customer_asked', 'N/A'))
+                agent_provided = clean(gap.get('agent_provided', 'N/A'))
+                impact = clean(gap.get('impact', 'N/A'))
+                
+                pdf.set_x(pdf.l_margin + 5)
+                pdf.multi_cell(effective_width - 5, 4, f"Customer Asked: {customer_asked}")
+                pdf.set_x(pdf.l_margin + 5)
+                pdf.multi_cell(effective_width - 5, 4, f"Agent Provided: {agent_provided}")
+                pdf.set_x(pdf.l_margin + 5)
+                pdf.multi_cell(effective_width - 5, 4, f"Impact: {impact}")
+                pdf.ln(3)
+            
+            pdf.ln(3)
+        
+        # Critical Errors
+        if critical_errors:
+            pdf.set_font(font_name, "B", 13)
+            pdf.set_text_color(231, 76, 60)
+            pdf.cell(0, 8, f"Critical Errors: {len(critical_errors)}", ln=True)
+            pdf.ln(2)
+            
+            pdf.set_font(font_name, "", 10)
+            pdf.set_text_color(231, 76, 60)
+            for idx, error in enumerate(critical_errors[:12], 1):
+                pdf.set_x(pdf.l_margin)
+                pdf.multi_cell(effective_width, 5, clean(f"{idx}. {error}"))
+            
+            pdf.ln(3)
+    
+    # ==================== BUDGET ANALYSIS (skip for astro sessions) ====================
+    
+    if not is_astro_session:
+        budget_analysis = grading.get("budget_analysis", {})
+        discovered = grading.get("discovered", {})
+        
+        pdf.set_font(font_name, "B", 12)
+        pdf.set_text_color(52, 152, 219)
+        pdf.cell(0, 6, "BUDGET QUALIFICATION ANALYSIS", ln=True)
         
         pdf.set_font(font_name, "", 10)
-        pdf.set_text_color(231, 76, 60)
-        for idx, error in enumerate(critical_errors[:12], 1):
-            pdf.set_x(pdf.l_margin)
-            pdf.multi_cell(effective_width, 5, clean(f"{idx}. {error}"))
         
-        pdf.ln(3)
-    
-    # ==================== BUDGET ANALYSIS ====================
-    
-    budget_analysis = grading.get("budget_analysis", {})
-    discovered = grading.get("discovered", {})
-    
-    pdf.set_font(font_name, "B", 12)
-    pdf.set_text_color(52, 152, 219)
-    pdf.cell(0, 6, "BUDGET QUALIFICATION ANALYSIS", ln=True)
-    
-    pdf.set_font(font_name, "", 10)
-    
-    # Cross-reference: Check if discovered.budget has actual numbers
-    discovered_budget = str(discovered.get('budget', '')).strip()
-    has_budget_numbers = any(char.isdigit() for char in discovered_budget) or '₹' in discovered_budget
-    
-    # Use either budget_analysis flag OR discovered budget with numbers
-    was_stated = budget_analysis.get('was_budget_explicitly_stated', False) or (has_budget_numbers and discovered_budget.upper() not in ['NOT REVEALED', 'NOT MENTIONED', 'UNKNOWN', 'N/A', ''])
-    
-    if was_stated:
-        pdf.set_text_color(39, 174, 96)
-        pdf.set_font(font_name, "B", 10)
-        pdf.cell(0, 6, "✓ Budget WAS explicitly stated by customer", ln=True)
-    else:
-        pdf.set_text_color(231, 76, 60)
-        pdf.set_font(font_name, "B", 10)
-        pdf.cell(0, 6, "✗ Budget was NOT explicitly stated by customer", ln=True)
-    
-    pdf.set_font(font_name, "", 10)
-    pdf.set_text_color(80, 80, 80)
-    pdf.ln(2)
-    
-    # Use discovered.budget as fallback if budget_analysis.actual_budget_statement is empty
-    actual_statement_raw = budget_analysis.get('actual_budget_statement', '')
-    if not actual_statement_raw or actual_statement_raw.lower() in ['not stated', 'n/a', '']:
-        actual_statement_raw = discovered_budget if has_budget_numbers else 'Not stated'
-    actual_statement = clean(actual_statement_raw)
-    
-    pdf.set_font(font_name, "B", 9)
-    pdf.cell(0, 5, "Actual Budget Statement:", ln=True)
-    pdf.set_font(font_name, "", 9)
-    pdf.set_x(pdf.l_margin + 5)
-    pdf.multi_cell(effective_width - 5, 4, actual_statement)
-    pdf.ln(2)
-    
-    price_inquiries = budget_analysis.get('price_inquiries_mistaken_as_budget', [])
-    if price_inquiries:
-        pdf.set_font(font_name, "B", 9)
-        pdf.set_text_color(241, 196, 15)
-        pdf.cell(0, 5, "⚠ Price Inquiries Mistaken as Budget:", ln=True)
-        pdf.set_font(font_name, "", 9)
+        # Cross-reference: Check if discovered.budget has actual numbers
+        discovered_budget = str(discovered.get('budget', '')).strip()
+        has_budget_numbers = any(char.isdigit() for char in discovered_budget) or '₹' in discovered_budget
+        
+        # Use either budget_analysis flag OR discovered budget with numbers
+        was_stated = budget_analysis.get('was_budget_explicitly_stated', False) or (has_budget_numbers and discovered_budget.upper() not in ['NOT REVEALED', 'NOT MENTIONED', 'UNKNOWN', 'N/A', ''])
+        
+        if was_stated:
+            pdf.set_text_color(39, 174, 96)
+            pdf.set_font(font_name, "B", 10)
+            pdf.cell(0, 6, "✓ Budget WAS explicitly stated by customer", ln=True)
+        else:
+            pdf.set_text_color(231, 76, 60)
+            pdf.set_font(font_name, "B", 10)
+            pdf.cell(0, 6, "✗ Budget was NOT explicitly stated by customer", ln=True)
+        
+        pdf.set_font(font_name, "", 10)
         pdf.set_text_color(80, 80, 80)
-        for inq in price_inquiries[:5]:
-            pdf.set_x(pdf.l_margin + 5)
-            pdf.multi_cell(effective_width - 5, 4, clean(f"- \"{inq}\""))
-    
-    comments = clean(budget_analysis.get('comments', ''))
-    if comments:
         pdf.ln(2)
+        
+        # Use discovered.budget as fallback if budget_analysis.actual_budget_statement is empty
+        actual_statement_raw = budget_analysis.get('actual_budget_statement', '')
+        if not actual_statement_raw or actual_statement_raw.lower() in ['not stated', 'n/a', '']:
+            actual_statement_raw = discovered_budget if has_budget_numbers else 'Not stated'
+        actual_statement = clean(actual_statement_raw)
+        
         pdf.set_font(font_name, "B", 9)
-        pdf.set_text_color(80, 80, 80)
-        pdf.cell(0, 5, "Analysis:", ln=True)
+        pdf.cell(0, 5, "Actual Budget Statement:", ln=True)
         pdf.set_font(font_name, "", 9)
         pdf.set_x(pdf.l_margin + 5)
-        pdf.multi_cell(effective_width - 5, 4, comments)
-    
-    pdf.ln(5)
+        pdf.multi_cell(effective_width - 5, 4, actual_statement)
+        pdf.ln(2)
+        
+        price_inquiries = budget_analysis.get('price_inquiries_mistaken_as_budget', [])
+        if price_inquiries:
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_text_color(241, 196, 15)
+            pdf.cell(0, 5, "⚠ Price Inquiries Mistaken as Budget:", ln=True)
+            pdf.set_font(font_name, "", 9)
+            pdf.set_text_color(80, 80, 80)
+            for inq in price_inquiries[:5]:
+                pdf.set_x(pdf.l_margin + 5)
+                pdf.multi_cell(effective_width - 5, 4, clean(f"- \"{inq}\""))
+        
+        comments = clean(budget_analysis.get('comments', ''))
+        if comments:
+            pdf.ln(2)
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_text_color(80, 80, 80)
+            pdf.cell(0, 5, "Analysis:", ln=True)
+            pdf.set_font(font_name, "", 9)
+            pdf.set_x(pdf.l_margin + 5)
+            pdf.multi_cell(effective_width - 5, 4, comments)
+        
+        pdf.ln(5)
     
     # ==================== STRENGTHS & IMPROVEMENTS (same page flow) ====================
     
