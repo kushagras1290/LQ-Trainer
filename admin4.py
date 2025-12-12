@@ -4631,6 +4631,10 @@ HTML_PAGE = r"""
     <script>
         window.personalities = ###PERSONALITIES_DATA###;
         const personalities = window.personalities;
+
+        // Admin password hash - DEFINE THIS EARLY
+        const ADMIN_PASSWORD_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d';
+        const ADMIN_HASH = ADMIN_PASSWORD_HASH; // Alias for consistency
         
         // Generate or retrieve unique device ID for privacy
         function getDeviceId() {
@@ -5198,10 +5202,7 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
             loadReports();
         }
         
-        // ==================== ADMIN AUTH FUNCTIONS ====================
-        // Admin password (SHA-256 hash of "gempundit123")
-        const ADMIN_PASSWORD_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d';
-        
+     
         // Check if admin is logged in
         function isAdminLoggedIn() {
             const session = sessionStorage.getItem('gp_admin_session');
@@ -5668,7 +5669,7 @@ async function loadPerformance() {
         // Fetch sessions from server
         // Admin panel shows ALL sessions, regular users see only their device's sessions
         const adminHash = getAdminHash();
-        let url = '/api/admin/sessions';
+        let apiUrl = '/api/admin/sessions';
         if (adminHash) {
             url += `?admin_hash=${encodeURIComponent(adminHash)}`;
         } else {
@@ -5783,7 +5784,7 @@ async function exportExcel() {
         // Fetch sessions from server
         // Admin panel exports ALL sessions, regular users export only their device's sessions
         const adminHash = getAdminHash();
-        let url = '/api/admin/sessions';
+        let apiUrl = '/api/admin/sessions';
         if (adminHash) {
             url += `?admin_hash=${encodeURIComponent(adminHash)}`;
         } else {
@@ -5822,12 +5823,12 @@ async function exportExcel() {
         
         // Download CSV file
         const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
+        const downloadUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
+        a.href = downloadUrl;
         a.download = 'gempundit_training_sessions_' + new Date().toISOString().split('T')[0] + '.csv';
         a.click();
-        URL.revokeObjectURL(url);
+        URL.revokeObjectURL(downloadUrl);
         
         alert(`✅ Exported ${sessions.length} sessions successfully!`);
         
