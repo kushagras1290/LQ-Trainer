@@ -28,6 +28,9 @@ load_dotenv()
 
 app = Flask(__name__)
 
+# Admin password hash for authorization
+ADMIN_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d'
+
 # Configuration - ONLY OPENAI KEY NEEDED!
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
