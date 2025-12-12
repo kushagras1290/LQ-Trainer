@@ -5826,12 +5826,12 @@ async function exportExcel() {
         
         // Download CSV file
         const blob = new Blob([csv], { type: 'text/csv' });
-        const downloadUrl = URL.createObjectURL(blob);
+        const downloadUrl = URL.createObjectURL(blob); 
         const a = document.createElement('a');
         a.href = downloadUrl;
         a.download = 'gempundit_training_sessions_' + new Date().toISOString().split('T')[0] + '.csv';
         a.click();
-        URL.revokeObjectURL(downloadUrl);
+        URL.revokeObjectURL(downloadUrl); 
         
         alert(`✅ Exported ${sessions.length} sessions successfully!`);
         
