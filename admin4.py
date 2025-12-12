@@ -5669,7 +5669,7 @@ async function loadPerformance() {
         // Fetch sessions from server
         // Admin panel shows ALL sessions, regular users see only their device's sessions
         const adminHash = getAdminHash();
-        let apiUrl = '/api/admin/sessions';
+        let url = '/api/admin/sessions';
         if (adminHash) {
             url += `?admin_hash=${encodeURIComponent(adminHash)}`;
         } else {
@@ -5784,7 +5784,7 @@ async function exportExcel() {
         // Fetch sessions from server
         // Admin panel exports ALL sessions, regular users export only their device's sessions
         const adminHash = getAdminHash();
-        let apiUrl = '/api/admin/sessions';
+        let url = '/api/admin/sessions';
         if (adminHash) {
             url += `?admin_hash=${encodeURIComponent(adminHash)}`;
         } else {
@@ -5823,12 +5823,12 @@ async function exportExcel() {
         
         // Download CSV file
         const blob = new Blob([csv], { type: 'text/csv' });
-        const downloadUrl = URL.createObjectURL(blob);
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = downloadUrl;
+        a.href = url;
         a.download = 'gempundit_training_sessions_' + new Date().toISOString().split('T')[0] + '.csv';
         a.click();
-        URL.revokeObjectURL(downloadUrl);
+        URL.revokeObjectURL(url);
         
         alert(`✅ Exported ${sessions.length} sessions successfully!`);
         
