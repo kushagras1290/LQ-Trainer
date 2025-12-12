@@ -4675,6 +4675,7 @@ HTML_PAGE = r"""
         let timerInterval = null;
         let conversationHistory = [];
         let currentTranscript = "";
+        let transcriptEntries = []; // Array to store transcript entries with timestamps for proper ordering
         let customerProfileMetadata = "";  // Store customer profile metadata
         
         // Voice-specific
@@ -4844,7 +4845,19 @@ HTML_PAGE = r"""
                 transcriptPanel.scrollTop = transcriptPanel.scrollHeight;
             }
             
-            currentTranscript += `${role === 'user' ? 'SALES REP' : 'CUSTOMER'}: ${cleanText}\n\n`;
+            // Store entry with timestamp for proper ordering when building final transcript
+            const timestamp = Date.now() - (sessionStartTime || Date.now());
+            transcriptEntries.push({
+                role: role,
+                text: cleanText,
+                timestamp: timestamp,
+                label: role === 'user' ? 'SALES REP' : 'CUSTOMER'
+            });
+            
+            // Build sorted transcript from entries
+            transcriptEntries.sort((a, b) => a.timestamp - b.timestamp);
+            currentTranscript = transcriptEntries.map(e => `${e.label}: ${e.text}`).join('\n\n');
+            
             console.log('[addToTranscript] Current transcript length:', currentTranscript.length);
 
         }
@@ -5016,6 +5029,7 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
                 document.getElementById('setupArea').style.display = 'none';
                 document.getElementById('voiceSessionArea').classList.add('active');
                 document.getElementById('transcript').innerHTML = '';
+                transcriptEntries = []; // Reset transcript entries for proper ordering
                 document.getElementById('voiceCustomerType').textContent = personalities[selectedPersonality].name;
                 
                 sessionStartTime = Date.now();
@@ -5193,6 +5207,7 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
             document.getElementById('voiceTimer').textContent = '00:00';
             conversationHistory = [];
             currentTranscript = "";
+            transcriptEntries = []; // Reset transcript entries for proper ordering
             customerProfileMetadata = "";  // Reset customer profile
             sessionId = null;
             mediaRecorder = null;
@@ -5725,6 +5740,9 @@ async function loadPerformance() {
         
         html += '<div class="performance-row performance-header"><div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div></div>';
         
+        // Check if admin is logged in for delete button
+        const isAdmin = !!getAdminHash();
+        
         if (sessions.length === 0) {
             html += '<div style="padding:40px; text-align:center; color:#999;">📭 No training sessions yet. Complete a session to see data here.</div>';
         } else {
@@ -5747,6 +5765,10 @@ async function loadPerformance() {
                     '<span style="background:#4CAF50; color:white; padding:2px 8px; border-radius:10px; font-size:11px;">✓ Done</span>' :
                     '<span style="background:#FF9800; color:white; padding:2px 8px; border-radius:10px; font-size:11px;">⏳ Active</span>';
                 
+                // Delete button only for admin
+                const deleteBtn = isAdmin ? 
+                    `<button onclick="deleteSession('${s.session_id}')" style="padding:5px 10px; background:#dc3545; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px; margin-left:5px;" title="Delete Session">🗑️</button>` : '';
+                
                 html += `<div class="performance-row">
                     <div>${date}</div>
                     <div><strong>${s.trainee_name || 'Unknown'}</strong></div>
@@ -5759,7 +5781,7 @@ async function loadPerformance() {
                         ${status === 'completed' ? 
                             `<button onclick="downloadReport('${s.session_id}')" style="padding:5px 12px; background:#007bff; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px;">📄 PDF</button>` :
                             `<span style="color:#999; font-size:12px;">In progress</span>`
-                        }
+                        }${deleteBtn}
                     </div>
                 </div>`;
             });
@@ -5781,6 +5803,37 @@ function downloadReport(sessionId) {
     window.open(`/api/report/${sessionId}`, '_blank');
 }
 
+// Delete session (Admin only)
+async function deleteSession(sessionId) {
+    const adminHash = getAdminHash();
+    if (!adminHash) {
+        alert('❌ Admin access required to delete sessions');
+        return;
+    }
+    
+    if (!confirm(`⚠️ Are you sure you want to delete session ${sessionId}?\n\nThis will permanently delete:\n- Session data\n- PDF report\n\nThis action cannot be undone!`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/admin/sessions/${sessionId}?admin_hash=${encodeURIComponent(adminHash)}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(`✅ Session ${sessionId} deleted successfully`);
+            loadPerformance(); // Refresh the list
+        } else {
+            alert(`❌ Failed to delete: ${result.error}`);
+        }
+    } catch (error) {
+        console.error('Error deleting session:', error);
+        alert(`❌ Error deleting session: ${error.message}`);
+    }
+}
+
 // Export to Excel (CSV)
 async function exportExcel() {
     try {
@@ -5789,11 +5842,11 @@ async function exportExcel() {
         const adminHash = getAdminHash();
         let apiUrl = '/api/admin/sessions';
         if (adminHash) {
-            url += `?admin_hash=${encodeURIComponent(adminHash)}`;
+            apiUrl += `?admin_hash=${encodeURIComponent(adminHash)}`;
         } else {
-            url += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
+            apiUrl += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
         }
-        const response = await fetch(url);
+        const response = await fetch(apiUrl);
         const data = await response.json();
         
         if (!data.success) {
@@ -6258,11 +6311,15 @@ def create_session():
         except Exception:
             pass
         
+        # Determine mode from personality key (amateur or pro)
+        mode = "Pro" if "_pro" in personality_key else "Amateur"
+        
         sessions[session_id] = {
             "id": session_id,
             "personality": personality_key,
             "trainee_name": trainee_name,
             "device_id": device_id,  # Store device ID for privacy filtering
+            "mode": mode,  # Amateur or Pro
             "status": "active",
             "created_at": datetime.datetime.now().isoformat(),
             "transcript": None,
@@ -7173,7 +7230,7 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "objection_handling": "<REQUIRED: WHY this score: which objections handled? Example: 'Handled pricing objection well but ignored authenticity concerns (60)' / 'Addressed all concerns professionally (100)' / 'No objections raised (100)'>",
         "budget_qualification": "<REQUIRED: 'Customer stated budget ₹X-Y (95)' / 'Budget not revealed (20)'>",
         "call_closing": "<REQUIRED: How did the agent end the call? Did they summarize discussion? Set clear next steps? End professionally? Example: 'Agent ended by offering to send certificates - good next step (75)' / 'Call ended abruptly without closure (20)' / 'Agent summarized needs and set follow-up call (90)'>",
-        "ai_behavior_error": "<CRITICAL: If customer broke character (said 'We offer', 'Our products', 'How can I help you'), flag it here with exact quote. This is AI CUSTOMER error, NOT agent's fault. Do NOT deduct from agent's professionalism score. Example: 'AI customer broke character: said We offer astrology consultations - AI error'>"
+        "ai_behavior_error": "<CRITICAL: ONLY flag if the CUSTOMER (not Sales Rep) literally said phrases like 'We offer', 'Our products', 'How can I help you' IN THE TRANSCRIPT. Check CUSTOMER lines ONLY. If no such phrase exists in any CUSTOMER line, leave this EMPTY or say 'None detected'. Do NOT hallucinate or assume - only report EXACT quotes from CUSTOMER lines. Example: 'AI customer broke character: said [exact quote from transcript] - AI error'. If unsure, say 'None detected'.>"
     }},
     "overall_score": <Calculate using SALES weights:
     - Accuracy: {sales_weights['accuracy']}%
@@ -7577,13 +7634,14 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(102, 126, 234)
     pdf.cell(0, 8, clean(f"Trainee: {trainee_name}"), ln=True, align="C")
     
+    # Mode (Amateur/Pro)
+    mode = session.get("mode", "Amateur")
     pdf.set_font(font_name, "", 10)
     pdf.set_text_color(120, 120, 120)
-    pdf.cell(0, 6, clean(personality.get('name', 'Unknown')), ln=True, align="C")
     
     created_at = session.get('created_at', '')
     date_str = created_at[:10] if created_at else 'Unknown'
-    pdf.cell(0, 6, f"Session: {session_id} | Duration: {duration//60}m {duration%60}s | Date: {date_str}", ln=True, align="C")
+    pdf.cell(0, 6, f"Mode: {mode} | Duration: {duration//60}m {duration%60}s | Date: {date_str}", ln=True, align="C")
     pdf.ln(8)
     
     # Overall Score with validation
@@ -7774,9 +7832,8 @@ def generate_pdf_report(session_id):
         pdf.set_font(font_name, "", 9)
         pdf.set_text_color(80, 80, 80)
         pdf.multi_cell(effective_width, 4, f"  {clean(ai_error)}")
-        pdf.ln(2)
     
-    pdf.ln(3)
+    # Minimal gap before next section
     
     # ==================== PAGE 2: CUSTOMER ANALYSIS ====================
     pdf.add_page()
@@ -7831,24 +7888,34 @@ def generate_pdf_report(session_id):
     pdf.set_text_color(80, 80, 80)
     
     discovered = grading.get("discovered", {})
-    pdf.multi_cell(effective_width, 5, f"Purpose: {clean(discovered.get('purpose', 'Unknown'))}")
-    pdf.multi_cell(effective_width, 5, f"Budget: {clean(discovered.get('budget', 'Unknown'))}")
-    pdf.multi_cell(effective_width, 5, f"Timeline: {clean(discovered.get('timeline', 'Unknown'))}")
+    
+    # Helper function for labeled multi-line fields
+    def print_labeled_field(label, value):
+        """Print a label: value pair that wraps properly for long text"""
+        text = f"{label}: {clean(value)}"
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(effective_width, 5, text)
+    
+    print_labeled_field("Purpose", discovered.get('purpose', 'Unknown'))
+    print_labeled_field("Budget", discovered.get('budget', 'Unknown'))
+    print_labeled_field("Timeline", discovered.get('timeline', 'Unknown'))
+    
     # Handle preferences - could be dict or string
     prefs = discovered.get('preferences', 'Unknown')
     if isinstance(prefs, dict):
         prefs_str = ", ".join([f"{k}: {v}" for k, v in prefs.items() if v])
     else:
         prefs_str = str(prefs)
-    pdf.multi_cell(effective_width, 5, f"Preferences: {clean(prefs_str)}")
-    pdf.ln(8)
+    print_labeled_field("Preferences", prefs_str if prefs_str else 'Unknown')
+    
+    pdf.ln(5)
     
     # ==================== REQUIREMENTS VS RESPONSE ====================
     
     pdf.set_font(font_name, "B", 14)
     pdf.set_text_color(153, 51, 153)
     pdf.cell(0, 8, "CUSTOMER REQUIREMENTS VS AGENT RESPONSE", ln=True, align="C")
-    pdf.ln(3)
+    pdf.ln(2)
     
     customer_reqs = grading.get("customer_requirements", {})
     agent_resp = grading.get("agent_response", {})
@@ -7967,7 +8034,7 @@ def generate_pdf_report(session_id):
         pdf.set_font(font_name, "", 10)
         pdf.set_text_color(39, 174, 96)
         pdf.cell(0, 6, "No critical requirement mismatches found!", ln=True)
-        pdf.ln(5)
+        pdf.ln(2)
     
     # Critical Errors
     critical_errors = grading.get("critical_errors", [])
@@ -8218,6 +8285,47 @@ def get_admin_sessions():
             "success": True,
             "sessions": session_list,
             "total": len(session_list)
+        })
+        
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+
+@app.route("/api/admin/sessions/<session_id>", methods=["DELETE"])
+def delete_session(session_id):
+    """Delete a session - ADMIN ONLY"""
+    try:
+        # Check for admin authorization
+        admin_hash = request.args.get('admin_hash', '').strip()
+        if admin_hash != ADMIN_HASH:
+            return jsonify({"success": False, "error": "Unauthorized. Admin access required."}), 403
+        
+        # Check if session exists
+        if session_id not in sessions:
+            loaded_session = load_session(session_id)
+            if not loaded_session:
+                return jsonify({"success": False, "error": "Session not found"}), 404
+        
+        # Delete session from memory
+        if session_id in sessions:
+            del sessions[session_id]
+        
+        # Delete session file from disk
+        session_file = sessions_dir / f"{session_id}.pkl"
+        if session_file.exists():
+            session_file.unlink()
+        
+        # Delete PDF report if exists
+        report_file = reports_dir / f"{session_id}.pdf"
+        if report_file.exists():
+            report_file.unlink()
+        
+        return jsonify({
+            "success": True,
+            "message": f"Session {session_id} deleted successfully"
         })
         
     except Exception as e:
