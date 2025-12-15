@@ -7995,13 +7995,21 @@ def generate_pdf_report(session_id):
     print_labeled_field("Budget", discovered.get('budget', 'Unknown'))
     print_labeled_field("Timeline", discovered.get('timeline', 'Unknown'))
     
-    # Handle preferences - could be dict or string
-    prefs = discovered.get('preferences', 'Unknown')
+    # Handle preferences - filter out redundant info already shown above
+    prefs = discovered.get('preferences', {})
     if isinstance(prefs, dict):
-        prefs_str = ", ".join([f"{k}: {v}" for k, v in prefs.items() if v])
-    else:
-        prefs_str = str(prefs)
-    print_labeled_field("Preferences", prefs_str if prefs_str else 'Unknown')
+        # Exclude keys that are already displayed above
+        redundant_keys = {'purpose', 'budget', 'timeline', 'budget_statement'}
+        filtered_prefs = {k: v for k, v in prefs.items() if k not in redundant_keys and v}
+        
+        if filtered_prefs:
+            # Print each preference on its own line for readability
+            for key, value in filtered_prefs.items():
+                # Format key nicely (snake_case to Title Case)
+                formatted_key = key.replace('_', ' ').title()
+                print_labeled_field(formatted_key, value)
+    elif prefs and str(prefs).strip() and str(prefs) != 'Unknown':
+        print_labeled_field("Preferences", str(prefs))
     
     pdf.ln(3)
     
