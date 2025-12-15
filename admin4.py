@@ -7205,7 +7205,11 @@ Score each category 0-100 based STRICTLY on the facts above:
 2. **Need Discovery (0-100)**:
    - Questions asked: {len(facts.get('questions_agent_asked', []))} 
    - Score: 100 if 5+ questions, 80 if 4, 60 if 3, 40 if 2, 20 if 1, 0 if 0
+"""
 
+                # Only include budget and buying readiness criteria for SALES sessions
+                if not is_astro_session:
+                    scoring_prompt += f"""
 3. **Budget Qualification (0-100)**:
    - Budget from facts: {facts.get('customer_requirements', {}).get('budget_statement', 'NOT REVEALED')}
    - Price inquiries: {facts.get('customer_requirements', {}).get('price_inquiries', [])}
@@ -7221,39 +7225,52 @@ Score each category 0-100 based STRICTLY on the facts above:
    - Value building: {facts.get('agent_buying_readiness_actions', {}).get('value_building', [])}
    - Score: 80-100 if agent asked timeline + built urgency + created value, 60-80 if asked timeline + some value building, 40-60 if only asked basic qualifying questions, 0-30 if agent didn't assess buying readiness at all
    - NOTE: Score AGENT's actions, not customer's interest. Even if customer declined, agent can score high for proper qualification.
+"""
 
-5. **Accuracy (0-100)**:
+                scoring_prompt += f"""
+{5 if not is_astro_session else 3}. **Accuracy (0-100)**:
    - Customer wanted: {facts.get('customer_requirements', {}).get('stone_requested', 'NOT MENTIONED')}
    - Agent suggested: {facts.get('agent_recommendations', {}).get('stone_suggested', 'NOT MENTIONED')}
    - Unanswered questions: {len([q for q in facts.get('customer_questions', []) if q.get('agent_answer') == 'NOT ANSWERED'])}
    - Score: Start 100, deduct 30 per mismatch, 20 per unanswered
 
-6. **Objection Handling (0-100)**:
+{6 if not is_astro_session else 4}. **Objection Handling (0-100)**:
    - Customer objections/concerns: Count from customer_questions and price_inquiries
    - Did agent address objections professionally?
    - Score: 100 if all objections handled well, 80 if most handled, 60 if some handled, 40 if poorly handled, 0 if ignored or got defensive
    - REASON FOR SCORE: Always explain which objections were handled well/poorly (e.g., "Handled pricing concerns well by explaining value, but didn't address authenticity doubts adequately")
 
-7. **Professionalism (0-100)**:
+{7 if not is_astro_session else 5}. **Professionalism (0-100)**:
    - Red flags: {facts.get('red_flags', {}).get('rude_language', [])}
    - Customer broke character: {facts.get('red_flags', {}).get('customer_broke_character', [])}
    - Score: 0 if agent said "I don't care", 20 if agent was rude, 60 if unprofessional, 90 if professional
    - NOTE: If customer broke character (said "We offer", "How can I help" etc), DO NOT deduct from agent's score - this is AI behavior error, not agent's fault. Flag it separately in scoring_reasons.customer_broke_character
 
-8. **Call Closing (0-100)**:
+{8 if not is_astro_session else 6}. **Call Closing (0-100)**:
    - Evaluate HOW the agent ended the call based on transcript
    - Did agent summarize what was discussed?
    - Did agent set clear next steps (e.g., "I'll send options", "Let me share certificates")?
    - Did agent end professionally (e.g., "Thank you for your time")?
    - Did agent leave door open for follow-up?
    - Score: 0-20 if call ended abruptly with no closure, 30-50 if ended without next steps, 60-80 if decent closing, 80-100 if professional with clear next steps
+"""
 
-Return JSON with scores (most reps score 40-60, only excellent score 70+):
-
-⚠️ CRITICAL: The "scoring_reasons" field is MANDATORY. You MUST provide clear explanations for WHY each score was given. These will be shown to the user in the report. Never leave scoring_reasons empty or say "No explanation provided".
-
-{{
-    "scores": {{
+                # Build the JSON structure based on session type
+                if is_astro_session:
+                    json_structure = """
+{
+    "scores": {
+        "opening": <0-100>,
+        "need_discovery": <0-100>,
+        "accuracy_knowledge": <0-100>,
+        "objection_handling": <0-100>,
+        "professionalism": <0-100>,
+        "closing_handoff": <0-100>
+    },"""
+                else:
+                    json_structure = """
+{
+    "scores": {
         "opening": <0-100>,
         "need_discovery": <0-100>,
         "budget_qualification": <0-100>,
@@ -7262,12 +7279,19 @@ Return JSON with scores (most reps score 40-60, only excellent score 70+):
         "objection_handling": <0-100>,
         "professionalism": <0-100>,
         "closing_handoff": <0-100>
-    }},
+    },"""
+
+                scoring_prompt += f"""
+Return JSON with scores (most reps score 40-60, only excellent score 70+):
+
+⚠️ CRITICAL: The "scoring_reasons" field is MANDATORY. You MUST provide clear explanations for WHY each score was given. These will be shown to the user in the report. Never leave scoring_reasons empty or say "No explanation provided".
+
+{json_structure}
     "scoring_reasons": {{
-        "need_discovery": "<REQUIRED: 'Agent asked Y questions - minimum 5 needed for good score. Explained what was asked and what was missed.'>",
+        "need_discovery": "<REQUIRED: 'Agent asked Y questions - minimum 5 needed for good score. Explained what was asked and what was missed.'>",{'' if is_astro_session else '''
         "buying_readiness": "<REQUIRED: WHY this score - Did agent ask timeline? Build urgency? Create value? Example: 'Agent asked about timeline and created urgency (85)' / 'Agent never assessed timeline (20)'>",
+        "budget_qualification": "<REQUIRED: 'Customer stated budget ₹X-Y (95)' / 'Budget not revealed (20)'>",' '''}
         "objection_handling": "<REQUIRED: WHY this score: which objections handled? Example: 'Handled pricing objection well but ignored authenticity concerns (60)' / 'Addressed all concerns professionally (100)' / 'No objections raised (100)'>",
-        "budget_qualification": "<REQUIRED: 'Customer stated budget ₹X-Y (95)' / 'Budget not revealed (20)' / 'N/A - Astro session'>",
         "call_closing": "<REQUIRED: How did the agent end the call? Did they summarize discussion? Set clear next steps? End professionally? Example: 'Agent ended by offering to send certificates - good next step (75)' / 'Call ended abruptly without closure (20)' / 'Agent summarized needs and set follow-up call (90)'>",
         "ai_behavior_error": "<CRITICAL: ONLY flag if the CUSTOMER (not Sales Rep) literally said phrases like 'We offer', 'Our products', 'How can I help you' IN THE TRANSCRIPT. Check CUSTOMER lines ONLY. If no such phrase exists in any CUSTOMER line, leave this EMPTY or say 'None detected'. Do NOT hallucinate or assume - only report EXACT quotes from CUSTOMER lines. Example: 'AI customer broke character: said [exact quote from transcript] - AI error'. If unsure, say 'None detected'.>"
     }},
