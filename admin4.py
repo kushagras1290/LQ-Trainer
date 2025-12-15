@@ -8359,19 +8359,32 @@ def generate_pdf_report(session_id):
         
         # Check if this line starts a new speaker turn
         if line.startswith("CUSTOMER:") or line.startswith("Customer:"):
-            # Print previous speaker's complete turn
-            if current_speaker:
+            new_speaker = "CUSTOMER"
+            text_content = line.replace("CUSTOMER:", "").replace("Customer:", "").strip()
+            
+            # If speaker changed, print previous speaker's complete turn
+            if current_speaker and current_speaker != new_speaker:
                 print_speaker_turn(current_speaker, current_text)
-            # Start new customer turn
-            current_speaker = "CUSTOMER"
-            current_text = [line.replace("CUSTOMER:", "").replace("Customer:", "").strip()]
+                current_text = []
+            
+            # Add to current speaker's text
+            current_speaker = new_speaker
+            if text_content:
+                current_text.append(text_content)
+                
         elif line.startswith("SALES REP:") or line.startswith("Sales Rep:"):
-            # Print previous speaker's complete turn
-            if current_speaker:
+            new_speaker = "SALES REP"
+            text_content = line.replace("SALES REP:", "").replace("Sales Rep:", "").strip()
+            
+            # If speaker changed, print previous speaker's complete turn
+            if current_speaker and current_speaker != new_speaker:
                 print_speaker_turn(current_speaker, current_text)
-            # Start new sales rep turn
-            current_speaker = "SALES REP"
-            current_text = [line.replace("SALES REP:", "").replace("Sales Rep:", "").strip()]
+                current_text = []
+            
+            # Add to current speaker's text
+            current_speaker = new_speaker
+            if text_content:
+                current_text.append(text_content)
         else:
             # Continuation of current speaker's text
             if current_speaker and line:
