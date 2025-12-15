@@ -7725,26 +7725,46 @@ def generate_pdf_report(session_id):
     pdf.cell(0, 20, f"{int(overall_score)}", ln=True, align="C")
     
     pdf.set_font(font_name, "B", 12)
-    pdf.set_text_color(120, 120, 120)
-    pdf.cell(0, 6, f"Overall Score - Grade: {grade}", ln=True, align="C")
-    pdf.ln(5)
     
     # Lead Status
     lead_status = grading.get("lead_status", "UNQUALIFIED")
     is_astro_session = grading.get("is_astro_session", False)
     
-    pdf.set_font(font_name, "B", 14)
+    # Determine lead status color
     if lead_status == "HOT":
-        pdf.set_text_color(231, 76, 60)
+        status_color = (231, 76, 60)
     elif lead_status == "WARM":
-        pdf.set_text_color(241, 196, 15)
+        status_color = (241, 196, 15)
     elif lead_status == "COLD":
-        pdf.set_text_color(52, 152, 219)
+        status_color = (52, 152, 219)
     elif lead_status == "ASTRO_HANDOFF":
-        pdf.set_text_color(138, 43, 226)  # Purple for astro
+        status_color = (138, 43, 226)  # Purple for astro
     else:
-        pdf.set_text_color(149, 165, 166)
-    pdf.cell(0, 10, f"Lead Status: {lead_status}", ln=True, align="C")
+        status_color = (149, 165, 166)
+    
+    # Combine on one line: "Overall Score - Grade: B- | Lead Status: WARM"
+    grade_text = f"Overall Score - Grade: {grade}  |  "
+    status_text = f"Lead Status: {lead_status}"
+    
+    # Calculate total width and center position
+    pdf.set_text_color(120, 120, 120)
+    grade_width = pdf.get_string_width(grade_text)
+    pdf.set_text_color(*status_color)
+    status_width = pdf.get_string_width(status_text)
+    total_width = grade_width + status_width
+    
+    # Center the combined text
+    x_start = (pdf.w - total_width) / 2
+    pdf.set_x(x_start)
+    
+    # Print grade part in gray
+    pdf.set_text_color(120, 120, 120)
+    pdf.cell(grade_width, 6, grade_text, ln=False)
+    
+    # Print status part in its color
+    pdf.set_text_color(*status_color)
+    pdf.cell(status_width, 6, status_text, ln=True)
+    pdf.ln(5)
     
     # Session Type indicator for astro sessions
     if is_astro_session:
