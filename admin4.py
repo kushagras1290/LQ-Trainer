@@ -8327,25 +8327,59 @@ def generate_pdf_report(session_id):
     transcript = session.get("transcript", "No transcript available")
     transcript = clean(transcript)
     
+    # Parse transcript to group by speaker turns (not by newlines)
     lines = transcript.split('\n')
+    current_speaker = None
+    current_text = []
+    
+    def print_speaker_turn(speaker, text):
+        """Print a complete speaker turn with proper formatting"""
+        if not text:
+            return
+        
+        full_text = ' '.join(text).strip()
+        if not full_text:
+            return
+        
+        if speaker == "CUSTOMER":
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_text_color(102, 126, 234)
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(effective_width, 4, f"CUSTOMER: {full_text}")
+        elif speaker == "SALES REP":
+            pdf.set_font(font_name, "B", 9)
+            pdf.set_text_color(39, 174, 96)
+            pdf.set_x(pdf.l_margin)
+            pdf.multi_cell(effective_width, 4, f"SALES REP: {full_text}")
+    
     for line in lines:
         line = line.strip()
         if not line:
-            pdf.ln(2)
             continue
         
+        # Check if this line starts a new speaker turn
         if line.startswith("CUSTOMER:") or line.startswith("Customer:"):
-            pdf.set_font(font_name, "B", 9)
-            pdf.set_text_color(102, 126, 234)
+            # Print previous speaker's complete turn
+            if current_speaker:
+                print_speaker_turn(current_speaker, current_text)
+            # Start new customer turn
+            current_speaker = "CUSTOMER"
+            current_text = [line.replace("CUSTOMER:", "").replace("Customer:", "").strip()]
         elif line.startswith("SALES REP:") or line.startswith("Sales Rep:"):
-            pdf.set_font(font_name, "B", 9)
-            pdf.set_text_color(39, 174, 96)
+            # Print previous speaker's complete turn
+            if current_speaker:
+                print_speaker_turn(current_speaker, current_text)
+            # Start new sales rep turn
+            current_speaker = "SALES REP"
+            current_text = [line.replace("SALES REP:", "").replace("Sales Rep:", "").strip()]
         else:
-            pdf.set_font(font_name, "", 9)
-            pdf.set_text_color(80, 80, 80)
-        
-        pdf.set_x(pdf.l_margin)
-        pdf.multi_cell(effective_width, 4, line)
+            # Continuation of current speaker's text
+            if current_speaker and line:
+                current_text.append(line)
+    
+    # Print the last speaker's turn
+    if current_speaker:
+        print_speaker_turn(current_speaker, current_text)
     
     pdf_path = reports_dir / f"{session_id}.pdf"
     pdf.output(str(pdf_path))
