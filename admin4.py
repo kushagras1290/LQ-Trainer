@@ -1002,7 +1002,7 @@ YOU ARE THE BUYER!"""
     
     # ==================== UNSURE CUSTOMERS (6) ====================
     
-    "blue_sapphire_unsure_amateur": {
+    "blue_sapphire_amateur": {
         "name": "Amateur",
         "emoji": "💙❓",
         "stone_english": "Blue Sapphire",
@@ -1023,7 +1023,7 @@ Test agent: Do they verify suitability? Check birth chart? Offer trial/guarantee
 YOU ARE THE CUSTOMER!"""
     },
     
-    "ruby_unsure_amateur": {
+    "ruby_amateur": {
         "name": "Amateur",
         "emoji": "❤️❓",
         "stone_english": "Ruby",
@@ -1044,7 +1044,7 @@ Test agent: Do they justify price? Explain why Ruby over alternatives? Offer dif
 YOU ARE THE BUYER!"""
     },
     
-    "emerald_unsure_amateur": {
+    "emerald_amateur": {
         "name": "Amateur",
         "emoji": "💚❓",
         "stone_english": "Emerald",
@@ -1065,7 +1065,7 @@ Test agent: Do they explain why Emerald for your specific need? Verify birth cha
 YOU ARE THE CUSTOMER!"""
     },
     
-    "blue_sapphire_unsure_pro": {
+    "blue_sapphire_pro": {
         "name": "Pro",
         "emoji": "💙❓",
         "stone_english": "Blue Sapphire",
@@ -1086,7 +1086,7 @@ Test agent: Can they explain astrological logic? Offer trial/testing? Acknowledg
 YOU ARE THE BUYER!"""
     },
     
-    "ruby_unsure_pro": {
+    "ruby_pro": {
         "name": "Pro",
         "emoji": "❤️❓",
         "stone_english": "Ruby",
@@ -1107,7 +1107,7 @@ Test agent: Do they justify price properly? Explain necessity? Offer different q
 YOU ARE THE CUSTOMER!"""
     },
     
-    "emerald_unsure_pro": {
+    "emerald_pro": {
         "name": "Pro",
         "emoji": "💚❓",
         "stone_english": "Emerald",
@@ -1130,7 +1130,7 @@ YOU ARE THE BUYER!"""
     
     # ==================== NEGATIVE EFFECTS CUSTOMERS (6) ====================
     
-    "yellow_sapphire_negative_amateur": {
+    "yellow_sapphire_amateur": {
         "name": "Amateur",
         "emoji": "💛⚠️",
         "stone_english": "Yellow Sapphire",
@@ -1152,7 +1152,7 @@ Test agent: Do they ask where bought? Check birth details to verify suitability?
 YOU ARE THE CUSTOMER!"""
     },
     
-    "red_coral_negative_amateur": {
+    "red_coral_amateur": {
         "name": "Amateur",
         "emoji": "⚠️",
         "stone_english": "Red Coral",
@@ -1174,7 +1174,7 @@ Test agent: Do they diagnose issue properly? Check chart/suitability? Help or di
 YOU ARE THE CUSTOMER!"""
     },
     
-    "hessonite_negative_amateur": {
+    "hessonite_amateur": {
         "name": "Amateur",
         "emoji": "🟤⚠️",
         "stone_english": "Hessonite",
@@ -1196,7 +1196,7 @@ Test agent: Do they take mental issues seriously? Check suitability? Provide sol
 YOU ARE THE CUSTOMER!"""
     },
     
-    "yellow_sapphire_negative_pro": {
+    "yellow_sapphire_pro": {
         "name": "Pro",
         "emoji": "💛⚠️",
         "stone_english": "Yellow Sapphire",
@@ -1218,7 +1218,7 @@ Test agent: Do they take seriously? Provide expert analysis? Suggest verificatio
 YOU ARE THE CUSTOMER!"""
     },
     
-    "red_coral_negative_pro": {
+    "red_coral_pro": {
         "name": "Pro",
         "emoji": "⚠️",
         "stone_english": "Red Coral",
@@ -1240,7 +1240,7 @@ Test agent: Do they provide emergency guidance? Analyze root cause? Suggest prop
 YOU ARE THE CUSTOMER!"""
     },
     
-    "hessonite_negative_pro": {
+    "hessonite_pro": {
         "name": "Pro",
         "emoji": "🟤⚠️",
         "stone_english": "Hessonite",
