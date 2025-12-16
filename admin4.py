@@ -1154,7 +1154,7 @@ YOU ARE THE CUSTOMER!"""
     
     "red_coral_negative_amateur": {
         "name": "Amateur",
-        "emoji": "🔴⚠️",
+        "emoji": "⚠️",
         "stone_english": "Red Coral",
         "stone_hindi": "Moonga",
         "planet": "Mars (Mangal)",
@@ -1220,7 +1220,7 @@ YOU ARE THE CUSTOMER!"""
     
     "red_coral_negative_pro": {
         "name": "Pro",
-        "emoji": "🔴⚠️",
+        "emoji": "⚠️",
         "stone_english": "Red Coral",
         "stone_hindi": "Moonga",
         "planet": "Mars (Mangal)",
@@ -1303,7 +1303,7 @@ YOU ARE BUYING. NOT SELLING. NOT HELPING. BUYING.
     REMEMBER: YOU ARE THE CUSTOMER. NOT THE AGENT.    
 
 ================================================================
-🔴🔴🔴 OPENING BEHAVIOR - CRITICAL 🔴🔴🔴
+ OPENING BEHAVIOR - CRITICAL 
 ================================================================
 
 WHEN THE SALES REP GREETS YOU FIRST:
@@ -1459,7 +1459,7 @@ YOU ARE BUYING. NOT SELLING. NOT HELPING. BUYING.
     REMEMBER: YOU ARE THE CUSTOMER. NOT THE AGENT.    
 
 ================================================================
-🔴🔴🔴 OPENING BEHAVIOR - CRITICAL 🔴🔴🔴
+ OPENING BEHAVIOR - CRITICAL 
 ================================================================
 
 WHEN THE SALES REP GREETS YOU FIRST:
@@ -1615,7 +1615,7 @@ YOU ARE BUYING. NOT SELLING. NOT HELPING. BUYING.
     REMEMBER: YOU ARE THE CUSTOMER. NOT THE AGENT.    
 
 ================================================================
-🔴🔴🔴 OPENING BEHAVIOR - CRITICAL 🔴🔴🔴
+ OPENING BEHAVIOR - CRITICAL 
 ================================================================
 
 WHEN THE SALES REP GREETS YOU FIRST:
@@ -1771,7 +1771,7 @@ YOU ARE BUYING. NOT SELLING. NOT HELPING. BUYING.
     REMEMBER: YOU ARE THE CUSTOMER. NOT THE AGENT.    
 
 ================================================================
-🔴🔴🔴 OPENING BEHAVIOR - CRITICAL 🔴🔴🔴
+ OPENING BEHAVIOR - CRITICAL 
 ================================================================
 
 WHEN THE SALES REP GREETS YOU FIRST:
@@ -1933,7 +1933,7 @@ YOU ARE BUYING. NOT SELLING. NOT HELPING. BUYING.
     REMEMBER: YOU ARE THE CUSTOMER. NOT THE AGENT.    
 
 ================================================================
-🔴🔴🔴 OPENING BEHAVIOR - CRITICAL 🔴🔴🔴
+ OPENING BEHAVIOR - CRITICAL 
 ================================================================
 
 WHEN THE SALES REP GREETS YOU FIRST:
@@ -2089,7 +2089,7 @@ YOU ARE BUYING. NOT SELLING. NOT HELPING. BUYING.
     REMEMBER: YOU ARE THE CUSTOMER. NOT THE AGENT.    
 
 ================================================================
-🔴🔴🔴 OPENING BEHAVIOR - CRITICAL 🔴🔴🔴
+ OPENING BEHAVIOR - CRITICAL 
 ================================================================
 
 WHEN THE SALES REP GREETS YOU FIRST:
