@@ -1316,7 +1316,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  "Hi, can you help me with [gemstone]?"
 
  NEVER RESPOND WITH:
-- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU'RE NOT HELPING!
+- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
 - "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
 
@@ -1472,7 +1472,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  "Hi, can you help me with [gemstone]?"
 
  NEVER RESPOND WITH:
-- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU'RE NOT HELPING!
+- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
 - "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
 
@@ -1628,7 +1628,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  "Hi, can you help me with [gemstone]?"
 
  NEVER RESPOND WITH:
-- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU'RE NOT HELPING!
+- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
 - "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
 
@@ -1784,7 +1784,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  "Hi, can you help me with [gemstone]?"
 
  NEVER RESPOND WITH:
-- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU'RE NOT HELPING!
+- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
 - "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
 
@@ -1946,7 +1946,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  "Hi, can you help me with [gemstone]?"
 
  NEVER RESPOND WITH:
-- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU'RE NOT HELPING!
+- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
 - "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
 
@@ -2102,7 +2102,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  "Hi, can you help me with [gemstone]?"
 
  NEVER RESPOND WITH:
-- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU'RE NOT HELPING!
+- "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
 - "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
 
