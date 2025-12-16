@@ -33,11 +33,11 @@ app = Flask(__name__)
 ADMIN_HASH = '4937c60064b2f2bc7357f6cb89796d30203e1f26e764d192f5642ce17d55502d'
 
 # MASTER DEVELOPER ACCESS - NEVER CHANGE THIS!
-# Username: developer
-# Password: gempundit_master_2024
+# Username: sinku
+# Password: $inKu_94
 MASTER_DEV_CREDENTIALS = {
-    'username': 'SinKu',
-    'password_hash': '3dba197ce0f7f956bc35563ee09b720b7ae22474754e91c13c08672ebe547a49'  # SHA256('gempundit_master_2024')
+    'username': 'sinku',
+    'password_hash': '3dba197ce0f7f956bc35563ee09b720b7ae22474754e91c13c08672ebe547a49'  # SHA256('$inKu_94')
 }
 
 # User database file
@@ -159,7 +159,7 @@ def get_audit_logs():
         dev_hash = hashlib.sha256(dev_password.encode()).hexdigest()
         
         # Developer key: "gempundit_dev_2024" -> hash it and put here
-        DEVELOPER_KEY_HASH = '3dba197ce0f7f956bc35563ee09b720b7ae22474754e91c13c08672ebe547a49'  # Change this!
+        DEVELOPER_KEY_HASH = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'  # Change this!
         
         if dev_hash != DEVELOPER_KEY_HASH and dev_password != 'gempundit_dev_2024':  # Fallback for initial setup
             return jsonify({"error": "Unauthorized"}), 403
@@ -4945,7 +4945,7 @@ async function loadUsers() {
                             </div>
                         </div>
                         <div style="display:flex; gap:10px;">
-                            ${user.username !== 'developer' ? `
+                            ${user.role !== 'developer' ? `
                                 <button onclick="changeUserPassword('${user.username}')" style="padding:8px 16px; background:#f39c12; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;">🔑 Change Password</button>
                                 <button onclick="deleteUser('${user.username}')" style="padding:8px 16px; background:#e74c3c; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;">🗑️ Delete</button>
                             ` : '<span style="color:#9b59b6; font-weight:600;">🔒 Protected</span>'}
