@@ -3780,9 +3780,33 @@ function loadAdminData() {
         try {
             const data = JSON.parse(saved);
             adminState.disabled = new Set(data.disabled || []);
-            adminState.salesWeights = data.salesWeights || adminState.salesWeights;
-            adminState.astroWeights = data.astroWeights || adminState.astroWeights;
-            return data; // Return the full data for API calls
+            
+            // CRITICAL: Validate and clean weights to prevent old keys from polluting totals
+            const validSalesKeys = ['gemstone', 'caratWeight', 'budget', 'objectionHandling', 'whatsappNumber', 'professionalism', 'opening', 'closing', 'accuracy'];
+            const validAstroKeys = ['gemstone', 'objectionHandling', 'whatsappNumber', 'professionalism', 'opening', 'closing', 'astroDetailing', 'accuracy'];
+            
+            // Clean sales weights - only keep valid keys
+            if (data.salesWeights) {
+                const cleanSalesWeights = {};
+                validSalesKeys.forEach(key => {
+                    cleanSalesWeights[key] = data.salesWeights[key] || adminState.salesWeights[key] || 0;
+                });
+                adminState.salesWeights = cleanSalesWeights;
+            }
+            
+            // Clean astro weights - only keep valid keys
+            if (data.astroWeights) {
+                const cleanAstroWeights = {};
+                validAstroKeys.forEach(key => {
+                    cleanAstroWeights[key] = data.astroWeights[key] || adminState.astroWeights[key] || 0;
+                });
+                adminState.astroWeights = cleanAstroWeights;
+            }
+            
+            return {
+                salesWeights: adminState.salesWeights,
+                astroWeights: adminState.astroWeights
+            };
         } catch(e) {
             console.error('Error loading admin data:', e);
         }
