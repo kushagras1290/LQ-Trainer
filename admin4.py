@@ -44,23 +44,25 @@ sessions = {}
 # LEAD QUALIFICATION TRAINING - NOT SALES TRAINING
 SCORING_WEIGHTS = {
     "sales": {
-        "gemstone": 15,
-        "caratWeight": 15,
+        "gemstone": 10,
+        "caratWeight": 10,
         "budget": 15,
+        "objectionHandling": 10,
+        "whatsappNumber": 10,
+        "professionalism": 10,
+        "opening": 10,
+        "closing": 10,
+        "accuracy": 15
+    },
+    "astro": {
+        "gemstone": 15,
         "objectionHandling": 15,
         "whatsappNumber": 10,
         "professionalism": 10,
         "opening": 10,
-        "closing": 10
-    },
-    "astro": {
-        "gemstone": 20,
-        "objectionHandling": 15,
-        "whatsappNumber": 20,
-        "professionalism": 10,
-        "opening": 10,
         "closing": 10,
-        "astroDetailing": 15
+        "astroDetailing": 15,
+        "accuracy": 15
     }
 }
 reports_dir = Path("/var/data/reports")
@@ -1002,7 +1004,7 @@ YOU ARE THE BUYER!"""
     
     # ==================== UNSURE CUSTOMERS (6) ====================
     
-    "blue_sapphire_amateur": {
+    "blue_sapphire_unsure_amateur": {
         "name": "Amateur",
         "emoji": "💙❓",
         "stone_english": "Blue Sapphire",
@@ -1023,7 +1025,7 @@ Test agent: Do they verify suitability? Check birth chart? Offer trial/guarantee
 YOU ARE THE CUSTOMER!"""
     },
     
-    "ruby_amateur": {
+    "ruby_unsure_amateur": {
         "name": "Amateur",
         "emoji": "❤️❓",
         "stone_english": "Ruby",
@@ -1044,7 +1046,7 @@ Test agent: Do they justify price? Explain why Ruby over alternatives? Offer dif
 YOU ARE THE BUYER!"""
     },
     
-    "emerald_amateur": {
+    "emerald_unsure_amateur": {
         "name": "Amateur",
         "emoji": "💚❓",
         "stone_english": "Emerald",
@@ -1065,7 +1067,7 @@ Test agent: Do they explain why Emerald for your specific need? Verify birth cha
 YOU ARE THE CUSTOMER!"""
     },
     
-    "blue_sapphire_pro": {
+    "blue_sapphire_unsure_pro": {
         "name": "Pro",
         "emoji": "💙❓",
         "stone_english": "Blue Sapphire",
@@ -1086,7 +1088,7 @@ Test agent: Can they explain astrological logic? Offer trial/testing? Acknowledg
 YOU ARE THE BUYER!"""
     },
     
-    "ruby_pro": {
+    "ruby_unsure_pro": {
         "name": "Pro",
         "emoji": "❤️❓",
         "stone_english": "Ruby",
@@ -1107,7 +1109,7 @@ Test agent: Do they justify price properly? Explain necessity? Offer different q
 YOU ARE THE CUSTOMER!"""
     },
     
-    "emerald_pro": {
+    "emerald_unsure_pro": {
         "name": "Pro",
         "emoji": "💚❓",
         "stone_english": "Emerald",
@@ -1130,7 +1132,7 @@ YOU ARE THE BUYER!"""
     
     # ==================== NEGATIVE EFFECTS CUSTOMERS (6) ====================
     
-    "yellow_sapphire_amateur": {
+    "yellow_sapphire_negative_amateur": {
         "name": "Amateur",
         "emoji": "💛⚠️",
         "stone_english": "Yellow Sapphire",
@@ -1152,7 +1154,7 @@ Test agent: Do they ask where bought? Check birth details to verify suitability?
 YOU ARE THE CUSTOMER!"""
     },
     
-    "red_coral_amateur": {
+    "red_coral_negative_amateur": {
         "name": "Amateur",
         "emoji": "⚠️",
         "stone_english": "Red Coral",
@@ -1174,7 +1176,7 @@ Test agent: Do they diagnose issue properly? Check chart/suitability? Help or di
 YOU ARE THE CUSTOMER!"""
     },
     
-    "hessonite_amateur": {
+    "hessonite_negative_amateur": {
         "name": "Amateur",
         "emoji": "🟤⚠️",
         "stone_english": "Hessonite",
@@ -1196,7 +1198,7 @@ Test agent: Do they take mental issues seriously? Check suitability? Provide sol
 YOU ARE THE CUSTOMER!"""
     },
     
-    "yellow_sapphire_pro": {
+    "yellow_sapphire_negative_pro": {
         "name": "Pro",
         "emoji": "💛⚠️",
         "stone_english": "Yellow Sapphire",
@@ -1218,7 +1220,7 @@ Test agent: Do they take seriously? Provide expert analysis? Suggest verificatio
 YOU ARE THE CUSTOMER!"""
     },
     
-    "red_coral_pro": {
+    "red_coral_negative_pro": {
         "name": "Pro",
         "emoji": "⚠️",
         "stone_english": "Red Coral",
@@ -1240,7 +1242,7 @@ Test agent: Do they provide emergency guidance? Analyze root cause? Suggest prop
 YOU ARE THE CUSTOMER!"""
     },
     
-    "hessonite_pro": {
+    "hessonite_negative_pro": {
         "name": "Pro",
         "emoji": "🟤⚠️",
         "stone_english": "Hessonite",
@@ -3749,22 +3751,25 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
 let adminState = {
     disabled: new Set(),
     salesWeights: {
-        accuracy: 25,
-        needDiscovery: 17,
-        budgetQualification: 14,
-        professionalism: 12,
-        objectionHandling: 12,
-        buyingReadiness: 9,
-        closing: 8,
-        opening: 3
+        gemstone: 10,
+        caratWeight: 10,
+        budget: 15,
+        objectionHandling: 10,
+        whatsappNumber: 10,
+        professionalism: 10,
+        opening: 10,
+        closing: 10,
+        accuracy: 15
     },
     astroWeights: {
-        accuracy: 30,
-        needDiscovery: 20,
-        professionalism: 15,
+        gemstone: 15,
         objectionHandling: 15,
-        closing: 15,
-        opening: 5
+        whatsappNumber: 10,
+        professionalism: 10,
+        opening: 10,
+        closing: 10,
+        astroDetailing: 15,
+        accuracy: 15
     }
 };
 
@@ -4220,40 +4225,46 @@ function getActivePersonalities() {
 
 // Load scoring weights
 function loadWeights() {
-    // SALES weights
+    // SALES weights - matching backend keys
     const salesCategories = {
-        accuracy: 'Accuracy & Knowledge',
-        needDiscovery: 'Need Discovery',
-        budgetQualification: 'Budget Qualification',
-        professionalism: 'Professionalism',
+        gemstone: 'Gemstone Identification',
+        caratWeight: 'Carat Weight Discussion',
+        budget: 'Budget Qualification',
         objectionHandling: 'Objection Handling',
-        buyingReadiness: 'Buying Readiness',
+        whatsappNumber: 'WhatsApp Number Collection',
+        professionalism: 'Professionalism',
+        opening: 'Opening',
         closing: 'Call Closing',
-        opening: 'Opening'
+        accuracy: 'Accuracy & Knowledge'
     };
     
-    // ASTRO weights (no budget, no buying)
+    // ASTRO weights - matching backend keys (no carat, no budget)
     const astroCategories = {
-        accuracy: 'Accuracy & Knowledge',
-        needDiscovery: 'Need Discovery (Astro Details)',
-        professionalism: 'Professionalism',
+        gemstone: 'Gemstone Identification',
         objectionHandling: 'Objection Handling',
+        whatsappNumber: 'WhatsApp Number Collection',
+        professionalism: 'Professionalism',
+        opening: 'Opening',
         closing: 'Call Closing',
-        opening: 'Opening'
+        astroDetailing: 'Astrology Detailing',
+        accuracy: 'Accuracy & Knowledge'
     };
     
     // Initialize if not exists
     if (!adminState.salesWeights) {
         adminState.salesWeights = {
-            accuracy: 25, needDiscovery: 17, budgetQualification: 14,
-            professionalism: 12, objectionHandling: 12, buyingReadiness: 9,
-            closing: 8, opening: 3
+            gemstone: 10, caratWeight: 10, budget: 15,
+            objectionHandling: 10, whatsappNumber: 10,
+            professionalism: 10, opening: 10, closing: 10,
+            accuracy: 15
         };
     }
     if (!adminState.astroWeights) {
         adminState.astroWeights = {
-            accuracy: 30, needDiscovery: 20, professionalism: 15,
-            objectionHandling: 15, closing: 15, opening: 5
+            gemstone: 15, objectionHandling: 15,
+            whatsappNumber: 10, professionalism: 10,
+            opening: 10, closing: 10, astroDetailing: 15,
+            accuracy: 15
         };
     }
     
@@ -4386,26 +4397,29 @@ async function saveWeights() {
 }
 // Reset weights to default
 function resetWeights() {
-    const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\n📊 SALES:\n• Accuracy: 25%\n• Need Discovery: 17%\n• Budget: 14%\n• Prof: 12%\n• Objection: 12%\n• Buying: 9%\n• Close: 8%\n• Open: 3%\n\n🔮 ASTRO:\n• Accuracy: 30%\n• Need Discovery: 20%\n• Prof: 15%\n• Objection: 15%\n• Close: 15%\n• Open: 5%');
+    const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\n📊 SALES (Lead Qualifier):\n• Gemstone: 10%\n• Carat: 10%\n• Budget: 15%\n• Objection: 10%\n• WhatsApp: 10%\n• Professional: 10%\n• Opening: 10%\n• Closing: 10%\n• Accuracy: 15%\n\n🔮 ASTRO:\n• Gemstone: 15%\n• Objection: 15%\n• WhatsApp: 10%\n• Professional: 10%\n• Opening: 10%\n• Closing: 10%\n• Astro Detail: 15%\n• Accuracy: 15%');
     
     if (confirm) {
         adminState.salesWeights = {
-            accuracy: 25,
-            needDiscovery: 17,
-            budgetQualification: 14,
-            professionalism: 12,
-            objectionHandling: 12,
-            buyingReadiness: 9,
-            closing: 8,
-            opening: 3
+            gemstone: 10,
+            caratWeight: 10,
+            budget: 15,
+            objectionHandling: 10,
+            whatsappNumber: 10,
+            professionalism: 10,
+            opening: 10,
+            closing: 10,
+            accuracy: 15
         };
         adminState.astroWeights = {
-            accuracy: 30,
-            needDiscovery: 20,
-            professionalism: 15,
+            gemstone: 15,
             objectionHandling: 15,
-            closing: 15,
-            opening: 5
+            whatsappNumber: 10,
+            professionalism: 10,
+            opening: 10,
+            closing: 10,
+            astroDetailing: 15,
+            accuracy: 15
         };
         saveAdminData();
         loadWeights();
@@ -4636,9 +4650,10 @@ def grade_session():
                 else:
                     # Default SALES (LEAD QUALIFICATION) weights
                     sales_weights = {
-                        'gemstone': 15, 'caratWeight': 15, 'budget': 15,
-                        'objectionHandling': 15, 'whatsappNumber': 10,
-                        'professionalism': 10, 'opening': 10, 'closing': 10
+                        'gemstone': 10, 'caratWeight': 10, 'budget': 15,
+                        'objectionHandling': 10, 'whatsappNumber': 10,
+                        'professionalism': 10, 'opening': 10, 'closing': 10,
+                        'accuracy': 15
                     }
                 
                 if astro_weights_json:
@@ -4646,21 +4661,24 @@ def grade_session():
                 else:
                     # Default ASTRO weights
                     astro_weights = {
-                        'gemstone': 20, 'whatsappNumber': 20,
-                        'professionalism': 20, 'objectionHandling': 20,
-                        'opening': 10, 'closing': 10
+                        'gemstone': 15, 'objectionHandling': 15,
+                        'whatsappNumber': 10, 'professionalism': 10,
+                        'opening': 10, 'closing': 10, 'astroDetailing': 15,
+                        'accuracy': 15
                     }
             except json.JSONDecodeError:
                 print("[WARN] Failed to parse admin weights, using defaults")
                 sales_weights = {
-                    'gemstone': 15, 'caratWeight': 15, 'budget': 15,
-                    'objectionHandling': 15, 'whatsappNumber': 10,
-                    'professionalism': 10, 'opening': 10, 'closing': 10
+                    'gemstone': 10, 'caratWeight': 10, 'budget': 15,
+                    'objectionHandling': 10, 'whatsappNumber': 10,
+                    'professionalism': 10, 'opening': 10, 'closing': 10,
+                    'accuracy': 15
                 }
                 astro_weights = {
-                    'gemstone': 20, 'whatsappNumber': 20,
-                    'professionalism': 20, 'objectionHandling': 20,
-                    'opening': 10, 'closing': 10
+                    'gemstone': 15, 'objectionHandling': 15,
+                    'whatsappNumber': 10, 'professionalism': 10,
+                    'opening': 10, 'closing': 10, 'astroDetailing': 15,
+                    'accuracy': 15
                 }
         else:
             data = request.json
@@ -4673,14 +4691,16 @@ def grade_session():
             
             # Default weights for JSON requests (LEAD QUALIFICATION)
             sales_weights = {
-                'gemstone': 15, 'caratWeight': 15, 'budget': 15,
-                'objectionHandling': 15, 'whatsappNumber': 10,
-                'professionalism': 10, 'opening': 10, 'closing': 10
+                'gemstone': 10, 'caratWeight': 10, 'budget': 15,
+                'objectionHandling': 10, 'whatsappNumber': 10,
+                'professionalism': 10, 'opening': 10, 'closing': 10,
+                'accuracy': 15
             }
             astro_weights = {
-                'gemstone': 20, 'whatsappNumber': 20,
-                'professionalism': 20, 'objectionHandling': 20,
-                'opening': 10, 'closing': 10
+                'gemstone': 15, 'objectionHandling': 15,
+                'whatsappNumber': 10, 'professionalism': 10,
+                'opening': 10, 'closing': 10, 'astroDetailing': 15,
+                'accuracy': 15
             }
         
         # Validate inputs
@@ -4968,6 +4988,7 @@ CURRENT SALES (LEAD QUALIFICATION) WEIGHTS:
 - Professionalism: {sales_weights['professionalism']}%
 - Opening: {sales_weights['opening']}%
 - Closing: {sales_weights['closing']}%
+- Accuracy & Knowledge: {sales_weights['accuracy']}%
 
 CURRENT ASTRO WEIGHTS (No carat/budget qualification):
 - Gemstone: {astro_weights['gemstone']}%
@@ -4977,6 +4998,7 @@ CURRENT ASTRO WEIGHTS (No carat/budget qualification):
 - Opening: {astro_weights['opening']}%
 - Closing: {astro_weights['closing']}%
 - Astro Detailing: {astro_weights['astroDetailing']}%
+- Accuracy & Knowledge: {astro_weights['accuracy']}%
 
 BE STRICT:
 - 90-100 = Exceptional (rare)
@@ -5211,7 +5233,9 @@ ORIGINAL TRANSCRIPT (for context only):
 - Professionalism: {active_weights['professionalism']}%
 - Objection Handling: {active_weights['objectionHandling']}%
 - Opening: {active_weights['opening']}%
-- Closing: {active_weights['closing']}%"""
+- Closing: {active_weights['closing']}%
+- Astro Detailing: {active_weights.get('astroDetailing', 15)}%
+- Accuracy & Knowledge: {active_weights.get('accuracy', 15)}%"""
                 else:
                     scoring_prompt += f"""
 - Gemstone: {active_weights['gemstone']}%
@@ -5221,7 +5245,8 @@ ORIGINAL TRANSCRIPT (for context only):
 - WhatsApp Number: {active_weights['whatsappNumber']}%
 - Professionalism: {active_weights['professionalism']}%
 - Opening: {active_weights['opening']}%
-- Closing: {active_weights['closing']}%"""
+- Closing: {active_weights['closing']}%
+- Accuracy & Knowledge: {active_weights.get('accuracy', 15)}%"""
                 
                 scoring_prompt += f"""
 
@@ -5314,7 +5339,8 @@ Score each category 0-100 based STRICTLY on the facts:
         "objection_handling": <0-100>,
         "professionalism": <0-100>,
         "closing": <0-100>,
-        "astro_detailing": <0-100>
+        "astro_detailing": <0-100>,
+        "accuracy": <0-100>
     },
 '''
                     scoring_reasons = '''
@@ -5325,7 +5351,8 @@ Score each category 0-100 based STRICTLY on the facts:
         "objection_handling": "<REQUIRED: why this score>",
         "professionalism": "<REQUIRED: why this score>",
         "closing": "<REQUIRED: why this score>",
-        "astro_detailing": "<REQUIRED: why this score>"
+        "astro_detailing": "<REQUIRED: why this score>",
+        "accuracy": "<REQUIRED: why this score>"
     },
 '''
                 else:
@@ -5336,25 +5363,24 @@ Score each category 0-100 based STRICTLY on the facts:
         "gemstone": <0-100>,
         "carat_weight": <0-100>,
         "budget": <0-100>,
-        "need_discovery": <0-100>,
-        "budget_qualification": <0-100>,
-        "buying_readiness": <0-100>,
-        "accuracy_knowledge": <0-100>,
-        "objection_handling": <0-100>,
         "whatsapp_number": <0-100>,
+        "objection_handling": <0-100>,
         "professionalism": <0-100>,
-        "closing_handoff": <0-100>
+        "closing": <0-100>,
+        "accuracy": <0-100>
     },
 '''
                     scoring_reasons = '''
     "scoring_reasons": {
-        "need_discovery": "<REQUIRED: why this score>",
-        "buying_readiness": "<REQUIRED: why this score>",
-        "budget_qualification": "<REQUIRED: why this score>",
-        "accuracy_knowledge": "<REQUIRED: why this score>",
+        "opening": "<REQUIRED: why this score>",
+        "gemstone": "<REQUIRED: why this score>",
+        "carat_weight": "<REQUIRED: why this score>",
+        "budget": "<REQUIRED: why this score>",
+        "whatsapp_number": "<REQUIRED: why this score>",
         "objection_handling": "<REQUIRED: why this score>",
         "professionalism": "<REQUIRED: why this score>",
-        "closing_handoff": "<REQUIRED: why this score>"
+        "closing": "<REQUIRED: why this score>",
+        "accuracy": "<REQUIRED: why this score>"
     },
 '''
 
@@ -5450,14 +5476,16 @@ Score each category 0-100 based STRICTLY on the facts:
             scores = grading.get("scores", {})
             astro_weights = SCORING_WEIGHTS["astro"]
             
-            # Calculate using only astro-relevant scores
+            # Calculate using only astro-relevant scores with proper key mapping
             recalc_score = (
-                validate_score(scores.get("accuracy_knowledge", 70)) * astro_weights.get('accuracy', 30) / 100 +
-                validate_score(scores.get("need_discovery", 50)) * astro_weights.get('needDiscovery', 20) / 100 +
-                validate_score(scores.get("professionalism", 80)) * astro_weights.get('professionalism', 15) / 100 +
+                validate_score(scores.get("gemstone", 70)) * astro_weights.get('gemstone', 15) / 100 +
                 validate_score(scores.get("objection_handling", 70)) * astro_weights.get('objectionHandling', 15) / 100 +
-                validate_score(scores.get("closing_handoff", 70)) * astro_weights.get('closing', 15) / 100 +
-                validate_score(scores.get("opening", 60)) * astro_weights.get('opening', 5) / 100
+                validate_score(scores.get("whatsapp_number", 70)) * astro_weights.get('whatsappNumber', 10) / 100 +
+                validate_score(scores.get("professionalism", 80)) * astro_weights.get('professionalism', 10) / 100 +
+                validate_score(scores.get("opening", 60)) * astro_weights.get('opening', 10) / 100 +
+                validate_score(scores.get("closing", 70)) * astro_weights.get('closing', 10) / 100 +
+                validate_score(scores.get("astro_detailing", 70)) * astro_weights.get('astroDetailing', 15) / 100 +
+                validate_score(scores.get("accuracy", 70)) * astro_weights.get('accuracy', 15) / 100
             )
             grading["overall_score"] = round(recalc_score)
             overall_score = grading["overall_score"]
@@ -5476,13 +5504,14 @@ Score each category 0-100 based STRICTLY on the facts:
             # Create default scores if missing
             grading["scores"] = {
                 "opening": 0,
-                "need_discovery": 0,
-                "budget_qualification": 0,
-                "buying_readiness": 0,
-                "accuracy_knowledge": 0,
+                "gemstone": 0,
+                "carat_weight": 0,
+                "budget": 0,
+                "whatsapp_number": 0,
                 "objection_handling": 0,
                 "professionalism": 0,
-                "closing_handoff": 0
+                "closing": 0,
+                "accuracy": 0
             }
         
         # Assign grade letter (Toned down - easier grading)
@@ -5859,17 +5888,17 @@ def generate_pdf_report(session_id):
             if budget in ["NOT REVEALED", "N/A", None, ""]:
                 not_qualified_reasons.append("Budget NOT discovered - Agent failed to get customer's budget range")
             
-            if scores_data.get("buying_readiness", 0) < 50:
-                not_qualified_reasons.append(f"Low buying readiness (Score: {int(scores_data.get('buying_readiness', 0))}/100) - Agent didn't create urgency or assess purchase intent")
+            if scores_data.get("budget", 0) < 50:
+                not_qualified_reasons.append(f"Low budget qualification score ({int(scores_data.get('budget', 0))}/100) - Agent didn't properly qualify customer's budget")
         
         if timeline in ["NOT MENTIONED", "N/A", None, ""]:
             not_qualified_reasons.append("Timeline NOT established - Agent didn't ask when customer needs the product")
         
-        if scores_data.get("need_discovery", 0) < 60:
-            not_qualified_reasons.append(f"Weak need discovery (Score: {int(scores_data.get('need_discovery', 0))}/100) - Agent asked too few questions")
+        if scores_data.get("gemstone", 0) < 60:
+            not_qualified_reasons.append(f"Weak gemstone identification (Score: {int(scores_data.get('gemstone', 0))}/100) - Agent didn't properly identify customer's needs")
         
-        if scores_data.get("closing_handoff", 0) < 50:
-            not_qualified_reasons.append(f"Poor call closing (Score: {int(scores_data.get('closing_handoff', 0))}/100) - Agent didn't end call properly with clear next steps")
+        if scores_data.get("closing", 0) < 50:
+            not_qualified_reasons.append(f"Poor call closing (Score: {int(scores_data.get('closing', 0))}/100) - Agent didn't end call properly with clear next steps")
         
         if not not_qualified_reasons:
             not_qualified_reasons.append("Lead showed interest but didn't meet HOT criteria (explicit budget 20K+, needs within 2 weeks, ready to buy today)")
@@ -5899,26 +5928,29 @@ def generate_pdf_report(session_id):
     
     scores = grading.get("scores", {})
     
-    # Different labels based on session type
+    # Different labels based on session type - FIXED TO MATCH AI RESPONSE KEYS
     if is_astro_session:
         labels = {
             "opening": "Opening",
-            "need_discovery": "Need Discovery (Birth Details)", 
-            "accuracy_knowledge": "Accuracy & Knowledge",
+            "gemstone": "Gemstone Identification", 
+            "whatsapp_number": "WhatsApp Collection",
             "objection_handling": "Objection Handling",
             "professionalism": "Professionalism",
-            "closing_handoff": "Call Closing (Handoff)"
+            "closing": "Call Closing (Handoff)",
+            "astro_detailing": "Astrology Detailing",
+            "accuracy": "Accuracy & Knowledge"
         }
     else:
         labels = {
             "opening": "Opening",
-            "need_discovery": "Need Discovery", 
-            "budget_qualification": "Budget Qualification",
-            "buying_readiness": "Buying Readiness",
-            "accuracy_knowledge": "Accuracy & Knowledge",
+            "gemstone": "Gemstone Identification", 
+            "carat_weight": "Carat Weight Discussion",
+            "budget": "Budget Qualification",
+            "whatsapp_number": "WhatsApp Collection",
             "objection_handling": "Objection Handling",
             "professionalism": "Professionalism",
-            "closing_handoff": "Call Closing"
+            "closing": "Call Closing",
+            "accuracy": "Accuracy & Knowledge"
         }
     
     pdf.set_font(font_name, "", 10)
@@ -5951,37 +5983,57 @@ def generate_pdf_report(session_id):
     
     scoring_reasons = grading.get("scoring_reasons", {})
     
-    # Need Discovery Explanation
+    # Opening Explanation
     pdf.set_font(font_name, "B", 10)
     pdf.set_text_color(52, 152, 219)
-    pdf.cell(0, 6, f"Need Discovery ({safe_score(scores.get('need_discovery', 0))}/100):", ln=True)
+    pdf.cell(0, 6, f"Opening ({safe_score(scores.get('opening', 0))}/100):", ln=True)
     pdf.set_font(font_name, "", 9)
     pdf.set_text_color(80, 80, 80)
-    need_reason = clean(scoring_reasons.get('need_discovery', f"Agent asked {len(safe_get(grading, 'facts.questions_agent_asked', []))} questions. Minimum 5 needed for good score."))
-    pdf.multi_cell(effective_width, 4, f"  {need_reason}")
+    opening_reason = clean(scoring_reasons.get('opening', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {opening_reason}")
     pdf.ln(2)
     
-    # Buying Readiness Explanation - Only for non-astro sessions
+    # Gemstone Identification Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Gemstone Identification ({safe_score(scores.get('gemstone', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    gemstone_reason = clean(scoring_reasons.get('gemstone', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {gemstone_reason}")
+    pdf.ln(2)
+    
+    # Carat Weight - Only for non-astro sessions
     if not is_astro_session:
         pdf.set_font(font_name, "B", 10)
         pdf.set_text_color(52, 152, 219)
-        pdf.cell(0, 6, f"Buying Readiness ({safe_score(scores.get('buying_readiness', 0))}/100):", ln=True)
+        pdf.cell(0, 6, f"Carat Weight Discussion ({safe_score(scores.get('carat_weight', 0))}/100):", ln=True)
         pdf.set_font(font_name, "", 9)
         pdf.set_text_color(80, 80, 80)
-        buying_reason = clean(scoring_reasons.get('buying_readiness', 'No explanation provided'))
-        pdf.multi_cell(effective_width, 4, f"  {buying_reason}")
+        carat_reason = clean(scoring_reasons.get('carat_weight', 'No explanation provided'))
+        pdf.multi_cell(effective_width, 4, f"  {carat_reason}")
         pdf.ln(2)
     
     # Budget Qualification Explanation - Only for non-astro sessions
     if not is_astro_session:
         pdf.set_font(font_name, "B", 10)
         pdf.set_text_color(52, 152, 219)
-        pdf.cell(0, 6, f"Budget Qualification ({safe_score(scores.get('budget_qualification', 0))}/100):", ln=True)
+        pdf.cell(0, 6, f"Budget Qualification ({safe_score(scores.get('budget', 0))}/100):", ln=True)
         pdf.set_font(font_name, "", 9)
         pdf.set_text_color(80, 80, 80)
-        budget_reason = clean(scoring_reasons.get('budget_qualification', 'No explanation provided'))
+        budget_reason = clean(scoring_reasons.get('budget', 'No explanation provided'))
         pdf.multi_cell(effective_width, 4, f"  {budget_reason}")
         pdf.ln(2)
+    
+    # WhatsApp Collection Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"WhatsApp Collection ({safe_score(scores.get('whatsapp_number', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    whatsapp_reason = clean(scoring_reasons.get('whatsapp_number', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {whatsapp_reason}")
+    pdf.ln(2)
     
     # Objection Handling Explanation
     pdf.set_font(font_name, "B", 10)
@@ -5993,15 +6045,46 @@ def generate_pdf_report(session_id):
     pdf.multi_cell(effective_width, 4, f"  {objection_reason}")
     pdf.ln(2)
     
+    # Professionalism Explanation
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Professionalism ({safe_score(scores.get('professionalism', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    professionalism_reason = clean(scoring_reasons.get('professionalism', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {professionalism_reason}")
+    pdf.ln(2)
+    
     # Call Closing Explanation
     pdf.set_font(font_name, "B", 10)
     pdf.set_text_color(52, 152, 219)
     closing_label = "Call Closing / Astrologer Handoff" if is_astro_session else "Call Closing"
-    pdf.cell(0, 6, f"{closing_label} ({safe_score(scores.get('closing_handoff', 0))}/100):", ln=True)
+    pdf.cell(0, 6, f"{closing_label} ({safe_score(scores.get('closing', 0))}/100):", ln=True)
     pdf.set_font(font_name, "", 9)
     pdf.set_text_color(80, 80, 80)
-    closing_reason = clean(scoring_reasons.get('call_closing', 'No explanation provided'))
+    closing_reason = clean(scoring_reasons.get('closing', 'No explanation provided'))
     pdf.multi_cell(effective_width, 4, f"  {closing_reason}")
+    pdf.ln(2)
+    
+    # Astrology Detailing - Only for astro sessions
+    if is_astro_session:
+        pdf.set_font(font_name, "B", 10)
+        pdf.set_text_color(52, 152, 219)
+        pdf.cell(0, 6, f"Astrology Detailing ({safe_score(scores.get('astro_detailing', 0))}/100):", ln=True)
+        pdf.set_font(font_name, "", 9)
+        pdf.set_text_color(80, 80, 80)
+        astro_reason = clean(scoring_reasons.get('astro_detailing', 'No explanation provided'))
+        pdf.multi_cell(effective_width, 4, f"  {astro_reason}")
+        pdf.ln(2)
+    
+    # Accuracy & Knowledge - For both types
+    pdf.set_font(font_name, "B", 10)
+    pdf.set_text_color(52, 152, 219)
+    pdf.cell(0, 6, f"Accuracy & Knowledge ({safe_score(scores.get('accuracy', 0))}/100):", ln=True)
+    pdf.set_font(font_name, "", 9)
+    pdf.set_text_color(80, 80, 80)
+    accuracy_reason = clean(scoring_reasons.get('accuracy', 'No explanation provided'))
+    pdf.multi_cell(effective_width, 4, f"  {accuracy_reason}")
     pdf.ln(2)
     
     # AI Behavior Error (if any)
