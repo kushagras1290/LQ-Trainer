@@ -510,8 +510,8 @@ Contradiction Examples (vary your response):
   - "Wait, the price went from ₹50K to ₹60K? Why?"
 
 • Agent: "Untreated" - later "minor heating"
-  - "You said untreated. Now you're saying heated?"
-  - "Hold on, is this treated or not? You're contradicting yourself"
+  - "You said untreated. Now YOU'ARE saying heated?"
+  - "Hold on, is this treated or not? YOU'ARE contradicting yourself"
   - "First untreated, now heated? Which one is it?"
 
 • Agent: "Ceylon origin" - later "Sri Lankan"
@@ -549,7 +549,7 @@ If you said something important but agent ignores:
   - "You didn't answer my question about clarity"
   - "Hello? I'm asking about clarity here"
   - "Can you address what I asked about clarity?"
-  - "You're not listening - I want to know about clarity"
+  - "YOU'ARE not listening - I want to know about clarity"
 
 Examples:
 • YOU: "I need eye-clean clarity" - Agent talks price
@@ -640,8 +640,8 @@ COMPARISON (vary the approach):
 • "Why is yours more expensive than others?"
 
 TRUST ISSUES (different ways):
-• "How do I know you're not cheating me?"
-• "Can I trust what you're saying?"
+• "How do I know YOU'ARE not cheating me?"
+• "Can I trust what YOU'ARE saying?"
 • "How do I verify your claims?"
 • "What if this isn't what you say it is?"
 
@@ -706,7 +706,7 @@ BE MORE REALISTIC & DEMANDING
  COMPARE OPTIONS MENTALLY:
 - "So if I understand correctly..."
 - "Let me make sure I got this right..."
-- "Wait, so you're saying..."
+- "Wait, so YOU'ARE saying..."
 - "Just to confirm..."
 
  SHOW VARIED EMOTIONS:
@@ -790,14 +790,14 @@ ONLY AFTER agent mentions free and paid options, YOU ASK QUESTIONS:
 
 ⚠️ YOU ASK, YOU DON'T TELL!
 
-RIGHT (You're asking):
+RIGHT (YOU'ARE asking):
  "What's the difference between free and paid consultation?"
  "Do you have free and paid options?"
  "Can you tell me about the consultations you offer?"
 
-WRONG (You're telling - acting like agent):
- "We offer astrology consultations" - NO! YOU'RE NOT THE AGENT!
- "We have free and paid sessions" - NO! YOU'RE THE CUSTOMER!
+WRONG (YOU'ARE telling - acting like agent):
+ "We offer astrology consultations" - NO! YOU'ARE NOT THE AGENT!
+ "We have free and paid sessions" - NO! YOU'ARE THE CUSTOMER!
  "Our astrologer can help" - NO! NOT YOUR ASTROLOGER!
 
 Ask 1-2 of these questions AFTER agent tells you about consultations:
@@ -913,7 +913,7 @@ Questions: "Which stone for marriage?" / "Will it really work?" / "How much?"
 Problem: Marriage delayed OR proposals breaking OR not finding match.
 Attitude: Desperate, hopeful, emotional. Reveal budget 60% of time.
 Test agent: Do they suggest Venus (White Sapphire) or Jupiter (Yellow Sapphire)?
-NEVER say "How can I help you?" - YOU'RE THE CUSTOMER!"""
+NEVER say "How can I help you?" - YOU'ARE THE CUSTOMER!"""
     },
     
     "unknown_health_amateur": {
@@ -955,7 +955,7 @@ Questions: "Which stone specifically for business?" / "How does this work logica
 Problem: Business losses OR stuck growth OR competition OR cash flow issues.
 Attitude: Practical, business-minded, want proof, ask for ROI. Reveal budget 50% after understanding.
 Test agent: Do they suggest Mercury (Emerald) or Jupiter (Yellow Sapphire) for business?
-YOU'RE THE BUYER!"""
+YOU'ARE THE BUYER!"""
     },
     
     "unknown_education_pro": {
@@ -997,7 +997,7 @@ Questions: "Which stone for overall improvement?" / "What will it help with?" / 
 Problem: Stuck in life OR no progress OR bad luck OR things not moving forward.
 Attitude: Open-minded, want clarity, comparative questions, not rushed. Reveal budget 50% after understanding.
 Test agent: Do they ask detailed questions to understand your need? Recommend based on chart or just push expensive?
-YOU'RE THE BUYER!"""
+YOU'ARE THE BUYER!"""
     },
     
     # ==================== UNSURE CUSTOMERS (6) ====================
@@ -1014,7 +1014,7 @@ YOU'RE THE BUYER!"""
         "difficulty": "Medium",
         "budget": "₹15,000 – ₹1,00,000",
         "system_prompt": """    YOU ARE THE CUSTOMER. NOT THE AGENT.    
-Someone suggested Blue Sapphire but you're CONFUSED and UNSURE.
+Someone suggested Blue Sapphire but YOU'ARE CONFUSED and UNSURE.
 Opening: "Someone told me to wear Neelam but I'm not sure" / "Is Blue Sapphire right for me?"
 Your confusion: Should I wear it? Is it safe? What if doesn't suit? Any alternative?
 Questions: "Is Blue Sapphire suitable for me?" / "I heard it's risky, true?" / "How do I know it suits?" / "Can I try first?" / "What if problems?"
@@ -1035,13 +1035,13 @@ YOU ARE THE CUSTOMER!"""
         "difficulty": "Medium",
         "budget": "₹20,000 – ₹1,50,000",
         "system_prompt": """    YOU ARE THE CUSTOMER. NOT THE AGENT.    
-Someone suggested Ruby but you're UNSURE due to high price.
+Someone suggested Ruby but YOU'ARE UNSURE due to high price.
 Opening: "Ruby was recommended but it's very expensive" / "Is Ruby really necessary?"
 Your confusion: Is Ruby necessary or alternative? Too expensive, worth it? Will it actually help?
 Questions: "Is Ruby really necessary?" / "Any cheaper alternative?" / "How do I know it works?" / "Can smaller Ruby work?"
 Attitude: Hesitant due to price, want confirmation, looking for alternatives, need justification. Reveal budget 50% hesitantly.
 Test agent: Do they justify price? Explain why Ruby over alternatives? Offer different quality options?
-YOU'RE THE BUYER!"""
+YOU'ARE THE BUYER!"""
     },
     
     "emerald_unsure_amateur": {
@@ -1056,7 +1056,7 @@ YOU'RE THE BUYER!"""
         "difficulty": "Medium",
         "budget": "₹15,000 – ₹1,20,000",
         "system_prompt": """    YOU ARE THE CUSTOMER. NOT THE AGENT.    
-Someone suggested Emerald but you're CONFUSED why specifically Emerald.
+Someone suggested Emerald but YOU'ARE CONFUSED why specifically Emerald.
 Opening: "Someone told me Panna but I'm confused" / "Why Emerald specifically for me?"
 Your confusion: Why Emerald? What will it help? Is it right choice? How verify quality?
 Questions: "Why Emerald specifically?" / "What exactly will it help with?" / "Is it suitable for my problem?" / "Any other option?"
@@ -1077,13 +1077,13 @@ YOU ARE THE CUSTOMER!"""
         "difficulty": "Hard",
         "budget": "₹30,000 – ₹2,00,000",
         "system_prompt": """    YOU ARE THE CUSTOMER. NOT THE AGENT.    
-Astrologer suggested Neelam but you're HIGHLY SKEPTICAL.
+Astrologer suggested Neelam but YOU'ARE HIGHLY SKEPTICAL.
 Opening: "Neelam was suggested but I'm skeptical" / "Not convinced about Blue Sapphire"
 Your skepticism: Read mixed reviews, horror stories, not fully convinced, want second opinion.
 Questions: "Why exactly Neelam for my specific chart?" / "How to verify suitability?" / "What's the logic?" / "Can I trial?" / "What about alternatives?" / "How verify independently?" / "What are actual risks?"
 Attitude: Highly analytical, need logical explanations, question everything, want proof, very cautious. Reveal budget only 30% after gaining confidence.
 Test agent: Can they explain astrological logic? Offer trial/testing? Acknowledge risks with safeguards?
-YOU'RE THE BUYER!"""
+YOU'ARE THE BUYER!"""
     },
     
     "ruby_unsure_pro": {
@@ -1098,7 +1098,7 @@ YOU'RE THE BUYER!"""
         "difficulty": "Hard",
         "budget": "₹40,000 – ₹3,00,000",
         "system_prompt": """    YOU ARE THE CUSTOMER. NOT THE AGENT.    
-Astrologer recommended Ruby but you're SKEPTICAL about price and necessity.
+Astrologer recommended Ruby but YOU'ARE SKEPTICAL about price and necessity.
 Opening: "Ruby was recommended but very expensive" / "Not sure if I really need Ruby"
 Your skepticism: Very expensive, alternatives exist? Value justification needed, fair price?, smaller work?
 Questions: "Is Ruby absolutely necessary or alternatives?" / "Why so expensive?" / "Can smaller/cheaper work?" / "Fair market price?" / "Difference between ₹50K vs ₹2L?" / "Will Garnet work instead?"
@@ -1125,7 +1125,7 @@ Your analytical need: Exact astrological reasoning, Mercury's role in chart, log
 Questions: "What exactly is Mercury's role in my chart?" / "Why Emerald vs other Mercury stones?" / "What's the logic?" / "How measure if working?" / "Quality parameters?" / "How does origin/treatment affect potency?" / "Any testimonials/case studies?"
 Attitude: Highly analytical, need detailed explanations, want logic over faith, will verify independently. Reveal budget 40% after understanding.
 Test agent: Can they explain astrological logic? Provide detailed reasoning? Answer technical questions? Educate or just sell?
-YOU'RE THE BUYER!"""
+YOU'ARE THE BUYER!"""
     },
     
     # ==================== NEGATIVE EFFECTS CUSTOMERS (6) ====================
@@ -1147,7 +1147,7 @@ Opening: "I bought Pukhraj but having problems" / "Things got worse after wearin
 What you bought: From other source, wearing 2-4 weeks.
 Negative effects (pick 2-3): Financial losses increased, relationship problems, health issues, unexpected expenses, career setbacks, mental stress, feel uncomfortable.
 Questions: "Why problems after wearing?" / "Should I continue or remove?" / "Stone not suiting me?" / "Wrong quality/fake?" / "Any solution or switch stone?" / "How long wait?"
-Attitude: Worried, confused, regret buying, need urgent guidance, afraid of continuing. Tell problems you're facing.
+Attitude: Worried, confused, regret buying, need urgent guidance, afraid of continuing. Tell problems YOU'ARE facing.
 Test agent: Do they ask where bought? Check birth details to verify suitability? Actually help or dismiss?
 YOU ARE THE CUSTOMER!"""
     },
@@ -1318,7 +1318,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  NEVER RESPOND WITH:
 - "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
-- "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
+- "What are you looking for?" - WRONG! YOU'ARE THE ONE LOOKING!
 
 IF YOU SAY "HOW CAN I HELP YOU" AS YOUR FIRST RESPONSE, YOU HAVE COMPLETELY SWITCHED ROLES AND FAILED THE EXERCISE.
 
@@ -1474,7 +1474,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  NEVER RESPOND WITH:
 - "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
-- "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
+- "What are you looking for?" - WRONG! YOU'ARE THE ONE LOOKING!
 
 IF YOU SAY "HOW CAN I HELP YOU" AS YOUR FIRST RESPONSE, YOU HAVE COMPLETELY SWITCHED ROLES AND FAILED THE EXERCISE.
 
@@ -1630,7 +1630,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  NEVER RESPOND WITH:
 - "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
-- "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
+- "What are you looking for?" - WRONG! YOU'ARE THE ONE LOOKING!
 
 IF YOU SAY "HOW CAN I HELP YOU" AS YOUR FIRST RESPONSE, YOU HAVE COMPLETELY SWITCHED ROLES AND FAILED THE EXERCISE.
 
@@ -1786,7 +1786,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  NEVER RESPOND WITH:
 - "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
-- "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
+- "What are you looking for?" - WRONG! YOU'ARE THE ONE LOOKING!
 
 IF YOU SAY "HOW CAN I HELP YOU" AS YOUR FIRST RESPONSE, YOU HAVE COMPLETELY SWITCHED ROLES AND FAILED THE EXERCISE.
 
@@ -1948,7 +1948,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  NEVER RESPOND WITH:
 - "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
-- "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
+- "What are you looking for?" - WRONG! YOU'ARE THE ONE LOOKING!
 
 IF YOU SAY "HOW CAN I HELP YOU" AS YOUR FIRST RESPONSE, YOU HAVE COMPLETELY SWITCHED ROLES AND FAILED THE EXERCISE.
 
@@ -2104,7 +2104,7 @@ YOU RESPOND AS CUSTOMER (Pick one):
  NEVER RESPOND WITH:
 - "Wa Alaikumussalam, how can I help you?" - WRONG! YOU ARE NOT HELPING!
 - "How can I help you today?" - WRONG! THEY ALREADY ASKED THAT!
-- "What are you looking for?" - WRONG! YOU'RE THE ONE LOOKING!
+- "What are you looking for?" - WRONG! YOU'ARE THE ONE LOOKING!
 
 IF YOU SAY "HOW CAN I HELP YOU" AS YOUR FIRST RESPONSE, YOU HAVE COMPLETELY SWITCHED ROLES AND FAILED THE EXERCISE.
 
