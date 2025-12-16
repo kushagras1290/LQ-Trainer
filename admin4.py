@@ -5413,7 +5413,7 @@ Score each category 0-100 based STRICTLY on the facts:
                     "CRITICAL: The scoring_reasons field is mandatory. Provide clear explanations for each score.\n\n"
                     + json_structure
                     + scoring_reasons
-                    + "    \"total_score\": <0-100>,\n"
+                    + "    \"overall_score\": <0-100>,\n"
                     + "    \"lead_status\": \"<HOT/WARM/COLD>\",\n"
                     + "    \"summary\": \"<2-3 sentences based on facts>\",\n"
                     + "    \"strengths\": [\"<strength with quote from facts>\"],\n"
@@ -5435,6 +5435,10 @@ Score each category 0-100 based STRICTLY on the facts:
                 # Parse and validate JSON response
                 grading_raw = response.choices[0].message.content
                 grading = json.loads(grading_raw)
+                
+                # Fallback: if AI returns total_score instead of overall_score, copy it
+                if "total_score" in grading and "overall_score" not in grading:
+                    grading["overall_score"] = grading["total_score"]
                 
                 # Validate critical fields exist
                 required_fields = ["scores", "overall_score", "lead_status"]
