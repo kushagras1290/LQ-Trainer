@@ -159,7 +159,7 @@ def get_audit_logs():
         dev_hash = hashlib.sha256(dev_password.encode()).hexdigest()
         
         # Developer key: "gempundit_dev_2024" -> hash it and put here
-        DEVELOPER_KEY_HASH = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'  # Change this!
+        DEVELOPER_KEY_HASH = '3dba197ce0f7f956bc35563ee09b720b7ae22474754e91c13c08672ebe547a49'  # Change this!
         
         if dev_hash != DEVELOPER_KEY_HASH and dev_password != 'gempundit_dev_2024':  # Fallback for initial setup
             return jsonify({"error": "Unauthorized"}), 403
