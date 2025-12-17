@@ -3972,7 +3972,7 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
                     <option value="manager">Manager</option>
                     <option value="viewer">Viewer</option>
                 </select>
-                <p style="color:#999; font-size:12px; margin-bottom:10px;">💡 Note: Developer role can only be set in code (secret backdoor)</p>
+                <p style="color:#999; font-size:12px; margin-bottom:10px;"> </p>
                 <button onclick="createNewUser()" style="padding:10px 30px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">✅ Create User</button>
             </div>
             
