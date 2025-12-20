@@ -6725,8 +6725,8 @@ def grade_session():
             "Ruby",              # Manikya
             "Emerald",           # Panna
             "Yellow Sapphire",   # Pukhraj
+            "Red Coral",         # Moonga
             "Basra Pearl",       # Moti
-            "Cat's Eye",         # Lehsunia
             "White Sapphire"     # Safed Pukhraj
         ]
         
@@ -6734,7 +6734,7 @@ def grade_session():
         RISKY_STONES = [
             "Blue Sapphire",     # Neelam
             "Hessonite",         # Gomed
-            "Red Coral"          # Moonga
+            "Cat's Eye"          # Lehsunia
         ]
         
         # Unknown stones (customer doesn't know which stone they need)
@@ -6786,7 +6786,7 @@ This is LEAD QUALIFICATION training, NOT closing sales. Agent's job is to:
 
 2. GEMSTONE IDENTIFICATION (0-100) - 15% for SALES / 20% for ASTRO
    
-   ⚠️ SPECIAL RULE FOR SAFE STONES (Ruby, Emerald, Yellow Sapphire, Basra Pearl, Cat's Eye, White Sapphire):
+   ⚠️ SPECIAL RULE FOR SAFE STONES (Ruby, Emerald, Yellow Sapphire, Red Coral, Basra Pearl, White Sapphire):
    For these stones in PRO mode, customer has ALREADY consulted astrologer (100% assumption).
    Agent should NOT waste time asking about astrologer - move to specs/quality discussion.
    Current stone: {stone_name} - {"SAFE (already consulted)" if already_consulted_astrologer else "needs verification"}
@@ -7240,7 +7240,7 @@ Score each category 0-100 based STRICTLY on the facts:
                     stone_name = personality.get("stone_english", "Unknown")
                     
                     # Safe stones where customer has ALREADY consulted astrologer
-                    SAFE_STONES = ["Ruby", "Emerald", "Yellow Sapphire", "Basra Pearl", "Cat's Eye", "White Sapphire"]
+                    SAFE_STONES = ["Ruby", "Emerald", "Yellow Sapphire", "Red Coral", "Basra Pearl", "White Sapphire"]
                     already_consulted = stone_name in SAFE_STONES
                     
                     scoring_prompt += f"""
