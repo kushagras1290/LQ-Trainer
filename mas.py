@@ -6791,23 +6791,59 @@ def grade_session():
             all_segments = user_segments + ai_segments
             all_segments.sort(key=lambda x: x.get('timestamp', 0))
             
-            # CRITICAL FIX: Advanced deduplication for transcripts
-            # Handles both consecutive duplicates AND duplicates with interleaved responses
-            deduped_segments = []
-            sales_rep_history = []  # Track recent sales rep messages
+            # CRITICAL FIX: Group consecutive segments from same speaker
+            # This prevents sentences being split mid-word across speakers
+            grouped_segments = []
+            current_speaker = None
+            current_texts = []
+            current_timestamp = 0
             
             for seg in all_segments:
                 if not seg.get('text', '').strip():
                     continue
                 
-                current_speaker = seg['speaker']
-                current_text = seg['text'].strip()
-                current_timestamp = seg.get('timestamp', 0)
+                speaker = seg['speaker']
+                text = seg['text'].strip()
+                timestamp = seg.get('timestamp', 0)
                 
-                # For SALES REP: Check if this exact text was said recently (within 60 seconds)
+                # If same speaker as previous, accumulate text
+                if speaker == current_speaker:
+                    current_texts.append(text)
+                else:
+                    # Speaker changed - save previous speaker's complete utterance
+                    if current_speaker and current_texts:
+                        grouped_segments.append({
+                            'speaker': current_speaker,
+                            'text': ' '.join(current_texts),
+                            'timestamp': current_timestamp
+                        })
+                    
+                    # Start new speaker's utterance
+                    current_speaker = speaker
+                    current_texts = [text]
+                    current_timestamp = timestamp
+            
+            # Don't forget the last speaker
+            if current_speaker and current_texts:
+                grouped_segments.append({
+                    'speaker': current_speaker,
+                    'text': ' '.join(current_texts),
+                    'timestamp': current_timestamp
+                })
+            
+            # NOW deduplicate using grouped segments
+            deduped_segments = []
+            sales_rep_history = []
+            
+            for seg in grouped_segments:
+                current_speaker = seg['speaker']
+                current_text = seg['text']
+                current_timestamp = seg['timestamp']
+                
+                # For SALES REP: Check if this exact text was said recently
                 if current_speaker == 'SALES REP':
                     is_duplicate = False
-                    for prev_text, prev_timestamp in sales_rep_history[-5:]:  # Check last 5 messages
+                    for prev_text, prev_timestamp in sales_rep_history[-5:]:
                         if current_text == prev_text and (current_timestamp - prev_timestamp) < 60:
                             print(f"[DEBUG] Removing duplicate SALES REP segment: {current_text[:50]}...")
                             is_duplicate = True
@@ -6816,7 +6852,6 @@ def grade_session():
                     if is_duplicate:
                         continue
                     
-                    # Add to history
                     sales_rep_history.append((current_text, current_timestamp))
                 
                 deduped_segments.append(seg)
