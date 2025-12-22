@@ -1503,7 +1503,7 @@ Questions: "Which stone improves concentration?" / "Will it help memory?" / "How
 Attitude: Concerned, want proven solution, ask intelligent questions. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask diagnostic questions about specific issues? Or just push random stone?
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1572,7 +1572,7 @@ Questions: "Which stone for overall improvement?" / "What will it help with?" / 
 Attitude: Open-minded, want clarity, comparative questions, not rushed. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask detailed diagnostic questions to understand your specific needs? Or just push most expensive stone?
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1621,6 +1621,8 @@ When agent suggests astrologer consultation for suitability verification:
 CRITICAL: After 2 exchanges about astrologer, STOP looping! Accept verification or move forward. Don't keep repeating "I was told to wear it" - that's unnatural!
 
 Natural progression: Confusion about suitability → Why verify with astrologer? → Agent explains risks → Accept OR push back once → Accept verification
+
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 YOU ARE THE CUSTOMER!"""
     },
@@ -1979,6 +1981,8 @@ When agent suggests getting second opinion from another astrologer:
 CRITICAL: After 2 exchanges about verification, STOP looping! Accept second opinion or move forward. Don't keep repeating skepticism - that's unnatural!
 
 Natural progression: Skepticism → Why second opinion? → Agent explains risks/verification → Accept OR question logic once → Accept verification
+
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 YOU ARE THE BUYER!"""
     },
@@ -2755,6 +2759,8 @@ CRITICAL: After 2 exchanges, STOP looping! Either accept to remove stone or ask 
 
 Natural progression: Mental complaint → Why remove? → Agent explains Rahu/confusion → Accept OR anxiety once → Accept solution
 
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+
 YOU ARE THE CUSTOMER!"""
     },
     
@@ -3115,6 +3121,8 @@ CRITICAL: After 2 exchanges, STOP looping! Either accept removal + expert analys
 
 Natural progression: Life crisis → Should I remove urgently? → Agent explains Rahu danger + offers expert analysis → Accept OR panic demand once → Accept expert crisis solution
 
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+
 YOU ARE THE CUSTOMER!"""
     },
     
@@ -3473,6 +3481,8 @@ CRITICAL: After 2 exchanges, STOP looping! Either accept to remove stone or ask 
 
 Natural progression: Detachment complaint → Why remove? → Agent explains Ketu/over-detachment → Accept OR express confusion once → Accept solution
 
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+
 YOU ARE THE CUSTOMER!"""
 },
 
@@ -3507,6 +3517,8 @@ When agent suggests immediate removal and chart analysis:
 CRITICAL: After 2 exchanges, STOP looping! Either accept removal + expert analysis or move to grounding remedies. Don't keep describing detachment - that's unnatural in crisis!
 
 Natural progression: Detachment crisis → Should I remove urgently? → Agent explains Ketu danger + offers expert analysis → Accept OR demand grounding once → Accept expert crisis solution
+
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 YOU ARE THE CUSTOMER!"""
 },
