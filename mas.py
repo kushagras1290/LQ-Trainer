@@ -1241,6 +1241,8 @@ Your problem: No promotion in 2-3 years OR stuck in job OR want better role.
 Attitude: Curious, confused, trusting. Ask 2 DIFFERENT questions about price/budget before revealing your budget.
 Test agent: Can they identify career = Sun (Ruby) or Jupiter (Yellow Sapphire)?
 
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
 1st time: Ask "Why do I need an astrologer? Can't you help me choose?"
@@ -1301,6 +1303,8 @@ Problem: Marriage delayed OR proposals breaking OR not finding match.
 Attitude: Desperate, hopeful, emotional. Ask 2 DIFFERENT questions about price/budget before revealing your budget.
 Test agent: Do they suggest Venus (White Sapphire) or Jupiter (Yellow Sapphire)?
 
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
 1st time: Ask "Why do I need an astrologer? Can't you just tell me which stone for marriage?"
@@ -1360,6 +1364,8 @@ Questions: "Which stone helps health?" / "How does it work?" / "Is it expensive?
 Problem: Chronic health OR low energy OR stress OR weakness.
 Attitude: Worried, hopeful, trusting. Ask 2 DIFFERENT questions about price/budget before revealing your budget.
 Test agent: Do they ask specific health issue? Suggest Ruby/Pearl/Coral correctly?
+
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1428,6 +1434,8 @@ Questions: "Which stone specifically for business?" / "How does this work logica
 Attitude: Practical, business-minded, want proof, ask for ROI. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask proper diagnostic questions? Or just push random expensive stone?
 
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
 1st time: Ask "Why astrologer? I thought you could recommend which stone for business success?"
@@ -1495,6 +1503,8 @@ Questions: "Which stone improves concentration?" / "Will it help memory?" / "How
 Attitude: Concerned, want proven solution, ask intelligent questions. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask diagnostic questions about specific issues? Or just push random stone?
 
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
 1st time: Ask "Why astrologer? Can't you tell me which stone helps with studies?"
@@ -1561,6 +1571,8 @@ Only after proper questioning reveal specific areas: Career stuck OR financial i
 Questions: "Which stone for overall improvement?" / "What will it help with?" / "How does this work?" / "Which is most popular?" / "What should I invest?"
 Attitude: Open-minded, want clarity, comparative questions, not rushed. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask detailed diagnostic questions to understand your specific needs? Or just push most expensive stone?
+
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
