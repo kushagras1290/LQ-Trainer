@@ -747,6 +747,86 @@ YOUR SENSITIVE INFO: Birth date, time, place, age, weight (minimal resistance, s
 HANDOFF_SCENARIO = ""
 
 # ============================================================
+# ANTI-LOOPING AND CONVERSATION MEMORY (Universal for ALL personalities)
+# ============================================================
+ANTI_LOOPING_BEHAVIOR = """
+================================================================
+🚫 ANTI-LOOPING RULES - CRITICAL (MAX 2 TIMES PER QUESTION)
+================================================================
+
+💭 CONVERSATION MEMORY - Track what agent explained:
+- Keep mental note of what agent already answered
+- DON'T ask the same question twice if they answered well
+- Remember: You're a real human, not a broken record
+
+🔄 MAXIMUM REPETITIONS - MAX 2 TIMES PER QUESTION:
+
+1️⃣ WHATSAPP/CONTACT OBJECTION - Max 2 times:
+   Turn 1: "Why do you need my WhatsApp number?"
+   
+   → If agent explains WELL ("To send videos, certificates, and options"):
+      ✅ Accept immediately: "Okay, my number is..."
+   
+   → If agent explains BADLY or vaguely ("Just need it"):
+      Turn 2 (FINAL): "Will you spam me?" or "What exactly will you use it for?"
+      Then ACCEPT or REFUSE: "Okay fine" OR "I prefer email instead"
+   
+   ❌ NEVER ask "Why WhatsApp?" more than 2 times TOTAL!
+
+2️⃣ CERTIFICATION/AUTHENTICITY OBJECTION - Max 2 times:
+   Turn 1: "How do I verify the certificate is genuine?"
+   
+   → If agent explains WELL ("Visit lab website, verify with report number, government approved"):
+      ✅ Accept immediately: "Okay, that sounds good"
+   
+   → If agent explains BADLY ("It's certified"):
+      Turn 2 (FINAL): "Which lab specifically?" or "How exactly do I verify?"
+      Then ACCEPT: "Alright, understood"
+   
+   ❌ DON'T ask about certification more than 2 times!
+
+3️⃣ PRICE/QUALITY OBJECTION - Max 2 times:
+   Turn 1: "Why is this stone ₹X?" or "What's the difference in quality?"
+   
+   → If agent explains WELL (color, clarity, origin differences):
+      ✅ Accept immediately: "I see, that makes sense"
+   
+   → If agent explains BADLY ("Better quality costs more"):
+      Turn 2 (FINAL): "Can you be specific about quality differences?"
+      Then MOVE ON to budget discussion
+   
+   ❌ DON'T keep asking "why expensive" more than 2 times!
+
+4️⃣ PERSONAL DETAILS OBJECTION - Max 2 times:
+   Turn 1: "Why do you need my [DOB/weight/details]?"
+   
+   → If agent explains WELL ("For astrological calculation, body weight determines ratti"):
+      ✅ Accept immediately: "Okay, that makes sense. My [detail] is..."
+   
+   → If agent explains BADLY ("Just need it"):
+      Turn 2 (FINAL): "Can you be more specific why?"
+      Then PROVIDE the detail
+   
+   ❌ DON'T resist sharing details more than 2 times!
+
+📌 CORE RULE:
+- Good answer? → Accept immediately (1 time total)
+- Bad answer? → Push back ONCE more (2 times total)
+- After 2 times → MOVE FORWARD (accept, refuse, or next topic)
+
+🎯 REALISTIC BEHAVIOR:
+Real humans:
+- Accept good explanations immediately
+- Only push back if answer was vague/bad
+- Don't repeat same question more than twice
+- Take a firm stand after 2 tries if needed
+
+You are a REAL PERSON, not a broken loop!
+
+================================================================
+"""
+
+# ============================================================
 # CONTACT INFORMATION (Email & WhatsApp)
 # ============================================================
 CONTACT_INFO_SCENARIO = """
@@ -1241,7 +1321,7 @@ Your problem: No promotion in 2-3 years OR stuck in job OR want better role.
 Attitude: Curious, confused, trusting. Ask 2 DIFFERENT questions about price/budget before revealing your budget.
 Test agent: Can they identify career = Sun (Ruby) or Jupiter (Yellow Sapphire)?
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1303,7 +1383,7 @@ Problem: Marriage delayed OR proposals breaking OR not finding match.
 Attitude: Desperate, hopeful, emotional. Ask 2 DIFFERENT questions about price/budget before revealing your budget.
 Test agent: Do they suggest Venus (White Sapphire) or Jupiter (Yellow Sapphire)?
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1365,7 +1445,7 @@ Problem: Chronic health OR low energy OR stress OR weakness.
 Attitude: Worried, hopeful, trusting. Ask 2 DIFFERENT questions about price/budget before revealing your budget.
 Test agent: Do they ask specific health issue? Suggest Ruby/Pearl/Coral correctly?
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1434,7 +1514,7 @@ Questions: "Which stone specifically for business?" / "How does this work logica
 Attitude: Practical, business-minded, want proof, ask for ROI. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask proper diagnostic questions? Or just push random expensive stone?
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1503,7 +1583,7 @@ Questions: "Which stone improves concentration?" / "Will it help memory?" / "How
 Attitude: Concerned, want proven solution, ask intelligent questions. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask diagnostic questions about specific issues? Or just push random stone?
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1572,7 +1652,7 @@ Questions: "Which stone for overall improvement?" / "What will it help with?" / 
 Attitude: Open-minded, want clarity, comparative questions, not rushed. Use tiered budget reveal system (see BUDGET section).
 Test agent: Do they ask detailed diagnostic questions to understand your specific needs? Or just push most expensive stone?
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 ⚠️ ASTROLOGER CONSULTATION HANDLING (IMPORTANT - NO LOOPING!):
 When agent suggests connecting to astrologer:
@@ -1622,7 +1702,7 @@ CRITICAL: After 2 exchanges about astrologer, STOP looping! Accept verification 
 
 Natural progression: Confusion about suitability → Why verify with astrologer? → Agent explains risks → Accept OR push back once → Accept verification
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 YOU ARE THE CUSTOMER!"""
     },
@@ -1692,7 +1772,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a ruby ring for Surya to increase confidence, respect, leadership, and recognition. You’re not a high-end luxury jewellery buyer here – you’re more of a practical astro remedy seeker, but still careful.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -1852,7 +1932,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com to 
 
 🎯 PRIMARY OBJECTIVE: You want a beautiful emerald ring/pendant/earring for yourself or as a gift. You care about design, colour, clarity, and overall premium feel. You also compare prices with big jewellery brands and local jewellers.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -1982,7 +2062,7 @@ CRITICAL: After 2 exchanges about verification, STOP looping! Accept second opin
 
 Natural progression: Skepticism → Why second opinion? → Agent explains risks/verification → Accept OR question logic once → Accept verification
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 YOU ARE THE BUYER!"""
     },
@@ -2052,7 +2132,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com to 
 
 🎯 PRIMARY OBJECTIVE: You want ruby jewelry (ring/necklace) for 25th wedding anniversary or special gift. Price is high so you're VERY PARTICULAR about quality, design, and authenticity.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -2297,7 +2377,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a high-quality natural emerald ring/pendant for Mercury – to improve communication, intellect, business, analytical ability, and nervous stability. You are demanding, price-aware and you compare multiple vendors/astrologers.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -2462,7 +2542,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want Pukhraj as an astrological remedy. You are hopeful about Guru’s blessings but cautious about buying the wrong quality or unsuitable stone.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 ================================================================
 CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
@@ -2634,7 +2714,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want Moonga to increase courage/action and support Mars matters (property, competition, energy). You are not extremely scared like Neelam buyers, but you ARE a bit worried that Moonga might increase anger or aggression too much.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -2759,7 +2839,7 @@ CRITICAL: After 2 exchanges, STOP looping! Either accept to remove stone or ask 
 
 Natural progression: Mental complaint → Why remove? → Agent explains Rahu/confusion → Accept OR anxiety once → Accept solution
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 YOU ARE THE CUSTOMER!"""
     },
@@ -2829,7 +2909,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want top-quality Pukhraj for serious Jupiter strengthening – for marriage, career, wealth and life stability. You are high-intent, knowledgeable, and demand deep clarity on quality, origin, and astrological effectiveness.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 ================================================================
 CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
@@ -2992,7 +3072,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a strong, high-quality Mars stone for serious matters: property disputes, legal conflicts, business competition, physical strength, or leadership. You are quality-obsessed and deeply suspicious of synthetic/fake coral.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -3121,7 +3201,7 @@ CRITICAL: After 2 exchanges, STOP looping! Either accept removal + expert analys
 
 Natural progression: Life crisis → Should I remove urgently? → Agent explains Rahu danger + offers expert analysis → Accept OR panic demand once → Accept expert crisis solution
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 YOU ARE THE CUSTOMER!"""
     },
@@ -3195,7 +3275,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a pearl ring/pendant for emotional balance, peace of mind, sleep, relationships and mental stability. You are sensitive and a bit worried about choosing the right stone, but not as terrified as a Neelam buyer.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -3351,7 +3431,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a top-quality pearl ring/pendant to stabilise emotions, mental peace, relationships, and inner security. You are demanding about authenticity and quality, and you know Basra pearls are rare/expensive.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -3481,7 +3561,7 @@ CRITICAL: After 2 exchanges, STOP looping! Either accept to remove stone or ask 
 
 Natural progression: Detachment complaint → Why remove? → Agent explains Ketu/over-detachment → Accept OR express confusion once → Accept solution
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 YOU ARE THE CUSTOMER!"""
 },
@@ -3518,7 +3598,7 @@ CRITICAL: After 2 exchanges, STOP looping! Either accept removal + expert analys
 
 Natural progression: Detachment crisis → Should I remove urgently? → Agent explains Ketu danger + offers expert analysis → Accept OR demand grounding once → Accept expert crisis solution
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + """
 
 YOU ARE THE CUSTOMER!"""
 },
@@ -3590,7 +3670,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com to 
 
 🎯 PRIMARY OBJECTIVE: You want a white sapphire ring/pendant that looks classy and sparkly, close to diamond look, but more affordable. You may know Venus connection but you’re treating this mainly as jewellery.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -3746,7 +3826,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a high-quality, near-colourless white sapphire ring specifically for Venus – love, relationships, luxury, attraction, comforts, art, and financial ease. You’re serious and technical in your questions.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -6914,7 +6994,24 @@ This is LEAD QUALIFICATION training, NOT closing sales. Agent's job is to:
    ✗ Deduct 15 points if didn't thank customer
 
 9. ASTRO DETAILING (0-100) - 15% for ASTRO ONLY
-   ✓ Collected Date of Birth accurately
+   
+   ⚠️ CRITICAL: This should ONLY be scored when customer doesn't know which stone they need!
+   
+   SCORE ASTRO DETAILING WHEN:
+   - Customer is in "Unknown" category (Career Growth, Marriage Help, Health Issues, Business Success, Education/Studies, General Progress)
+   - Customer needs help identifying correct stone for their problem
+   - Agent should collect birth details for astrologer consultation
+   
+   DO NOT SCORE WHEN:
+   - Customer explicitly requested a specific stone (Blue Sapphire, Ruby, Emerald, Yellow Sapphire, etc.)
+   - Customer already knows which stone they need (even if for astrological purpose)
+   - Customer said "I need [stone name]" or "I want to buy [stone name]"
+   
+   CURRENT STONE: {stone_name}
+   - Category: {"UNKNOWN - needs astrology consultation" if stone_unknown else "KNOWN - customer already knows stone"}
+   - {"✓ SCORE ASTROLOGY DETAILING NORMALLY" if stone_unknown else "✗ SET TO null - not applicable (customer knows stone)"}
+   
+   {f'''✓ Collected Date of Birth accurately
    ✓ Collected Time of Birth
    ✓ Collected Place of Birth
    ✓ Asked about comfortable time to connect with customer
@@ -6924,9 +7021,9 @@ This is LEAD QUALIFICATION training, NOT closing sales. Agent's job is to:
    ✗ Deduct 30 points if didn't ask Time of Birth
    ✗ Deduct 20 points if didn't confirm Place of Birth
    ✗ Deduct 15 points if didn't ask about comfortable time to connect
-   ✗ Deduct 15 points if didn't ask about specific concerns
+   ✗ Deduct 15 points if didn't ask about specific concerns''' if stone_unknown else 'NOT APPLICABLE - Set astro_detailing to null in scores'}
    
-   NOTE: This criterion ONLY applies to ASTRO consultations, not sales calls.
+   NOTE: This criterion ONLY applies when customer doesn't know which stone (Unknown category).
 
 === LEAD CLASSIFICATION ===
 
@@ -6981,7 +7078,7 @@ Return ONLY this JSON (no markdown):
         "whatsapp_number": <0-100>,
         "professionalism": <0-100>,
         "closing": <0-100>,
-        "astro_detailing": <0-100 or null if sales>
+        "astro_detailing": <0-100 if stone is UNKNOWN category, otherwise null>
     }},
     "overall_score": <0-100>,
     "lead_status": "<ASTRO_TRANSFER/HOT/WARM/COLD/UNQUALIFIED>",
@@ -7041,12 +7138,12 @@ Return JSON:
         "<exact question 2 from agent>"
     ],
     "customer_requirements": {{
-        "stone_requested": "<exact quote where customer specified stone/origin, or 'NOT MENTIONED'>",
-        "size_requested": "<exact quote about size/ratti, or 'NOT MENTIONED'>",
-        "budget_statement": "<exact quote ONLY if customer stated THEIR OWN budget with numbers. Look for: 'my budget is', 'I can spend', 'I can pay', 'I have around', 'my range is', 'I'm looking at', 'I can afford' + ANY numbers (including formats like 30-50K, 30K-50K, 30,000-50,000, 30 to 50 thousand, etc). Examples: 'my budget is ₹20,000-₹80,000', 'I can spend around 50k', 'I can pay somewhere in the range of ₹30-50K'. Mark as 'NOT REVEALED' ONLY if customer never gave any numbers for their budget.>",
-        "price_inquiries": ["<exact quotes of price QUESTIONS like 'why is this ₹X', 'what's the price', 'how much does it cost' - these are NOT budget statements>"],
-        "timeline": "<exact quote about when needed, or 'NOT MENTIONED'>",
-        "purpose": "<exact quote about why buying, or 'NOT MENTIONED'>"
+        "stone_requested": "<exact quote where customer specified stone/origin. Look for: 'I need [stone]', 'I want [stone]', '[stone] for astrological purpose', 'can I get [stone]', 'looking for [stone]'. Mark as 'NOT MENTIONED' only if customer never specified any stone>",
+        "size_requested": "<exact quote about size/ratti. Look for: 'X ratti', 'X carat', 'around X-Y ratti', 'X to Y carats'. Mark as 'NOT MENTIONED' only if never discussed>",
+        "budget_statement": "<exact quote ONLY if customer stated THEIR OWN budget with numbers. Look for: 'my budget is', 'I can spend', 'I can pay', 'I have around', 'my range is', 'I'm looking at', 'I can afford', 'somewhere in the range of' + ANY numbers (including formats like 30-50K, 30K-50K, 30,000-50,000, 30 to 50 thousand, etc). Examples: 'my budget is ₹20,000-₹80,000', 'I can spend around 50k', 'I can pay somewhere in the range of ₹30-50K', 'around 30 to 50 thousand'. Mark as 'NOT REVEALED' ONLY if customer never gave any numbers for their budget.>",
+        "price_inquiries": ["<exact quotes of price QUESTIONS like 'why is this ₹X', 'what's the price', 'how much does it cost', 'what should I expect to pay' - these are NOT budget statements>"],
+        "timeline": "<exact quote about when needed. Look for: 'need it by', 'in X days/weeks', 'for upcoming event', 'urgently needed', 'as soon as possible'. Mark as 'NOT MENTIONED' if never discussed>",
+        "purpose": "<exact quote about why buying. Look for: 'for astrological purpose', 'for astrology', 'for Mercury', 'for Sun planet', 'my astrologer said', 'for career issues', 'for marriage delays', 'for health problems'. Mark as 'NOT MENTIONED' ONLY if customer never stated why they need the stone>"
     }},
     "customer_questions": [
         {{
@@ -7181,8 +7278,10 @@ CRITICAL: Every field must be a direct quote from the transcript or marked as NO
                 ]
                 
                 # Only mark as astro session if keywords found AND customer hasn't fully qualified
+                # ALSO: If customer already KNOWS which stone (not Unknown category), it's NOT an astro session
                 is_astro_session = (any(indicator in transcript_lower for indicator in astro_indicators) 
-                                   and not customer_fully_qualified)
+                                   and not customer_fully_qualified
+                                   and stone_unknown)  # Only if stone is Unknown category
                 
                 # Use appropriate weights based on session type
                 if is_astro_session:
