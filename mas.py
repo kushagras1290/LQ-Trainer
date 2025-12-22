@@ -6791,10 +6791,39 @@ def grade_session():
             all_segments = user_segments + ai_segments
             all_segments.sort(key=lambda x: x.get('timestamp', 0))
             
-            transcript_lines = []
+            # CRITICAL FIX: Advanced deduplication for transcripts
+            # Handles both consecutive duplicates AND duplicates with interleaved responses
+            deduped_segments = []
+            sales_rep_history = []  # Track recent sales rep messages
+            
             for seg in all_segments:
-                if seg.get('text', '').strip():
-                    transcript_lines.append(f"{seg['speaker']}: {seg['text']}")
+                if not seg.get('text', '').strip():
+                    continue
+                
+                current_speaker = seg['speaker']
+                current_text = seg['text'].strip()
+                current_timestamp = seg.get('timestamp', 0)
+                
+                # For SALES REP: Check if this exact text was said recently (within 60 seconds)
+                if current_speaker == 'SALES REP':
+                    is_duplicate = False
+                    for prev_text, prev_timestamp in sales_rep_history[-5:]:  # Check last 5 messages
+                        if current_text == prev_text and (current_timestamp - prev_timestamp) < 60:
+                            print(f"[DEBUG] Removing duplicate SALES REP segment: {current_text[:50]}...")
+                            is_duplicate = True
+                            break
+                    
+                    if is_duplicate:
+                        continue
+                    
+                    # Add to history
+                    sales_rep_history.append((current_text, current_timestamp))
+                
+                deduped_segments.append(seg)
+            
+            transcript_lines = []
+            for seg in deduped_segments:
+                transcript_lines.append(f"{seg['speaker']}: {seg['text']}")
             transcript = "\n\n".join(transcript_lines)
         
         # Use fallback if needed
@@ -7528,13 +7557,23 @@ Score each category 0-100 based STRICTLY on the facts:
                 scoring_prompt += (
                     "Return JSON with scores (most reps score 40-60, only excellent score 70+):\n\n"
                     "CRITICAL: The scoring_reasons field is mandatory. Provide clear explanations for each score.\n\n"
+                    "CRITICAL: discovered field - Extract from facts.customer_requirements:\n"
+                    f"- purpose: from facts.customer_requirements.purpose (current value: '{facts.get('customer_requirements', {}).get('purpose', 'Unknown')}')\n"
+                    f"- budget: from facts.customer_requirements.budget_statement (current value: '{facts.get('customer_requirements', {}).get('budget_statement', 'Unknown')}')\n"
+                    f"- timeline: from facts.customer_requirements.timeline (current value: '{facts.get('customer_requirements', {}).get('timeline', 'Unknown')}')\n"
+                    "If fact says 'NOT MENTIONED' or 'NOT REVEALED', set to 'Unknown'. Otherwise use exact text.\n\n"
                     + json_structure
                     + scoring_reasons
                     + "    \"overall_score\": <0-100>,\n"
                     + "    \"lead_status\": \"<HOT/WARM/COLD>\",\n"
                     + "    \"summary\": \"<2-3 sentences based on facts>\",\n"
                     + "    \"strengths\": [\"<strength with quote from facts>\"],\n"
-                    + "    \"improvements\": [\"<improvement with quote from facts>\"]\n"
+                    + "    \"improvements\": [\"<improvement with quote from facts>\"],\n"
+                    + "    \"discovered\": {\n"
+                    + "        \"purpose\": \"<Extract from facts - exact text or 'Unknown'>\",\n"
+                    + "        \"budget\": \"<Extract from facts - exact text or 'Unknown'>\",\n"
+                    + "        \"timeline\": \"<Extract from facts - exact text or 'Unknown'>\"\n"
+                    + "    }\n"
                     + "}\n"
                 )
                 
@@ -7552,6 +7591,40 @@ Score each category 0-100 based STRICTLY on the facts:
                 # Parse and validate JSON response
                 grading_raw = response.choices[0].message.content
                 grading = json.loads(grading_raw)
+                
+                # CRITICAL FIX: Force populate discovered field from facts
+                # AI sometimes fails to extract this properly, so we do it here
+                customer_reqs = facts.get('customer_requirements', {})
+                
+                # Extract purpose
+                purpose_raw = customer_reqs.get('purpose', 'NOT MENTIONED')
+                if purpose_raw and purpose_raw not in ['NOT MENTIONED', 'Unknown', 'N/A', '']:
+                    purpose = purpose_raw
+                else:
+                    purpose = 'Unknown'
+                
+                # Extract budget
+                budget_raw = customer_reqs.get('budget_statement', 'NOT REVEALED')
+                if budget_raw and budget_raw not in ['NOT REVEALED', 'NOT MENTIONED', 'Unknown', 'N/A', '']:
+                    budget = budget_raw
+                else:
+                    budget = 'Unknown'
+                
+                # Extract timeline
+                timeline_raw = customer_reqs.get('timeline', 'NOT MENTIONED')
+                if timeline_raw and timeline_raw not in ['NOT MENTIONED', 'Unknown', 'N/A', '']:
+                    timeline = timeline_raw
+                else:
+                    timeline = 'Unknown'
+                
+                # Force set discovered field
+                grading["discovered"] = {
+                    "purpose": purpose,
+                    "budget": budget,
+                    "timeline": timeline
+                }
+                
+                print(f"[DEBUG] Forced discovered: purpose={purpose}, budget={budget}, timeline={timeline}")
                 
                 # Fallback: if AI returns total_score instead of overall_score, copy it
                 if "total_score" in grading and "overall_score" not in grading:
