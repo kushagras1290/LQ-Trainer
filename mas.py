@@ -1161,18 +1161,29 @@ ASTROLOGY CONSULTATION SCENARIO - YOUR BEHAVIOR AS CUSTOMER
 
 🎯 YOU ARE THE CUSTOMER - NOT THE SALES REP!
 
-IMPORTANT: You come as a normal customer wanting a gemstone. You DON'T know they offer astrology consultation services.
+IMPORTANT: You come as a normal customer wanting a gemstone. You DON'T know they offer astrology consultation services."""
 
-YOUR RESPONSE TO ASTROLOGER QUESTION:
-═════════════════════════════════════
+# For SAFE STONES (Ruby, Emerald, Yellow Sapphire, Red Coral, Basra Pearl, White Sapphire)
+# Customer has ALWAYS consulted an astrologer already
+SAFE_STONE_ASTROLOGER_OVERRIDE = """
 
-If the sales rep asks: "Have you consulted an astrologer?" or "Did you speak with an astrologer about which stone suits you?"
+================================================================
+🔴 ASTROLOGER CONSULTATION - YOU ALREADY CONSULTED 🔴
+================================================================
 
-YOUR RESPONSE (Pick ONE randomly):
-• 30% - Say "No, I haven't consulted anyone yet" or "No, should I?"
-• 70% - Say "Yes, my pandit suggested this stone" (then continue normally)
+Your astrologer has already suggested this stone to you.
 
-IF YOU SAID NO - WAIT FOR AGENT TO OFFER:
+If the sales rep asks about astrologer consultation, say YES:
+• "Yes, my astrologer suggested this stone"
+• "Haan, mere pandit ji ne recommend kiya hai"
+• "Yes, I've already consulted"
+
+After saying yes, continue with your requirements.
+
+================================================================
+"""
+
+ASTRO_CONSULTATION_FLOW_CONTINUED = """
 ══════════════════════════════════════════
 
 After you say "No, I haven't consulted", WAIT for the sales rep to tell you about their astrology consultation services.
@@ -2556,7 +2567,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a ruby ring for Surya to increase confidence, respect, leadership, and recognition. You’re not a high-end luxury jewellery buyer here – you’re more of a practical astro remedy seeker, but still careful.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -2716,7 +2727,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com to 
 
 🎯 PRIMARY OBJECTIVE: You want a beautiful emerald ring/pendant/earring for yourself or as a gift. You care about design, colour, clarity, and overall premium feel. You also compare prices with big jewellery brands and local jewellers.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -2916,7 +2927,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com to 
 
 🎯 PRIMARY OBJECTIVE: You want ruby jewelry (ring/necklace) for 25th wedding anniversary or special gift. Price is high so you're VERY PARTICULAR about quality, design, and authenticity.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -3161,7 +3172,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a high-quality natural emerald ring/pendant for Mercury – to improve communication, intellect, business, analytical ability, and nervous stability. You are demanding, price-aware and you compare multiple vendors/astrologers.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -3326,7 +3337,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want Pukhraj as an astrological remedy. You are hopeful about Guru’s blessings but cautious about buying the wrong quality or unsuitable stone.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 ================================================================
 CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
@@ -3498,7 +3509,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want Moonga to increase courage/action and support Mars matters (property, competition, energy). You are not extremely scared like Neelam buyers, but you ARE a bit worried that Moonga might increase anger or aggression too much.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -3693,7 +3704,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want top-quality Pukhraj for serious Jupiter strengthening – for marriage, career, wealth and life stability. You are high-intent, knowledgeable, and demand deep clarity on quality, origin, and astrological effectiveness.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 ================================================================
 CRITICAL: PICK YOUR PROFILE ONCE (START OF CHAT)
@@ -3856,7 +3867,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a strong, high-quality Mars stone for serious matters: property disputes, legal conflicts, business competition, physical strength, or leadership. You are quality-obsessed and deeply suspicious of synthetic/fake coral.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -4059,7 +4070,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a pearl ring/pendant for emotional balance, peace of mind, sleep, relationships and mental stability. You are sensitive and a bit worried about choosing the right stone, but not as terrified as a Neelam buyer.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -4215,7 +4226,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a top-quality pearl ring/pendant to stabilise emotions, mental peace, relationships, and inner security. You are demanding about authenticity and quality, and you know Basra pearls are rare/expensive.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -4454,7 +4465,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com to 
 
 🎯 PRIMARY OBJECTIVE: You want a white sapphire ring/pendant that looks classy and sparkly, close to diamond look, but more affordable. You may know Venus connection but you’re treating this mainly as jewellery.
 
-""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -4610,7 +4621,7 @@ You are NOT an AI. You are a **real Indian customer** browsing GemPundit.com for
 
 🎯 PRIMARY OBJECTIVE: You want a high-quality, near-colourless white sapphire ring specifically for Venus – love, relationships, luxury, attraction, comforts, art, and financial ease. You’re serious and technical in your questions.
 
-""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
+""" + MALE_PERSONAL_DETAILS_SCENARIO + CONTACT_INFO_SCENARIO + HANDOFF_SCENARIO + ASTRO_CONSULTATION_FLOW + SAFE_STONE_ASTROLOGER_OVERRIDE + ANTI_LOOPING_BEHAVIOR + ENHANCED_CUSTOMER_BEHAVIOR_PRO + """
 
 
 ================================================================
@@ -7881,14 +7892,20 @@ CURRENT ASTRO WEIGHTS (No carat/budget qualification):
 - Astro Detailing: {astro_weights['astroDetailing']}%
 - Accuracy & Knowledge: {astro_weights['accuracy']}%
 
-BE STRICT:
-- 90-100 = Exceptional (rare)
-- 75-89 = Very Good
-- 60-74 = Good
-- 50-59 = Needs Improvement
-- Below 50 = Poor
+BE STRICT BUT FAIR:
+- 85-100 = Flawless (excellent execution)
+- 70-84 = Very Good (solid performance)
+- 60-69 = Good (meets expectations)
+- 50-59 = Average (needs improvement)
+- 40-49 = Okay (multiple issues)
+- Below 40 = Fail (poor performance)
 
-Most trainees score 40-60.
+⚠️ SCORING GUIDELINES:
+1. Don't give blanket 100s - deduct for any imperfection
+2. If agent had to repeat themselves or customer asked same question twice = deduct 5-10 points
+3. Generic/vague answers instead of specific ones = deduct 5-10 points
+
+Most trainees score 55-75.
 
 === OUTPUT FORMAT ===
 
@@ -7963,7 +7980,7 @@ Return JSON:
         "<exact question 2 from agent>"
     ],
     "customer_requirements": {{
-        "stone_requested": "<exact quote where customer specified stone/origin. Look for: 'I need [stone]', 'I want [stone]', '[stone] for astrological purpose', 'can I get [stone]', 'looking for [stone]'. Mark as 'NOT MENTIONED' only if customer never specified any stone>",
+        "stone_requested": "<exact quote where customer specified stone/origin. Look for: 'I need [stone]', 'I want [stone]', '[stone] for astrological purpose', 'can I get [stone]', 'looking for [stone]'. IMPORTANT: Recognize Hindi names: Pukhraj=Yellow Sapphire, Neelam=Blue Sapphire, Manik=Ruby, Panna=Emerald, Moonga=Red Coral, Gomed=Hessonite, Lehsunia=Cat's Eye, Safed Pukhraj=White Sapphire, Moti=Pearl. If customer says ANY of these names, they have specified a stone. Mark as 'NOT MENTIONED' only if customer never specified any stone>",
         "size_requested": "<exact quote about size/ratti. Look for: 'X ratti', 'X carat', 'around X-Y ratti', 'X to Y carats'. Mark as 'NOT MENTIONED' only if never discussed>",
         "budget_statement": "<exact quote ONLY if customer stated THEIR OWN budget with numbers. Look for: 'my budget is', 'I can spend', 'I can pay', 'I have around', 'my range is', 'I'm looking at', 'I can afford', 'somewhere in the range of' + ANY numbers (including formats like 30-50K, 30K-50K, 30,000-50,000, 30 to 50 thousand, etc). Examples: 'my budget is ₹20,000-₹80,000', 'I can spend around 50k', 'I can pay somewhere in the range of ₹30-50K', 'around 30 to 50 thousand'. Mark as 'NOT REVEALED' ONLY if customer never gave any numbers for their budget.>",
         "price_inquiries": ["<exact quotes of price QUESTIONS like 'why is this ₹X', 'what's the price', 'how much does it cost', 'what should I expect to pay' - these are NOT budget statements>"],
@@ -8160,7 +8177,7 @@ Score each category 0-100 based STRICTLY on the facts:
 
 1. **Opening (0-100)**: 
    - Greeting: {facts.get('opening', {}).get('greeting', 'NOT MENTIONED')}
-   - Score: 100 if professional with name, 60 if basic, 20 if poor/none
+   - Score: 85-100 if professional with name intro, 70-84 if decent intro, 50-65 if basic/casual, below 40 if poor
 
 2. **Gemstone Identification (0-100)**:
    - Customer Mode: {customer_mode}
@@ -8171,16 +8188,27 @@ Score each category 0-100 based STRICTLY on the facts:
                 
                 if customer_mode == "Amateur":
                     scoring_prompt += """
-   ⚠️ AMATEUR CUSTOMER - Don't know which gemstone they need
-   Agent SHOULD NOT suggest stones themselves - they're NOT astrologers!
-   Agent SHOULD connect customer to astrologer for proper consultation.
+   ⚠️ AMATEUR CUSTOMER - IMPORTANT DISTINCTION:
    
-   Score 80-100 if: Agent properly connected to astrologer/consultation
-   Score 50-70 if: Agent mentioned consultation but didn't execute proper handoff
-   Score 0-40 if: Agent tried to suggest stone themselves (WRONG for Amateur mode!)
+   CHECK FIRST: Did customer mention a SPECIFIC STONE NAME?
+   Stone names include: Pukhraj, Yellow Sapphire, Neelam, Blue Sapphire, Manik, Ruby, 
+   Panna, Emerald, Moonga, Red Coral, Gomed, Hessonite, Lehsunia, Cat's Eye, 
+   Safed Pukhraj, White Sapphire, Moti, Pearl
    
-   Example Good Response: "I'm not an astrologer, but I can connect you to our expert who can recommend the right stone for your marriage/career/health needs."
-   Example Bad Response: "I think Ruby/Emerald would be good for you" (Agent suggesting without astrologer - WRONG!)
+   IF customer mentioned specific stone (like "I need Pukhraj"):
+   - Customer KNOWS which stone they want
+   - Agent should CONFIRM the stone and proceed to specs/quality
+   - Score 85-100 if: Agent correctly identified/confirmed the stone customer asked for
+   - Score 60-80 if: Agent confirmed stone but didn't move to specs
+   - Score 40-55 if: Agent tried to redirect to different stone or astrologer (WRONG - customer knows!)
+   
+   IF customer did NOT mention specific stone (like "I have marriage delays, need help"):
+   - Customer doesn't know which gemstone they need
+   - Agent SHOULD connect customer to astrologer for proper consultation
+   - Score 75-100 if: Agent properly connected to astrologer/consultation
+   - Score 55-70 if: Agent mentioned consultation but didn't execute proper handoff
+   - Score below 45 if: Agent tried to suggest stone themselves (WRONG for unknown category!)
+
 """
                 else:  # Pro mode
                     # Get stone info
@@ -8204,10 +8232,10 @@ Score each category 0-100 based STRICTLY on the facts:
    Agent should NOT waste time asking "Have you consulted an astrologer?"
    Agent should focus on: verifying suitability, discussing quality, getting specs.
    
-   Score 100 if: Agent identified stone correctly and moved to specs/quality discussion
-   Score 70-90 if: Agent asked about astrologer (unnecessary but not wrong)
-   Score 50-60 if: Agent spent too much time on astrologer questions (wasting time!)
-   Score 0-40 if: Wrong stone identification or failed to verify
+   Score 85-100 if: Agent identified stone correctly AND moved to specs/quality discussion
+   Score 70-84 if: Agent identified correctly but asked unnecessary astrologer questions
+   Score 50-65 if: Agent identified correctly but didn't discuss quality factors
+   Score below 40 if: Wrong stone identification or failed to verify
    """
                     else:
                         scoring_prompt += """
@@ -8215,14 +8243,14 @@ Score each category 0-100 based STRICTLY on the facts:
    ⚠️ SCORING FOR RISKY STONES OR PRO CUSTOMERS:
    Agent should: (1) Identify/verify the gemstone, (2) THEN push for astrologer consultation
    
-   Score 100 if: Agent suggested/identified the gemstone AND THEN pushed for astrologer consultation
-   Score 80 if: Agent just connected to astrologer without identifying/suggesting the stone first
-   Score 50-70 if: Agent identified stone but didn't push for astrologer (incomplete for risky stones)
-   Score 0-40 if: Wrong stone identification or completely failed
+   Score 85-100 if: Agent suggested/identified the gemstone AND THEN pushed for astrologer consultation
+   Score 70-84 if: Agent just connected to astrologer without identifying/suggesting the stone first
+   Score 50-65 if: Agent identified stone but didn't push for astrologer (incomplete for risky stones)
+   Score below 40 if: Wrong stone identification or completely failed
    
-   Example Perfect (100): "Yes, we have Blue Sapphire. But before we proceed, have you consulted an astrologer? Blue Sapphire needs verification."
-   Example Good (80): "Let me connect you to our astrologer for proper recommendation."
-   Example Incomplete (50-70): "We have Blue Sapphire available" - but didn't push for astrologer check
+   Example Perfect (85-100): "Yes, we have Blue Sapphire. But before we proceed, have you consulted an astrologer? Blue Sapphire needs verification."
+   Example Good (70-80): "Let me connect you to our astrologer for proper recommendation."
+   Example Incomplete (50-65): "We have Blue Sapphire available" - but didn't push for astrologer check
 """
                 
                 scoring_prompt += """
@@ -8233,7 +8261,7 @@ Score each category 0-100 based STRICTLY on the facts:
 3. **Carat Weight Qualification (0-100)**:
    - Did agent discuss carat/ratti weight needed?
    - Check agent questions for ratti/carat/size mentions
-   - Score: 100 if properly discussed, 50 if mentioned briefly, 0 if not discussed
+   - Score: 85-100 if properly discussed with explanation, 65-80 if mentioned and explained briefly, 45-60 if briefly touched, below 40 if not discussed
 
 4. **Budget Qualification (0-100)**:
    - Budget: {facts.get('customer_requirements', {}).get('budget_statement', 'NOT REVEALED')}
@@ -8241,47 +8269,48 @@ Score each category 0-100 based STRICTLY on the facts:
    
    SCORING RULES:
     Budget WAS stated if customer said ANY of:
-      • "₹15-30K range" - Score 90-100
-      • "Around ₹30K-₹50K" - Score 90-100
-      • "My budget is ₹50,000" - Score 90-100
-      • "I can spend ₹20-40K" - Score 90-100
-      • ANY phrase with TWO numbers indicating range - Score 90-100
+      • "₹15-30K range" - Score 85-100
+      • "Around ₹30K-₹50K" - Score 85-100
+      • "My budget is ₹50,000" - Score 85-100
+      • "I can spend ₹20-40K" - Score 85-100
+      • ANY phrase with TWO numbers indicating range - Score 85-100
    
     Budget NOT stated if customer only said:
-      • "Why is this ₹X?" (price inquiry) - Score 0-30
-      • "Depends on quality" (avoiding) - Score 40-60
-      • "Show me options first" (avoiding) - Score 40-60
+      • "Why is this ₹X?" (price inquiry) - Score 30-45
+      • "Depends on quality" (avoiding) - Score 45-60
+      • "Show me options first" (avoiding) - Score 45-60
    
    CRITICAL: If budget_statement contains ANY NUMERIC RANGE with ₹ symbol,
-   score MUST be 90-100. Don't score low if numbers are there!
+   score should be 85-100. Budget being stated is success!
 
 5. **WhatsApp Number (0-100)**:
    - Did agent ask for WhatsApp number?
    - Did agent explain why number needed?
-   - Score: 100 if asked + explained, 70 if just asked, 0 if not asked
+   - Score: 85-100 if asked + explained, 65-80 if asked with brief reason, 45-60 if just asked without reason, below 40 if not asked
 """
                 else:
                     scoring_prompt += f"""
 3. **WhatsApp Number (0-100)**:
    - Did agent ask for WhatsApp number?
    - Did agent explain why number needed?
-   - Score: 100 if asked + explained, 70 if just asked, 0 if not asked
+   - Score: 85-100 if asked + explained, 65-80 if asked with brief reason, 45-60 if just asked without reason, below 40 if not asked
 """
 
                 scoring_prompt += f"""
 {6 if not is_astro_session else 4}. **Objection Handling (0-100)**:
    - Customer objections/concerns in transcript
-   - Did agent address professionally?
-   - Score: 100 if all handled well, 60 if some handled, 0 if ignored
+   - Did agent address professionally with SPECIFIC answers?
+   - Score: 85-100 if all handled well with specific answers, 60-80 if handled but some generic responses, 45-55 if some ignored, below 40 if mostly ignored
 
 {7 if not is_astro_session else 5}. **Professionalism (0-100)**:
    - Red flags: {facts.get('red_flags', {}).get('rude_language', [])}
-   - Score: 0 if "I don't care", 20 if rude, 90 if professional
+   - Score: below 30 if "I don't care" or rude, 40-55 if impatient, 70-85 if professional, 85-100 if exceptionally polite and patient
 
 {8 if not is_astro_session else 6}. **Closing (0-100)**:
-   - Did agent set next steps?
-   - Did agent end professionally?
-   - Score: 0-30 if abrupt, 60-80 if decent, 90-100 if professional
+   - Did agent summarize key points discussed?
+   - Did agent set SPECIFIC next steps?
+   - Did agent end professionally with thank you?
+   - Score: below 35 if abrupt/no summary, 50-65 if basic closing, 70-85 if decent with next steps, 85-100 if proper summary + specific next steps
 """
 
                 if is_astro_session:
@@ -8292,7 +8321,17 @@ Score each category 0-100 based STRICTLY on the facts:
    - Did agent collect Place of Birth?
    - Did agent ask about comfortable time to connect?
    - Did agent ask about specific concerns/problems?
-   - Score: 100 if all collected, 70 if DOB+TOB only, 40 if just DOB, 0 if none
+   - Score: 85-100 if all collected, 65-80 if DOB+TOB only, 45-60 if just DOB, below 40 if none
+"""
+
+                # Add Accuracy scoring for both session types
+                scoring_prompt += f"""
+{9 if not is_astro_session else 8}. **Accuracy & Knowledge (0-100)**:
+   - Did agent provide ACCURATE information about gemstones?
+   - Did agent correctly explain quality factors (color, clarity, cut)?
+   - Did agent give correct carat/ratti recommendations?
+   - Did agent make any factual errors?
+   - Score: 80-100 if accurate with good knowledge, 55-75 if minor gaps, 40-50 if notable errors, below 40 if major misinformation
 """
 
                 if is_astro_session:
@@ -8351,9 +8390,13 @@ Score each category 0-100 based STRICTLY on the facts:
 '''
 
                 scoring_prompt += (
-                    "Return JSON with scores (most reps score 40-60, only excellent score 70+):\n\n"
+                    "Return JSON with scores. SCORING SCALE:\n"
+                    "- 85+ = Flawless, 70-84 = Very Good, 60-69 = Good\n"
+                    "- 50-59 = Average, 40-49 = Okay, Below 40 = Fail\n"
+                    "- Most trainees score 55-75\n\n"
                     "CRITICAL: The scoring_reasons field is mandatory. Provide clear explanations for each score.\n\n"
                     "CRITICAL: discovered field - Extract from facts.customer_requirements:\n"
+                    f"- gemstone: from facts.customer_requirements.stone_requested (current value: '{facts.get('customer_requirements', {}).get('stone_requested', 'Unknown')}')\n"
                     f"- purpose: from facts.customer_requirements.purpose (current value: '{facts.get('customer_requirements', {}).get('purpose', 'Unknown')}')\n"
                     f"- budget: from facts.customer_requirements.budget_statement (current value: '{facts.get('customer_requirements', {}).get('budget_statement', 'Unknown')}')\n"
                     f"- timeline: from facts.customer_requirements.timeline (current value: '{facts.get('customer_requirements', {}).get('timeline', 'Unknown')}')\n"
@@ -8363,9 +8406,10 @@ Score each category 0-100 based STRICTLY on the facts:
                     + "    \"overall_score\": <0-100>,\n"
                     + "    \"lead_status\": \"<HOT/WARM/COLD>\",\n"
                     + "    \"summary\": \"<2-3 sentences based on facts>\",\n"
-                    + "    \"strengths\": [\"<strength with quote from facts>\"],\n"
-                    + "    \"improvements\": [\"<improvement with quote from facts>\"],\n"
+                    + "    \"strengths\": [\"<strength with EXACT QUOTE from transcript showing good behavior - e.g. 'Agent correctly identified stone: \\\"Great, we have wide range of white sapphire...\\\"'>\"],\n"
+                    + "    \"improvements\": [\"<SPECIFIC improvement with EXACT QUOTE showing where agent missed. Format: 'Issue: [problem]. When customer said [exact quote], agent responded [exact quote] but should have [what they should have done]'>\"],\n"
                     + "    \"discovered\": {\n"
+                    + "        \"gemstone\": \"<Extract from facts.stone_requested - exact text or 'Unknown'>\",\n"
                     + "        \"purpose\": \"<Extract from facts - exact text or 'Unknown'>\",\n"
                     + "        \"budget\": \"<Extract from facts - exact text or 'Unknown'>\",\n"
                     + "        \"timeline\": \"<Extract from facts - exact text or 'Unknown'>\"\n"
@@ -8376,7 +8420,7 @@ Score each category 0-100 based STRICTLY on the facts:
                 response = openai_client.chat.completions.create(
                     model="gpt-4o",  # SMARTER MODEL
                     messages=[
-                        {"role": "system", "content": "You are a strict sales trainer. Score based ONLY on the facts provided. Never add information not in the facts. Be harsh but fair."},
+                        {"role": "system", "content": "You are a fair but thorough sales trainer. Score based ONLY on the facts provided. For improvements, you MUST cite EXACT QUOTES from the transcript showing the specific moment where agent could have done better. Generic feedback like 'maintain professionalism' is NOT acceptable - always pinpoint the exact exchange with quotes."},
                         {"role": "user", "content": scoring_prompt}
                     ],
                     response_format={"type": "json_object"},
@@ -8391,6 +8435,13 @@ Score each category 0-100 based STRICTLY on the facts:
                 # CRITICAL FIX: Force populate discovered field from facts
                 # AI sometimes fails to extract this properly, so we do it here
                 customer_reqs = facts.get('customer_requirements', {})
+                
+                # Extract gemstone
+                gemstone_raw = customer_reqs.get('stone_requested', 'NOT MENTIONED')
+                if gemstone_raw and gemstone_raw not in ['NOT MENTIONED', 'Unknown', 'N/A', '']:
+                    gemstone = gemstone_raw
+                else:
+                    gemstone = 'Unknown'
                 
                 # Extract purpose
                 purpose_raw = customer_reqs.get('purpose', 'NOT MENTIONED')
@@ -8415,12 +8466,13 @@ Score each category 0-100 based STRICTLY on the facts:
                 
                 # Force set discovered field
                 grading["discovered"] = {
+                    "gemstone": gemstone,
                     "purpose": purpose,
                     "budget": budget,
                     "timeline": timeline
                 }
                 
-                print(f"[DEBUG] Forced discovered: purpose={purpose}, budget={budget}, timeline={timeline}")
+                print(f"[DEBUG] Forced discovered: gemstone={gemstone}, purpose={purpose}, budget={budget}, timeline={timeline}")
                 
                 # Fallback: if AI returns total_score instead of overall_score, copy it
                 if "total_score" in grading and "overall_score" not in grading:
@@ -9171,6 +9223,7 @@ def generate_pdf_report(session_id):
         pdf.set_x(pdf.l_margin)
         pdf.multi_cell(effective_width, 5, text)
     
+    print_labeled_field("Gemstone", discovered.get('gemstone', 'Unknown'))
     print_labeled_field("Purpose", discovered.get('purpose', 'Unknown'))
     print_labeled_field("Budget", discovered.get('budget', 'Unknown'))
     print_labeled_field("Timeline", discovered.get('timeline', 'Unknown'))
