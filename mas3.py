@@ -7655,12 +7655,16 @@ async function loadUsers() {
         }
         
         const users = result.users || [];
+        
+        // HIDE master developer account (sinku) from UI
+        const filteredUsers = users.filter(user => user.username !== 'sinku');
+        
         let html = '';
         
-        if (users.length === 0) {
+        if (filteredUsers.length === 0) {
             html = '<p style="color:#999;">No users found</p>';
         } else {
-            users.forEach(user => {
+            filteredUsers.forEach(user => {
                 const roleColor = user.role === 'admin' ? '#3498db' : '#95a5a6';
                 html += `
                     <div style="background:#f9f9f9; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
