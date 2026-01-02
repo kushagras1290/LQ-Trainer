@@ -7692,13 +7692,135 @@ async function deleteSession(sessionId) {
 }
 
 
-// Export to Excel (CSV) with date range filter
-async function exportExcel() {
-    try {
-        // Show date range dialog
-        const startDate = prompt('Start Date (YYYY-MM-DD)\n\nLeave empty to export all sessions:', '');
-        const endDate = prompt('End Date (YYYY-MM-DD)\n\nLeave empty to export all sessions:', '');
+// Export to Excel (CSV) with date range filter - MODAL VERSION
+function exportExcel() {
+    // Create modal for date selection
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+    `;
+    
+    const modalContent = document.createElement('div');
+    modalContent.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        max-width: 500px;
+        width: 90%;
+    `;
+    
+    modalContent.innerHTML = `
+        <h2 style="margin: 0 0 20px 0; color: #333; font-size: 24px;">📥 Export Sessions</h2>
+        <p style="color: #666; margin-bottom: 25px;">Select a date range or skip to export all sessions</p>
         
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600;">Start Date:</label>
+            <input type="date" id="exportStartDate" style="
+                width: 100%;
+                padding: 10px;
+                border: 2px solid #ddd;
+                border-radius: 6px;
+                font-size: 16px;
+                box-sizing: border-box;
+            ">
+        </div>
+        
+        <div style="margin-bottom: 25px;">
+            <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600;">End Date:</label>
+            <input type="date" id="exportEndDate" style="
+                width: 100%;
+                padding: 10px;
+                border: 2px solid #ddd;
+                border-radius: 6px;
+                font-size: 16px;
+                box-sizing: border-box;
+            ">
+        </div>
+        
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button id="exportCancelBtn" style="
+                padding: 12px 24px;
+                background: #f44336;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 15px;
+            ">❌ Cancel</button>
+            
+            <button id="exportSkipBtn" style="
+                padding: 12px 24px;
+                background: #2196F3;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 15px;
+            ">⏭️ Skip (All)</button>
+            
+            <button id="exportConfirmBtn" style="
+                padding: 12px 24px;
+                background: #4CAF50;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 15px;
+            ">✅ Export</button>
+        </div>
+    `;
+    
+    modal.appendChild(modalContent);
+    document.body.appendChild(modal);
+    
+    // Focus on first date input
+    setTimeout(() => {
+        document.getElementById('exportStartDate').focus();
+    }, 100);
+    
+    // Handle Cancel
+    document.getElementById('exportCancelBtn').onclick = () => {
+        document.body.removeChild(modal);
+    };
+    
+    // Handle Skip (export all)
+    document.getElementById('exportSkipBtn').onclick = async () => {
+        document.body.removeChild(modal);
+        await performExport(null, null);
+    };
+    
+    // Handle Export with date range
+    document.getElementById('exportConfirmBtn').onclick = async () => {
+        const startDate = document.getElementById('exportStartDate').value || null;
+        const endDate = document.getElementById('exportEndDate').value || null;
+        document.body.removeChild(modal);
+        await performExport(startDate, endDate);
+    };
+    
+    // Close on outside click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            document.body.removeChild(modal);
+        }
+    };
+}
+
+// Perform the actual export
+async function performExport(startDate, endDate) {
+    try {
         // Fetch sessions from server
         const adminHash = getAdminHash();
         let apiUrl = '/api/admin/sessions';
