@@ -189,25 +189,36 @@ def log_admin_login(username, ip_address, user_agent, success=True):
 def admin_auth():
     """Authenticate admin user with username and password"""
     try:
+        print(f"\n[ADMIN AUTH] === LOGIN ATTEMPT START ===")
+        
         data = request.json
         username = data.get("username", "").strip()
         password = data.get("password", "").strip()
+        
+        print(f"[ADMIN AUTH] Username: {username}")
+        print(f"[ADMIN AUTH] Password length: {len(password)}")
         
         ip_address = request.headers.get('X-Forwarded-For', request.remote_addr)
         user_agent = request.headers.get('User-Agent', 'Unknown')
         
         if not username or not password:
+            print(f"[ADMIN AUTH] ❌ Missing username or password")
             log_admin_login(username or "unknown", ip_address, user_agent, success=False)
             return jsonify({"success": False, "error": "Username and password required"}), 400
         
         # Hash the provided password
         password_hash = hashlib.sha256(password.encode()).hexdigest()
+        print(f"[ADMIN AUTH] Provided password hash: {password_hash[:16]}...")
         
         # Check if master developer
         is_master_dev = (username == MASTER_DEV_CREDENTIALS['username'] and 
                         password_hash == MASTER_DEV_CREDENTIALS['password_hash'])
         
+        print(f"[ADMIN AUTH] Is master dev: {is_master_dev}")
+        
         if is_master_dev:
+            print(f"[ADMIN AUTH] ✅ Master developer login SUCCESS")
+            print(f"[ADMIN AUTH] === LOGIN ATTEMPT END ===\n")
             log_admin_login(username, ip_address, user_agent, success=True)
             return jsonify({
                 "success": True,
@@ -219,30 +230,46 @@ def admin_auth():
         # Check regular admin users from database
         users_db = load_users_db()
         
-        print(f"[AUTH DEBUG] Login attempt for user: {username}")
-        print(f"[AUTH DEBUG] User exists in DB: {username in users_db}")
+        print(f"[ADMIN AUTH] Total users in database: {len(users_db)}")
+        print(f"[ADMIN AUTH] Users in DB: {list(users_db.keys())}")
+        print(f"[ADMIN AUTH] User '{username}' exists in DB: {username in users_db}")
         
         if username in users_db:
             stored_hash = users_db[username]['password_hash']
             provided_hash = password_hash
-            print(f"[AUTH DEBUG] Stored hash: {stored_hash[:16]}...")
-            print(f"[AUTH DEBUG] Provided hash: {provided_hash[:16]}...")
-            print(f"[AUTH DEBUG] Hashes match: {stored_hash == provided_hash}")
+            user_role = users_db[username].get('role', 'admin')
+            
+            print(f"[ADMIN AUTH] Stored hash: {stored_hash[:16]}...")
+            print(f"[ADMIN AUTH] Provided hash: {provided_hash[:16]}...")
+            print(f"[ADMIN AUTH] Full stored hash: {stored_hash}")
+            print(f"[ADMIN AUTH] Full provided hash: {provided_hash}")
+            print(f"[ADMIN AUTH] Hashes match: {stored_hash == provided_hash}")
+            print(f"[ADMIN AUTH] User role: {user_role}")
             
             if stored_hash == provided_hash:
+                print(f"[ADMIN AUTH] ✅ Regular admin login SUCCESS")
+                print(f"[ADMIN AUTH] === LOGIN ATTEMPT END ===\n")
                 log_admin_login(username, ip_address, user_agent, success=True)
                 return jsonify({
                     "success": True,
                     "admin_hash": ADMIN_HASH,
                     "username": username,
-                    "role": users_db[username].get('role', 'admin')
+                    "role": user_role
                 })
+            else:
+                print(f"[ADMIN AUTH] ❌ Password hash MISMATCH")
+        else:
+            print(f"[ADMIN AUTH] ❌ User NOT FOUND in database")
         
         # Failed login
+        print(f"[ADMIN AUTH] ❌ Login FAILED")
+        print(f"[ADMIN AUTH] === LOGIN ATTEMPT END ===\n")
         log_admin_login(username, ip_address, user_agent, success=False)
         return jsonify({"success": False, "error": "Invalid credentials"}), 401
             
     except Exception as e:
+        print(f"[ADMIN AUTH] ❌ EXCEPTION: {e}")
+        print(f"[ADMIN AUTH] === LOGIN ATTEMPT END ===\n")
         return jsonify({"success": False, "error": str(e)}), 500
 
 @app.route("/api/admin/audit-logs")
