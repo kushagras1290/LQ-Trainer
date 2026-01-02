@@ -439,42 +439,6 @@ def modify_user(username):
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-
-@app.route("/api/admin/users/<username>", methods=["PUT", "DELETE"])
-    """Delete admin user - DEVELOPER & ADMIN access (cannot delete master dev)"""
-    try:
-        data = request.json or {}
-        requester_username = data.get('requester_username') or request.args.get('requester_username', '')
-        admin_hash = data.get('admin_hash') or request.args.get('admin_hash', '')
-        
-        # Check if requester has valid admin access
-        if admin_hash != ADMIN_HASH:
-            return jsonify({"success": False, "error": "Unauthorized"}), 403
-        
-        # Cannot delete master developer account (check by username)
-        if username == MASTER_DEV_CREDENTIALS['username']:
-            return jsonify({"success": False, "error": "Cannot delete master developer account"}), 400
-        
-        users_db = load_users_db()
-        
-        if username not in users_db:
-            return jsonify({"success": False, "error": "User not found"}), 404
-        
-        # Extra protection: cannot delete developer role users
-        if users_db[username].get('role') == 'developer':
-            return jsonify({"success": False, "error": "Cannot delete developer role accounts"}), 400
-        
-        del users_db[username]
-        save_users_db(users_db)
-        
-        return jsonify({
-            "success": True,
-            "message": f"User '{username}' deleted successfully"
-        })
-        
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
-
 @app.route("/api/admin/users/<username>/password", methods=["PUT"])
 def change_user_password(username):
     """Change user password - DEVELOPER & ADMIN access (cannot change master dev)"""
