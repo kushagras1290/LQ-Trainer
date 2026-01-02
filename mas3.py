@@ -8753,27 +8753,27 @@ DETECTION LOGIC:
 === SCORING WEIGHTS ===
 
 CURRENT SALES (LEAD QUALIFICATION) WEIGHTS:
-- Gemstone: {sales_weights['gemstone']}%
-- Carat Weight: {sales_weights['caratWeight']}%
-- Budget: {sales_weights['budget']}%
-- Objection Handling: {sales_weights['objectionHandling']}%
-- WhatsApp Number: {sales_weights['whatsappNumber']}%
-- Professionalism: {sales_weights['professionalism']}%
-- Opening: {sales_weights['opening']}%
-- Closing: {sales_weights['closing']}%
-- Accuracy & Knowledge: {sales_weights['accuracy']}%
+- Gemstone: {sales_weights.get('gemstone', 10)}%
+- Carat Weight: {sales_weights.get('caratWeight', 10)}%
+- Budget: {sales_weights.get('budget', 15)}%
+- Objection Handling: {sales_weights.get('objectionHandling', 10)}%
+- WhatsApp Number: {sales_weights.get('whatsappNumber', 10)}%
+- Professionalism: {sales_weights.get('professionalism', 10)}%
+- Opening: {sales_weights.get('opening', 10)}%
+- Closing: {sales_weights.get('closing', 10)}%
+- Accuracy & Knowledge: {sales_weights.get('accuracy', 15)}%
 
 CURRENT ASTRO WEIGHTS:
-- Gemstone: {astro_weights['gemstone']}%
-- Carat Weight: {astro_weights['caratWeight']}%
-- Budget: {astro_weights['budget']}%
-- Objection Handling: {astro_weights['objectionHandling']}%
-- WhatsApp Number: {astro_weights['whatsappNumber']}%
-- Professionalism: {astro_weights['professionalism']}%
-- Opening: {astro_weights['opening']}%
-- Closing: {astro_weights['closing']}%
-- Astro Detailing: {astro_weights['astroDetailing']}%
-- Accuracy & Knowledge: {astro_weights['accuracy']}%
+- Gemstone: {astro_weights.get('gemstone', 10)}%
+- Carat Weight: {astro_weights.get('caratWeight', 5)}%
+- Budget: {astro_weights.get('budget', 15)}%
+- Objection Handling: {astro_weights.get('objectionHandling', 15)}%
+- WhatsApp Number: {astro_weights.get('whatsappNumber', 8)}%
+- Professionalism: {astro_weights.get('professionalism', 10)}%
+- Opening: {astro_weights.get('opening', 8)}%
+- Closing: {astro_weights.get('closing', 8)}%
+- Astro Detailing: {astro_weights.get('astroDetailing', 11)}%
+- Accuracy & Knowledge: {astro_weights.get('accuracy', 10)}%
 
 BE EXTRA STRICT - HARD SCORING:
 - 80-100 = Exceptional (VERY RARE - maybe 1 in 10 calls)
@@ -9124,26 +9124,26 @@ ORIGINAL TRANSCRIPT (for context only):
                 
                 if is_astro_session:
                     scoring_prompt += f"""
-- Gemstone: {active_weights['gemstone']}%
+- Gemstone: {active_weights.get('gemstone', 10)}%
 - Carat Weight: {active_weights.get('caratWeight', 10)}%
 - Budget: {active_weights.get('budget', 10)}%
-- WhatsApp Number: {active_weights['whatsappNumber']}%
-- Professionalism: {active_weights['professionalism']}%
-- Objection Handling: {active_weights['objectionHandling']}%
-- Opening: {active_weights['opening']}%
-- Closing: {active_weights['closing']}%
+- WhatsApp Number: {active_weights.get('whatsappNumber', 10)}%
+- Professionalism: {active_weights.get('professionalism', 10)}%
+- Objection Handling: {active_weights.get('objectionHandling', 10)}%
+- Opening: {active_weights.get('opening', 10)}%
+- Closing: {active_weights.get('closing', 10)}%
 - Astro Detailing: {active_weights.get('astroDetailing', 12)}%
 - Accuracy & Knowledge: {active_weights.get('accuracy', 12)}%"""
                 else:
                     scoring_prompt += f"""
-- Gemstone: {active_weights['gemstone']}%
-- Carat Weight: {active_weights['caratWeight']}%
-- Budget: {active_weights['budget']}%
-- Objection Handling: {active_weights['objectionHandling']}%
-- WhatsApp Number: {active_weights['whatsappNumber']}%
-- Professionalism: {active_weights['professionalism']}%
-- Opening: {active_weights['opening']}%
-- Closing: {active_weights['closing']}%
+- Gemstone: {active_weights.get('gemstone', 10)}%
+- Carat Weight: {active_weights.get('caratWeight', 10)}%
+- Budget: {active_weights.get('budget', 15)}%
+- Objection Handling: {active_weights.get('objectionHandling', 10)}%
+- WhatsApp Number: {active_weights.get('whatsappNumber', 10)}%
+- Professionalism: {active_weights.get('professionalism', 10)}%
+- Opening: {active_weights.get('opening', 10)}%
+- Closing: {active_weights.get('closing', 10)}%
 - Accuracy & Knowledge: {active_weights.get('accuracy', 15)}%"""
                 
                 scoring_prompt += f"""
