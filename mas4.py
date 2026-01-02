@@ -363,13 +363,33 @@ def manage_users():
 
 @app.route("/api/admin/users/<username>", methods=["PUT", "DELETE"])
 def modify_user(username):
-    """Update or delete a specific user - ADMIN ONLY"""
+    """Update or delete a specific user - DEVELOPER & ADMIN access"""
     try:
-        # Check authorization
-        admin_hash = request.args.get('admin_hash', '') or (request.json.get('admin_hash', '') if request.method == "PUT" else request.args.get('admin_hash', ''))
+        print(f"\n[MODIFY USER] === REQUEST START ===")
+        print(f"[MODIFY USER] Method: {request.method}")
+        print(f"[MODIFY USER] Username: {username}")
+        print(f"[MODIFY USER] Content-Type: {request.content_type}")
+        
+        # Check authorization - support both query params and JSON body
+        data = request.json or {}
+        admin_hash_query = request.args.get('admin_hash', '')
+        admin_hash_body = data.get('admin_hash', '')
+        admin_hash = admin_hash_query or admin_hash_body
+        
+        print(f"[MODIFY USER] Query params: {dict(request.args)}")
+        print(f"[MODIFY USER] JSON body keys: {list(data.keys())}")
+        print(f"[MODIFY USER] Hash from query: {admin_hash_query[:16] if admin_hash_query else 'None'}...")
+        print(f"[MODIFY USER] Hash from body: {admin_hash_body[:16] if admin_hash_body else 'None'}...")
+        print(f"[MODIFY USER] Final hash: {admin_hash[:16] if admin_hash else 'None'}...")
+        print(f"[MODIFY USER] Expected hash: {ADMIN_HASH[:16]}...")
+        print(f"[MODIFY USER] Hashes match: {admin_hash == ADMIN_HASH}")
         
         if admin_hash != ADMIN_HASH:
+            print(f"[MODIFY USER] ❌ Authorization FAILED")
+            print(f"[MODIFY USER] === REQUEST END ===\n")
             return jsonify({"success": False, "error": "Unauthorized"}), 403
+        
+        print(f"[MODIFY USER] ✅ Authorization SUCCESS")
         
         users_db = load_users_db()
         
@@ -383,14 +403,22 @@ def modify_user(username):
         
         # DELETE: Remove user
         if request.method == "DELETE":
+            print(f"[MODIFY USER] DELETE operation for user: {username}")
+            print(f"[MODIFY USER] Target user role: {users_db[username].get('role')}")
+            
             # Prevent deleting the last admin
             admin_count = sum(1 for u in users_db.values() if u.get("role") == "admin")
+            print(f"[MODIFY USER] Total admin count: {admin_count}")
+            
             if users_db[username].get("role") == "admin" and admin_count <= 1:
+                print(f"[MODIFY USER] ❌ Cannot delete last admin")
                 return jsonify({"success": False, "error": "Cannot delete the last admin user"}), 400
             
+            print(f"[MODIFY USER] ✅ Deleting user: {username}")
             del users_db[username]
             save_users_db(users_db)
             
+            print(f"[MODIFY USER] === REQUEST END ===\n")
             return jsonify({
                 "success": True,
                 "message": f"User '{username}' deleted successfully"
@@ -9292,7 +9320,16 @@ async function createNewUser() {
 async function deleteUser(username) {
     const session = JSON.parse(sessionStorage.getItem('gp_admin_session') || '{}');
     
+    console.log('[DELETE USER] Session data:', {
+        has_session: !!session,
+        username: session.username,
+        role: session.role,
+        has_hash: !!session.hash
+    });
+    
     const canManageUsers = session.role === 'developer' || session.role === 'admin';
+    console.log('[DELETE USER] Can manage users:', canManageUsers);
+    
     if (!canManageUsers) {
         alert('❌ Access Denied - Admin or Developer role required');
         return;
@@ -9302,17 +9339,30 @@ async function deleteUser(username) {
         return;
     }
     
+    console.log('[DELETE USER] Attempting to delete user:', username);
+    
     try {
+        const payload = {
+            requester_username: session.username,
+            admin_hash: session.hash
+        };
+        
+        console.log('[DELETE USER] Request payload:', {
+            requester_username: payload.requester_username,
+            has_hash: !!payload.admin_hash
+        });
+        
         const response = await fetch(`/api/admin/users/${encodeURIComponent(username)}`, {
             method: 'DELETE',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                requester_username: session.username,
-                admin_hash: session.hash
-            })
+            body: JSON.stringify(payload)
         });
         
+        console.log('[DELETE USER] Response status:', response.status);
+        
         const result = await response.json();
+        
+        console.log('[DELETE USER] Server response:', result);
         
         if (result.success) {
             alert(`✅ ${result.message}`);
@@ -9321,6 +9371,7 @@ async function deleteUser(username) {
             alert(`❌ ${result.error}`);
         }
     } catch (error) {
+        console.error('[DELETE USER] Error:', error);
         alert(`❌ Error deleting user: ${error.message}`);
     }
 }
