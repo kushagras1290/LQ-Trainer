@@ -46,6 +46,9 @@ USERS_DB_FILE = Path("/var/data/admin_users.json")
 # Login audit log file
 AUDIT_LOG_FILE = Path("/var/data/admin_login_audit.log")
 
+# Scoring weights file
+WEIGHTS_FILE = Path("/var/data/scoring_weights.json")
+
 def load_users_db():
     """Load admin users from JSON file"""
     if not USERS_DB_FILE.exists():
@@ -78,6 +81,76 @@ def save_users_db(users):
     except Exception as e:
         print(f"[ERROR] Failed to save users database: {e}")
 
+def load_weights():
+    """Load scoring weights from JSON file"""
+    if not WEIGHTS_FILE.exists():
+        # Return default weights if file doesn't exist
+        return {
+            "sales": {
+                "gemstone": 10,
+                "caratWeight": 10,
+                "budget": 15,
+                "objectionHandling": 10,
+                "whatsappNumber": 10,
+                "professionalism": 10,
+                "opening": 10,
+                "closing": 10,
+                "accuracy": 15
+            },
+            "astro": {
+                "gemstone": 15,
+                "objectionHandling": 15,
+                "whatsappNumber": 10,
+                "professionalism": 10,
+                "opening": 10,
+                "closing": 10,
+                "astroDetailing": 15,
+                "accuracy": 15
+            }
+        }
+    
+    try:
+        with open(WEIGHTS_FILE, 'r') as f:
+            weights = json.load(f)
+            print(f"[INFO] Loaded scoring weights from disk")
+            return weights
+    except Exception as e:
+        print(f"[ERROR] Failed to load weights file: {e}")
+        # Return default weights on error
+        return {
+            "sales": {
+                "gemstone": 10,
+                "caratWeight": 10,
+                "budget": 15,
+                "objectionHandling": 10,
+                "whatsappNumber": 10,
+                "professionalism": 10,
+                "opening": 10,
+                "closing": 10,
+                "accuracy": 15
+            },
+            "astro": {
+                "gemstone": 15,
+                "objectionHandling": 15,
+                "whatsappNumber": 10,
+                "professionalism": 10,
+                "opening": 10,
+                "closing": 10,
+                "astroDetailing": 15,
+                "accuracy": 15
+            }
+        }
+
+def save_weights(weights):
+    """Save scoring weights to JSON file"""
+    try:
+        WEIGHTS_FILE.parent.mkdir(exist_ok=True, parents=True)
+        with open(WEIGHTS_FILE, 'w') as f:
+            json.dump(weights, f, indent=2)
+        print(f"[INFO] Scoring weights saved to disk")
+    except Exception as e:
+        print(f"[ERROR] Failed to save weights file: {e}")
+
 # Configuration - ONLY OPENAI KEY NEEDED!
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -86,6 +159,9 @@ openai_client = openai.OpenAI(api_key=OPENAI_API_KEY)
 
 # Storage for sessions and reports - PERSISTENT DISK
 sessions = {}
+
+# Load scoring weights from disk (or use defaults)
+SCORING_WEIGHTS = load_weights()
 
 def log_admin_login(username, ip_address, user_agent, success=True):
     """Log admin login attempts to audit file"""
@@ -178,38 +254,162 @@ def get_audit_logs():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@app.route("/api/admin/users", methods=["GET"])
-def get_users():
-    """Get all admin users - DEVELOPER & ADMIN access (developer accounts hidden)"""
+@app.route("/api/admin/users", methods=["GET", "POST"])
+def manage_users():
+    """Get all admin users OR create new user - DEVELOPER & ADMIN access"""
     try:
         # Check if requester is admin or developer
-        username = request.args.get('username', '')
-        admin_hash = request.args.get('admin_hash', '')
+        admin_hash = request.args.get('admin_hash', '') or (request.json.get('admin_hash', '') if request.method == "POST" else request.args.get('admin_hash', ''))
         
         if admin_hash != ADMIN_HASH:
             return jsonify({"success": False, "error": "Unauthorized"}), 403
         
         users_db = load_users_db()
         
-        # Return user list without password hashes
-        # FILTER OUT DEVELOPER ROLE - SECRET BACKDOOR!
-        users_list = []
-        for uname, udata in users_db.items():
-            # Skip developer role accounts - they're hidden backdoors
-            if udata.get("role") == "developer":
-                continue
-                
-            users_list.append({
-                "username": uname,
-                "role": udata.get("role", "admin"),
-                "created_at": udata.get("created_at", "Unknown"),
-                "created_by": udata.get("created_by", "Unknown")
+        # GET: Return list of users
+        if request.method == "GET":
+            # Return user list without password hashes
+            # FILTER OUT DEVELOPER ROLE - SECRET BACKDOOR!
+            users_list = []
+            for uname, udata in users_db.items():
+                # Skip developer role accounts - they're hidden backdoors
+                if udata.get("role") == "developer":
+                    continue
+                    
+                users_list.append({
+                    "username": uname,
+                    "role": udata.get("role", "admin"),
+                    "created_at": udata.get("created_at", "Unknown"),
+                    "created_by": udata.get("created_by", "Unknown")
+                })
+            
+            return jsonify({
+                "success": True,
+                "users": users_list
             })
         
-        return jsonify({
-            "success": True,
-            "users": users_list
-        })
+        # POST: Create new user
+        elif request.method == "POST":
+            data = request.json
+            new_username = data.get("username", "").strip()
+            new_password = data.get("password", "").strip()
+            new_role = data.get("role", "admin").strip()
+            created_by = data.get("created_by", "Unknown")
+            
+            # Validation
+            if not new_username or not new_password:
+                return jsonify({"success": False, "error": "Username and password required"}), 400
+            
+            if new_username in users_db:
+                return jsonify({"success": False, "error": "Username already exists"}), 400
+            
+            if new_role not in ["admin", "viewer", "manager"]:
+                return jsonify({"success": False, "error": "Invalid role. Must be admin, viewer, or manager"}), 400
+            
+            # Prevent creating developer role users (only master dev can exist)
+            if new_role == "developer":
+                return jsonify({"success": False, "error": "Cannot create developer role users"}), 403
+            
+            # Hash password and create user
+            password_hash = hashlib.sha256(new_password.encode()).hexdigest()
+            
+            users_db[new_username] = {
+                "password_hash": password_hash,
+                "role": new_role,
+                "created_at": datetime.datetime.now().isoformat(),
+                "created_by": created_by
+            }
+            
+            save_users_db(users_db)
+            
+            return jsonify({
+                "success": True,
+                "message": f"User '{new_username}' created successfully",
+                "user": {
+                    "username": new_username,
+                    "role": new_role,
+                    "created_at": users_db[new_username]["created_at"],
+                    "created_by": created_by
+                }
+            })
+        
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route("/api/admin/users/<username>", methods=["PUT", "DELETE"])
+def modify_user(username):
+    """Update or delete a specific user - ADMIN ONLY"""
+    try:
+        # Check authorization
+        admin_hash = request.args.get('admin_hash', '') or (request.json.get('admin_hash', '') if request.method == "PUT" else request.args.get('admin_hash', ''))
+        
+        if admin_hash != ADMIN_HASH:
+            return jsonify({"success": False, "error": "Unauthorized"}), 403
+        
+        users_db = load_users_db()
+        
+        # Check if user exists
+        if username not in users_db:
+            return jsonify({"success": False, "error": "User not found"}), 404
+        
+        # Prevent modifying developer accounts
+        if users_db[username].get("role") == "developer":
+            return jsonify({"success": False, "error": "Cannot modify developer accounts"}), 403
+        
+        # DELETE: Remove user
+        if request.method == "DELETE":
+            # Prevent deleting the last admin
+            admin_count = sum(1 for u in users_db.values() if u.get("role") == "admin")
+            if users_db[username].get("role") == "admin" and admin_count <= 1:
+                return jsonify({"success": False, "error": "Cannot delete the last admin user"}), 400
+            
+            del users_db[username]
+            save_users_db(users_db)
+            
+            return jsonify({
+                "success": True,
+                "message": f"User '{username}' deleted successfully"
+            })
+        
+        # PUT: Update user
+        elif request.method == "PUT":
+            data = request.json
+            
+            # Update password if provided
+            if "password" in data and data["password"].strip():
+                new_password = data["password"].strip()
+                password_hash = hashlib.sha256(new_password.encode()).hexdigest()
+                users_db[username]["password_hash"] = password_hash
+            
+            # Update role if provided
+            if "role" in data:
+                new_role = data["role"].strip()
+                if new_role not in ["admin", "viewer", "manager"]:
+                    return jsonify({"success": False, "error": "Invalid role"}), 400
+                
+                # Prevent changing to developer role
+                if new_role == "developer":
+                    return jsonify({"success": False, "error": "Cannot assign developer role"}), 403
+                
+                # Prevent removing the last admin
+                admin_count = sum(1 for u in users_db.values() if u.get("role") == "admin")
+                if users_db[username].get("role") == "admin" and new_role != "admin" and admin_count <= 1:
+                    return jsonify({"success": False, "error": "Cannot change the last admin user's role"}), 400
+                
+                users_db[username]["role"] = new_role
+            
+            save_users_db(users_db)
+            
+            return jsonify({
+                "success": True,
+                "message": f"User '{username}' updated successfully",
+                "user": {
+                    "username": username,
+                    "role": users_db[username]["role"],
+                    "created_at": users_db[username].get("created_at", "Unknown"),
+                    "created_by": users_db[username].get("created_by", "Unknown")
+                }
+            })
         
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
@@ -344,31 +544,6 @@ def change_user_password(username):
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-# Global scoring weights configuration (loaded from admin panel)
-# LEAD QUALIFICATION TRAINING - NOT SALES TRAINING
-SCORING_WEIGHTS = {
-    "sales": {
-        "gemstone": 10,
-        "caratWeight": 10,
-        "budget": 15,
-        "objectionHandling": 10,
-        "whatsappNumber": 10,
-        "professionalism": 10,
-        "opening": 10,
-        "closing": 10,
-        "accuracy": 15
-    },
-    "astro": {
-        "gemstone": 15,
-        "objectionHandling": 15,
-        "whatsappNumber": 10,
-        "professionalism": 10,
-        "opening": 10,
-        "closing": 10,
-        "astroDetailing": 15,
-        "accuracy": 15
-    }
-}
 reports_dir = Path("/var/data/reports")
 reports_dir.mkdir(exist_ok=True, parents=True)
 sessions_dir = Path("/var/data/sessions_data")  # Persist sessions to survive worker restarts
@@ -10550,10 +10725,14 @@ def manage_weights():
                 return jsonify({"error": f"ASTRO weights must total 100%, got {astro_total}%"}), 400
             SCORING_WEIGHTS["astro"] = data["astro"]
         
+        # SAVE TO DISK - THIS WAS MISSING!
+        save_weights(SCORING_WEIGHTS)
+        
         return jsonify({"success": True, "weights": SCORING_WEIGHTS})
 
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
 
+#end
 #end
