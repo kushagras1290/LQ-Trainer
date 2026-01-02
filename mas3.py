@@ -7467,7 +7467,14 @@ function switchTab(num) {
 }
 
 // Load performance data
-async function loadPerformance() {
+// Admin Panel State
+let currentPage = 1;
+let pageSize = 20;
+let allSessions = [];
+
+// Load performance data with pagination
+async function loadPerformance(page = 1) {
+    currentPage = page;
     const performanceDiv = document.getElementById('performanceData');
     
     // Show loading state
@@ -7478,22 +7485,45 @@ async function loadPerformance() {
         // Admin panel shows ALL sessions, regular users see only their device's sessions
         const adminHash = getAdminHash();
         let apiUrl = '/api/admin/sessions';
+        
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
         if (adminHash) {
-            apiUrl += `?admin_hash=${encodeURIComponent(adminHash)}`;
+            apiUrl += `?admin_hash=${encodeURIComponent(adminHash)}&_t=${timestamp}`;
         } else {
-            apiUrl += `?device_id=${encodeURIComponent(DEVICE_ID)}`;
+            apiUrl += `?device_id=${encodeURIComponent(DEVICE_ID)}&_t=${timestamp}`;
         }
-        const response = await fetch(apiUrl);
+        
+        const response = await fetch(apiUrl, {
+            cache: 'no-cache',  // Force no cache
+            headers: {
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache',
+                'Expires': '0'
+            }
+        });
         const data = await response.json();
         
         if (!data.success) {
             throw new Error(data.error || 'Failed to fetch sessions');
         }
         
-        const sessions = data.sessions || [];
+        // Store all sessions for pagination
+        allSessions = data.sessions || [];
         
-        // Calculate statistics
-        const completedSessions = sessions.filter(s => s.status === 'completed');
+        // Sort by date (newest first)
+        allSessions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        
+        // Calculate pagination
+        const totalSessions = allSessions.length;
+        const totalPages = Math.ceil(totalSessions / pageSize);
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = startIndex + pageSize;
+        const sessions = allSessions.slice(startIndex, endIndex);
+        
+        // Calculate statistics from ALL sessions (not just current page)
+        const completedSessions = allSessions.filter(s => s.status === 'completed');
         const avgScore = completedSessions.length > 0 
             ? (completedSessions.reduce((sum, s) => sum + (s.score || 0), 0) / completedSessions.length).toFixed(1)
             : 0;
@@ -7501,16 +7531,13 @@ async function loadPerformance() {
             ? Math.max(...completedSessions.map(s => s.score || 0))
             : 0;
         
-        // Sort by date (newest first)
-        sessions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        
         let html = '';
         
         // Statistics cards
-        if (sessions.length > 0) {
+        if (allSessions.length > 0) {
             html += `<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:15px; margin-bottom:25px;">
                 <div style="background:#f0f9ff; padding:20px; border-radius:10px; border-left:4px solid #3b82f6;">
-                    <div style="font-size:28px; font-weight:700; color:#1e40af;">${sessions.length}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1e40af;">${allSessions.length}</div>
                     <div style="color:#64748b; margin-top:5px;">Total Sessions</div>
                 </div>
                 <div style="background:#f0fdf4; padding:20px; border-radius:10px; border-left:4px solid #22c55e;">
@@ -7577,6 +7604,38 @@ async function loadPerformance() {
             });
         }
         
+        // Add pagination controls if needed
+        if (totalPages > 1) {
+            html += `<div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:25px; padding:20px;">
+                <button onclick="loadPerformance(1)" ${currentPage === 1 ? 'disabled' : ''} 
+                    style="padding:8px 12px; background:${currentPage === 1 ? '#ddd' : '#007bff'}; color:${currentPage === 1 ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === 1 ? 'not-allowed' : 'pointer'};">
+                    ⏮️ First
+                </button>
+                <button onclick="loadPerformance(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
+                    style="padding:8px 12px; background:${currentPage === 1 ? '#ddd' : '#007bff'}; color:${currentPage === 1 ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === 1 ? 'not-allowed' : 'pointer'};">
+                    ← Prev
+                </button>
+                <span style="padding:8px 16px; background:#f8f9fa; border-radius:5px; font-weight:600;">
+                    Page ${currentPage} of ${totalPages} (${allSessions.length} total)
+                </span>
+                <button onclick="loadPerformance(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
+                    style="padding:8px 12px; background:${currentPage === totalPages ? '#ddd' : '#007bff'}; color:${currentPage === totalPages ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === totalPages ? 'not-allowed' : 'pointer'};">
+                    Next →
+                </button>
+                <button onclick="loadPerformance(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''} 
+                    style="padding:8px 12px; background:${currentPage === totalPages ? '#ddd' : '#007bff'}; color:${currentPage === totalPages ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === totalPages ? 'not-allowed' : 'pointer'};">
+                    Last ⏭️
+                </button>
+                <select onchange="pageSize = parseInt(this.value); loadPerformance(1);" 
+                    style="padding:8px 12px; border:1px solid #ddd; border-radius:5px; cursor:pointer;">
+                    <option value="10" ${pageSize === 10 ? 'selected' : ''}>10 per page</option>
+                    <option value="20" ${pageSize === 20 ? 'selected' : ''}>20 per page</option>
+                    <option value="50" ${pageSize === 50 ? 'selected' : ''}>50 per page</option>
+                    <option value="100" ${pageSize === 100 ? 'selected' : ''}>100 per page</option>
+                </select>
+            </div>`;
+        }
+        
         performanceDiv.innerHTML = html;
         
     } catch (error) {
@@ -7597,38 +7656,50 @@ function downloadReport(sessionId) {
 async function deleteSession(sessionId) {
     const adminHash = getAdminHash();
     if (!adminHash) {
-        alert(' Admin access required to delete sessions');
+        alert('Admin access required to delete sessions');
         return;
     }
     
-    if (!confirm(`⚠️ Are you sure you want to delete session ${sessionId}?\n\nThis will permanently delete:\n- Session data\n- PDF report\n\nThis action cannot be undone!`)) {
+    if (!confirm(`Are you sure you want to delete session ${sessionId}?\n\nThis will permanently delete:\n- Session data\n- PDF report\n\nThis action cannot be undone!`)) {
         return;
     }
     
     try {
+        console.log(`[DELETE] Deleting session: ${sessionId}`);
+        
         const response = await fetch(`/api/admin/sessions/${sessionId}?admin_hash=${encodeURIComponent(adminHash)}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            cache: 'no-cache'
         });
         
         const result = await response.json();
+        console.log('[DELETE] Server response:', result);
         
         if (result.success) {
-            alert(` Session ${sessionId} deleted successfully`);
-            loadPerformance(); // Refresh the list
+            alert(`Session ${sessionId} deleted successfully${result.errors ? '\n\nWarnings: ' + result.errors.join(', ') : ''}`);
+            
+            // Force refresh the list with no cache
+            console.log('[DELETE] Refreshing session list...');
+            await loadPerformance();
         } else {
-            alert(` Failed to delete: ${result.error}`);
+            alert(`Failed to delete: ${result.error}`);
+            console.error('[DELETE] Delete failed:', result);
         }
     } catch (error) {
-        console.error('Error deleting session:', error);
-        alert(` Error deleting session: ${error.message}`);
+        console.error('[DELETE] Error deleting session:', error);
+        alert(`Error deleting session: ${error.message}`);
     }
 }
 
-// Export to Excel (CSV)
+
+// Export to Excel (CSV) with date range filter
 async function exportExcel() {
     try {
+        // Show date range dialog
+        const startDate = prompt('Start Date (YYYY-MM-DD)\n\nLeave empty to export all sessions:', '');
+        const endDate = prompt('End Date (YYYY-MM-DD)\n\nLeave empty to export all sessions:', '');
+        
         // Fetch sessions from server
-        // Admin panel exports ALL sessions, regular users export only their device's sessions
         const adminHash = getAdminHash();
         let apiUrl = '/api/admin/sessions';
         if (adminHash) {
@@ -7643,23 +7714,56 @@ async function exportExcel() {
             throw new Error(data.error || 'Failed to fetch sessions');
         }
         
-        const sessions = data.sessions || [];
+        let sessions = data.sessions || [];
         
         if (sessions.length === 0) {
-            alert('📭 No sessions to export yet!');
+            alert('No sessions to export yet!');
             return;
+        }
+        
+        // Apply date range filter if provided
+        let filteredSessions = sessions;
+        if (startDate || endDate) {
+            filteredSessions = sessions.filter(s => {
+                if (!s.created_at) return false;
+                
+                const sessionDate = new Date(s.created_at);
+                sessionDate.setHours(0, 0, 0, 0);
+                
+                let matchesStart = true;
+                let matchesEnd = true;
+                
+                if (startDate) {
+                    const start = new Date(startDate);
+                    start.setHours(0, 0, 0, 0);
+                    matchesStart = sessionDate >= start;
+                }
+                
+                if (endDate) {
+                    const end = new Date(endDate);
+                    end.setHours(23, 59, 59, 999);
+                    matchesEnd = sessionDate <= end;
+                }
+                
+                return matchesStart && matchesEnd;
+            });
+            
+            if (filteredSessions.length === 0) {
+                alert(`No sessions found between ${startDate || 'beginning'} and ${endDate || 'today'}!`);
+                return;
+            }
         }
         
         // Create CSV header
         let csv = 'Date,Trainee,Personality,Stone,Duration,Score,Grade,Status\n';
         
         // Add session data
-        sessions.forEach(s => {
+        filteredSessions.forEach(s => {
             const date = s.created_at ? new Date(s.created_at).toLocaleDateString() : 'N/A';
             const duration = s.duration ? `${Math.floor(s.duration/60)}m ${s.duration%60}s` : 'N/A';
             const score = s.score !== null && s.score !== undefined ? s.score : 'N/A';
             const grade = s.grade || 'N/A';
-            const trainee = (s.trainee_name || 'Unknown').replace(/,/g, ' '); // Remove commas for CSV
+            const trainee = (s.trainee_name || 'Unknown').replace(/,/g, ' ');
             const personality = (s.personality || 'N/A').replace(/,/g, ' ');
             const stone = (s.stone || 'N/A').replace(/,/g, ' ');
             const status = s.status || 'unknown';
@@ -7669,20 +7773,34 @@ async function exportExcel() {
         
         // Download CSV file
         const blob = new Blob([csv], { type: 'text/csv' });
-        const downloadUrl = URL.createObjectURL(blob); 
+        const downloadUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = downloadUrl;
-        a.download = 'gempundit_training_sessions_' + new Date().toISOString().split('T')[0] + '.csv';
-        a.click();
-        URL.revokeObjectURL(downloadUrl); 
         
-        alert(` Exported ${sessions.length} sessions successfully!`);
+        // Add date range to filename if filtered
+        let filename = 'gempundit_training_sessions';
+        if (startDate || endDate) {
+            filename += `_${startDate || 'start'}_to_${endDate || 'end'}`;
+        } else {
+            filename += '_' + new Date().toISOString().split('T')[0];
+        }
+        filename += '.csv';
+        
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(downloadUrl);
+        
+        const dateRangeText = (startDate || endDate) 
+            ? ` from ${startDate || 'beginning'} to ${endDate || 'today'}` 
+            : '';
+        alert(`Exported ${filteredSessions.length} sessions${dateRangeText} successfully!`);
         
     } catch (error) {
         console.error('Error exporting sessions:', error);
-        alert(' Failed to export sessions: ' + error.message);
+        alert('Failed to export sessions: ' + error.message);
     }
 }
+
 
 // Load personalities toggles
 function loadPersonalities() {
@@ -10835,42 +10953,97 @@ def get_admin_sessions():
 
 @app.route("/api/admin/sessions/<session_id>", methods=["DELETE"])
 def delete_session(session_id):
-    """Delete a session - ADMIN ONLY"""
+    """Delete a session - ADMIN ONLY - ROBUST VERSION"""
     try:
         # Check for admin authorization
         admin_hash = request.args.get('admin_hash', '').strip()
         if admin_hash != ADMIN_HASH:
             return jsonify({"success": False, "error": "Unauthorized. Admin access required."}), 403
         
-        # Check if session exists
-        if session_id not in sessions:
-            loaded_session = load_session(session_id)
-            if not loaded_session:
-                return jsonify({"success": False, "error": "Session not found"}), 404
+        print(f"[DELETE] Starting deletion of session: {session_id}")
         
-        # Delete session from memory
+        deleted_items = []
+        errors = []
+        
+        # 1. Delete session from memory (force delete)
         if session_id in sessions:
-            del sessions[session_id]
+            try:
+                del sessions[session_id]
+                deleted_items.append("memory")
+                print(f"[DELETE] Removed session from memory: {session_id}")
+            except Exception as e:
+                errors.append(f"memory deletion failed: {str(e)}")
+                print(f"[DELETE ERROR] Memory deletion failed: {e}")
         
-        # Delete session file from disk
+        # 2. Delete session file from disk (CRITICAL)
         session_file = sessions_dir / f"{session_id}.pkl"
         if session_file.exists():
-            session_file.unlink()
+            try:
+                session_file.unlink()
+                deleted_items.append("session_file")
+                print(f"[DELETE] Deleted session file: {session_file}")
+            except Exception as e:
+                errors.append(f"session file deletion failed: {str(e)}")
+                print(f"[DELETE ERROR] Session file deletion failed: {e}")
+        else:
+            print(f"[DELETE] Session file not found: {session_file}")
         
-        # Delete PDF report if exists
+        # 3. Delete PDF report if exists
         report_file = reports_dir / f"{session_id}.pdf"
         if report_file.exists():
-            report_file.unlink()
+            try:
+                report_file.unlink()
+                deleted_items.append("pdf_report")
+                print(f"[DELETE] Deleted PDF report: {report_file}")
+            except Exception as e:
+                errors.append(f"PDF deletion failed: {str(e)}")
+                print(f"[DELETE ERROR] PDF deletion failed: {e}")
+        else:
+            print(f"[DELETE] PDF report not found: {report_file}")
         
-        return jsonify({
-            "success": True,
-            "message": f"Session {session_id} deleted successfully"
-        })
+        # 4. Verify deletion - check if files still exist
+        verification_errors = []
+        if session_file.exists():
+            verification_errors.append("session file still exists after deletion")
+        if report_file.exists():
+            verification_errors.append("PDF file still exists after deletion")
+        
+        if verification_errors:
+            errors.extend(verification_errors)
+            print(f"[DELETE ERROR] Verification failed: {verification_errors}")
+        
+        # 5. Return result
+        if deleted_items or not (session_file.exists() or report_file.exists() or session_id in sessions):
+            # Success if we deleted something OR nothing exists anymore
+            message = f"Session {session_id} deleted. Items removed: {', '.join(deleted_items) if deleted_items else 'none (already deleted)'}"
+            if errors:
+                message += f". Warnings: {'; '.join(errors)}"
+            
+            print(f"[DELETE SUCCESS] {message}")
+            return jsonify({
+                "success": True,
+                "message": message,
+                "deleted_items": deleted_items,
+                "errors": errors if errors else None
+            })
+        else:
+            # Failed - nothing was deleted and files still exist
+            error_msg = f"Failed to delete session {session_id}. Errors: {'; '.join(errors)}"
+            print(f"[DELETE FAILED] {error_msg}")
+            return jsonify({
+                "success": False,
+                "error": error_msg,
+                "errors": errors
+            }), 500
         
     except Exception as e:
+        error_msg = f"Unexpected error deleting session {session_id}: {str(e)}"
+        print(f"[DELETE EXCEPTION] {error_msg}")
+        import traceback
+        traceback.print_exc()
         return jsonify({
             "success": False,
-            "error": str(e)
+            "error": error_msg
         }), 500
 
 
