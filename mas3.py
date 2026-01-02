@@ -6999,9 +6999,12 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
         
         <!-- Tab 1: Performance -->
         <div id="content1" class="admin-content">
-            <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px; align-items:center;">
                 <h2 style="margin:0;">All Training Sessions</h2>
-                <button onclick="exportExcel()" style="padding:10px 20px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">📥 Export to Excel</button>
+                <div style="display:flex; gap:10px;">
+                    <button id="bulkDeleteBtn" onclick="deleteSelectedSessions()" style="padding:10px 20px; background:#dc3545; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; display:none;">🗑️ Delete Selected (<span id="selectedCount">0</span>)</button>
+                    <button onclick="exportExcel()" style="padding:10px 20px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">📥 Export to Excel</button>
+                </div>
             </div>
             <div id="performanceData" style="margin-top:20px;"></div>
         </div>
@@ -7555,10 +7558,18 @@ async function loadPerformance(page = 1) {
             </div>`;
         }
         
-        html += '<div class="performance-row performance-header"><div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div></div>';
-        
         // Check if admin is logged in for delete button
         const isAdmin = !!getAdminHash();
+        
+        // Add header with checkbox column for admin
+        if (isAdmin) {
+            html += `<div class="performance-row performance-header">
+                <div><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" style="cursor:pointer; width:18px; height:18px;"></div>
+                <div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div>
+            </div>`;
+        } else {
+            html += '<div class="performance-row performance-header"><div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div></div>';
+        }
         
         if (sessions.length === 0) {
             html += '<div style="padding:40px; text-align:center; color:#999;">📭 No training sessions yet. Complete a session to see data here.</div>';
@@ -7582,25 +7593,47 @@ async function loadPerformance(page = 1) {
                     '<span style="background:#4CAF50; color:white; padding:2px 8px; border-radius:10px; font-size:11px;">✓ Done</span>' :
                     '<span style="background:#FF9800; color:white; padding:2px 8px; border-radius:10px; font-size:11px;">⏳ Active</span>';
                 
-                // Delete button only for admin
+                // Checkbox and delete button only for admin
+                const checkbox = isAdmin ? 
+                    `<input type="checkbox" class="session-checkbox" data-session-id="${s.session_id}" onchange="updateDeleteButton()" style="cursor:pointer; width:18px; height:18px;">` : '';
+                
                 const deleteBtn = isAdmin ? 
                     `<button onclick="deleteSession('${s.session_id}')" style="padding:5px 10px; background:#dc3545; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px; margin-left:5px;" title="Delete Session">🗑️</button>` : '';
                 
-                html += `<div class="performance-row">
-                    <div>${date}</div>
-                    <div><strong>${s.trainee_name || 'Unknown'}</strong></div>
-                    <div>${s.personality || 'N/A'}</div>
-                    <div>${s.stone || 'N/A'}</div>
-                    <div>${duration}</div>
-                    <div><strong>${score}</strong></div>
-                    <div style="color:${gradeColor}; font-weight:600;">${grade}</div>
-                    <div>
-                        ${status === 'completed' ? 
-                            `<button onclick="downloadReport('${s.session_id}')" style="padding:5px 12px; background:#007bff; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px;">📄 PDF</button>` :
-                            `<span style="color:#999; font-size:12px;">In progress</span>`
-                        }${deleteBtn}
-                    </div>
-                </div>`;
+                if (isAdmin) {
+                    html += `<div class="performance-row">
+                        <div>${checkbox}</div>
+                        <div>${date}</div>
+                        <div><strong>${s.trainee_name || 'Unknown'}</strong></div>
+                        <div>${s.personality || 'N/A'}</div>
+                        <div>${s.stone || 'N/A'}</div>
+                        <div>${duration}</div>
+                        <div><strong>${score}</strong></div>
+                        <div style="color:${gradeColor}; font-weight:600;">${grade}</div>
+                        <div>
+                            ${status === 'completed' ? 
+                                `<button onclick="downloadReport('${s.session_id}')" style="padding:5px 12px; background:#007bff; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px;">📄 PDF</button>` :
+                                `<span style="color:#999; font-size:12px;">In progress</span>`
+                            }${deleteBtn}
+                        </div>
+                    </div>`;
+                } else {
+                    html += `<div class="performance-row">
+                        <div>${date}</div>
+                        <div><strong>${s.trainee_name || 'Unknown'}</strong></div>
+                        <div>${s.personality || 'N/A'}</div>
+                        <div>${s.stone || 'N/A'}</div>
+                        <div>${duration}</div>
+                        <div><strong>${score}</strong></div>
+                        <div style="color:${gradeColor}; font-weight:600;">${grade}</div>
+                        <div>
+                            ${status === 'completed' ? 
+                                `<button onclick="downloadReport('${s.session_id}')" style="padding:5px 12px; background:#007bff; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px;">📄 PDF</button>` :
+                                `<span style="color:#999; font-size:12px;">In progress</span>`
+                            }
+                        </div>
+                    </div>`;
+                }
             });
         }
         
@@ -7688,6 +7721,116 @@ async function deleteSession(sessionId) {
     } catch (error) {
         console.error('[DELETE] Error deleting session:', error);
         alert(`Error deleting session: ${error.message}`);
+    }
+}
+
+// Toggle select all checkboxes
+function toggleSelectAll() {
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const checkboxes = document.querySelectorAll('.session-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAllCheckbox.checked;
+    });
+    
+    updateDeleteButton();
+}
+
+// Update delete button visibility and count
+function updateDeleteButton() {
+    const checkboxes = document.querySelectorAll('.session-checkbox:checked');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const selectedCount = document.getElementById('selectedCount');
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    
+    if (checkboxes.length > 0) {
+        bulkDeleteBtn.style.display = 'block';
+        selectedCount.textContent = checkboxes.length;
+    } else {
+        bulkDeleteBtn.style.display = 'none';
+    }
+    
+    // Update select all checkbox state
+    if (selectAllCheckbox) {
+        const allCheckboxes = document.querySelectorAll('.session-checkbox');
+        selectAllCheckbox.checked = allCheckboxes.length > 0 && checkboxes.length === allCheckboxes.length;
+        selectAllCheckbox.indeterminate = checkboxes.length > 0 && checkboxes.length < allCheckboxes.length;
+    }
+}
+
+// Delete selected sessions in bulk
+async function deleteSelectedSessions() {
+    const adminHash = getAdminHash();
+    if (!adminHash) {
+        alert('Admin access required to delete sessions');
+        return;
+    }
+    
+    const checkboxes = document.querySelectorAll('.session-checkbox:checked');
+    if (checkboxes.length === 0) {
+        alert('No sessions selected');
+        return;
+    }
+    
+    const sessionIds = Array.from(checkboxes).map(cb => cb.dataset.sessionId);
+    
+    if (!confirm(`⚠️ WARNING: You are about to delete ${sessionIds.length} session(s)!\n\nThis will permanently delete:\n- Session data\n- PDF reports\n\nThis action cannot be undone!\n\nAre you absolutely sure?`)) {
+        return;
+    }
+    
+    try {
+        let successCount = 0;
+        let failCount = 0;
+        const errors = [];
+        
+        // Show progress
+        const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+        const originalText = bulkDeleteBtn.innerHTML;
+        
+        for (let i = 0; i < sessionIds.length; i++) {
+            const sessionId = sessionIds[i];
+            bulkDeleteBtn.innerHTML = `⏳ Deleting ${i + 1}/${sessionIds.length}...`;
+            
+            try {
+                const response = await fetch(`/api/admin/sessions/${sessionId}?admin_hash=${encodeURIComponent(adminHash)}`, {
+                    method: 'DELETE',
+                    cache: 'no-cache'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    successCount++;
+                } else {
+                    failCount++;
+                    errors.push(`${sessionId}: ${result.error}`);
+                }
+            } catch (error) {
+                failCount++;
+                errors.push(`${sessionId}: ${error.message}`);
+            }
+        }
+        
+        // Restore button
+        bulkDeleteBtn.innerHTML = originalText;
+        
+        // Show results
+        let message = `✅ Bulk delete completed!\n\nSuccessful: ${successCount}\nFailed: ${failCount}`;
+        if (errors.length > 0) {
+            message += `\n\nErrors:\n${errors.slice(0, 5).join('\n')}`;
+            if (errors.length > 5) {
+                message += `\n... and ${errors.length - 5} more`;
+            }
+        }
+        
+        alert(message);
+        
+        // Refresh the list
+        await loadPerformance();
+        
+    } catch (error) {
+        console.error('[BULK DELETE] Error:', error);
+        alert(`Error during bulk delete: ${error.message}`);
     }
 }
 
