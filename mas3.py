@@ -98,14 +98,16 @@ def load_weights():
                 "accuracy": 15
             },
             "astro": {
-                "gemstone": 15,
-                "objectionHandling": 15,
-                "whatsappNumber": 10,
-                "professionalism": 10,
-                "opening": 10,
-                "closing": 10,
-                "astroDetailing": 15,
-                "accuracy": 15
+                "gemstone": 12,
+                "caratWeight": 10,
+                "budget": 10,
+                "objectionHandling": 12,
+                "whatsappNumber": 8,
+                "professionalism": 8,
+                "opening": 8,
+                "closing": 8,
+                "astroDetailing": 12,
+                "accuracy": 12
             }
         }
     
@@ -130,14 +132,16 @@ def load_weights():
                 "accuracy": 15
             },
             "astro": {
-                "gemstone": 15,
-                "objectionHandling": 15,
-                "whatsappNumber": 10,
-                "professionalism": 10,
-                "opening": 10,
-                "closing": 10,
-                "astroDetailing": 15,
-                "accuracy": 15
+                "gemstone": 12,
+                "caratWeight": 10,
+                "budget": 10,
+                "objectionHandling": 12,
+                "whatsappNumber": 8,
+                "professionalism": 8,
+                "opening": 8,
+                "closing": 8,
+                "astroDetailing": 12,
+                "accuracy": 12
             }
         }
 
@@ -8157,10 +8161,10 @@ def grade_session():
                 else:
                     # Default ASTRO weights
                     astro_weights = {
-                        'gemstone': 15, 'objectionHandling': 15,
-                        'whatsappNumber': 10, 'professionalism': 10,
-                        'opening': 10, 'closing': 10, 'astroDetailing': 15,
-                        'accuracy': 15
+                        'gemstone': 12, 'caratWeight': 10, 'budget': 10,
+                        'objectionHandling': 12, 'whatsappNumber': 8,
+                        'professionalism': 8, 'opening': 8, 'closing': 8,
+                        'astroDetailing': 12, 'accuracy': 12
                     }
             except json.JSONDecodeError:
                 print("[WARN] Failed to parse admin weights, using defaults")
@@ -8171,10 +8175,10 @@ def grade_session():
                     'accuracy': 15
                 }
                 astro_weights = {
-                    'gemstone': 15, 'objectionHandling': 15,
-                    'whatsappNumber': 10, 'professionalism': 10,
-                    'opening': 10, 'closing': 10, 'astroDetailing': 15,
-                    'accuracy': 15
+                    'gemstone': 12, 'caratWeight': 10, 'budget': 10,
+                    'objectionHandling': 12, 'whatsappNumber': 8,
+                    'professionalism': 8, 'opening': 8, 'closing': 8,
+                    'astroDetailing': 12, 'accuracy': 12
                 }
         else:
             data = request.json
@@ -8193,10 +8197,10 @@ def grade_session():
                 'accuracy': 15
             }
             astro_weights = {
-                'gemstone': 15, 'objectionHandling': 15,
-                'whatsappNumber': 10, 'professionalism': 10,
-                'opening': 10, 'closing': 10, 'astroDetailing': 15,
-                'accuracy': 15
+                'gemstone': 12, 'caratWeight': 10, 'budget': 10,
+                'objectionHandling': 12, 'whatsappNumber': 8,
+                'professionalism': 8, 'opening': 8, 'closing': 8,
+                'astroDetailing': 12, 'accuracy': 12
             }
         
         # Validate inputs
@@ -8610,8 +8614,10 @@ CURRENT SALES (LEAD QUALIFICATION) WEIGHTS:
 - Closing: {sales_weights['closing']}%
 - Accuracy & Knowledge: {sales_weights['accuracy']}%
 
-CURRENT ASTRO WEIGHTS (No carat/budget qualification):
+CURRENT ASTRO WEIGHTS:
 - Gemstone: {astro_weights['gemstone']}%
+- Carat Weight: {astro_weights['caratWeight']}%
+- Budget: {astro_weights['budget']}%
 - Objection Handling: {astro_weights['objectionHandling']}%
 - WhatsApp Number: {astro_weights['whatsappNumber']}%
 - Professionalism: {astro_weights['professionalism']}%
@@ -8665,8 +8671,8 @@ Return ONLY this JSON (no markdown):
     "scores": {{
         "opening": <0-100>,
         "gemstone": <0-100>,
-        "carat_weight": <0-100 or null if astro>,
-        "budget": <0-100 or null if astro>,
+        "carat_weight": <0-100>,
+        "budget": <0-100>,
         "objection_handling": <0-100>,
         "whatsapp_number": <0-100>,
         "professionalism": <0-100>,
@@ -8945,8 +8951,7 @@ Astro Detailing is NOT applicable (customer already consulted)."""
                     weight_type = "PRE-ASTRO CONSULTATION"
                     scoring_note = """
 ⚠️ PRE-ASTROLOGER CONSULTATION DETECTED: Agent is collecting birth details and connecting customer to astrologer.
-Score: Gemstone identification (if applicable), Astro Detailing, WhatsApp, Objection Handling, Professionalism, Closing, Accuracy.
-Carat Weight and Budget are NOT applicable (customer hasn't consulted astrologer yet)."""
+Score ALL categories: Gemstone identification (if applicable), Carat Weight (if discussed), Budget (if discussed), Astro Detailing, WhatsApp, Objection Handling, Professionalism, Opening, Closing, Accuracy."""
                     
                 else:
                     # Regular SALES session
@@ -8971,13 +8976,15 @@ ORIGINAL TRANSCRIPT (for context only):
                 if is_astro_session:
                     scoring_prompt += f"""
 - Gemstone: {active_weights['gemstone']}%
+- Carat Weight: {active_weights.get('caratWeight', 10)}%
+- Budget: {active_weights.get('budget', 10)}%
 - WhatsApp Number: {active_weights['whatsappNumber']}%
 - Professionalism: {active_weights['professionalism']}%
 - Objection Handling: {active_weights['objectionHandling']}%
 - Opening: {active_weights['opening']}%
 - Closing: {active_weights['closing']}%
-- Astro Detailing: {active_weights.get('astroDetailing', 15)}%
-- Accuracy & Knowledge: {active_weights.get('accuracy', 15)}%"""
+- Astro Detailing: {active_weights.get('astroDetailing', 12)}%
+- Accuracy & Knowledge: {active_weights.get('accuracy', 12)}%"""
                 else:
                     scoring_prompt += f"""
 - Gemstone: {active_weights['gemstone']}%
@@ -9276,6 +9283,8 @@ Score each category 0-100 based STRICTLY on the facts:
     "scores": {
         "opening": <0-100>,
         "gemstone": <0-100>,
+        "carat_weight": <0-100>,
+        "budget": <0-100>,
         "whatsapp_number": <0-100>,
         "objection_handling": <0-100>,
         "professionalism": <0-100>,
@@ -9288,6 +9297,8 @@ Score each category 0-100 based STRICTLY on the facts:
     "scoring_reasons": {
         "opening": "<DETAILED: Start with score justification, then explain: 1) What the agent did well (exact quote of greeting), 2) Whether they introduced themselves and company professionally, 3) Whether they set expectations for the call, 4) What could have been improved. Format: 'Score X/100 because [reason]. Agent said [quote] which was good/weak because [explanation]. Marks were deducted for: [missing elements like no expectation setting]. Could have improved by: [concrete example].' Minimum 2-3 sentences.>",
         "gemstone": "<DETAILED: Start with score justification, then explain: 1) How well the agent identified the stone (with exact quote), 2) Whether they verified suitability properly, 3) Specific mistakes made (with quote), 4) What they should have done differently. Format: 'Score X/100. Agent correctly/incorrectly identified [stone] when customer said [quote]. Marks were cut because: [specific reason with quote]. Should have: [concrete improvement].' Minimum 3-4 sentences.>",
+        "carat_weight": "<DETAILED: Start with score, then: 1) Did agent discuss carat requirements (quote), 2) How well did they guide the customer on appropriate size, 3) What was missing, 4) Better approach. Format: 'Score X/100. Agent discussed [quote about carat] which was good/weak because [reason]. Could improve by: [concrete example].' Minimum 2-3 sentences.>",
+        "budget": "<DETAILED: Start with score, then: 1) Did agent qualify budget (quote), 2) How comfortable did they make the budget discussion, 3) What was missing, 4) Better approach. Format: 'Score X/100. Agent asked [quote about budget] which was good/weak because [reason]. Could improve by: [concrete example].' Minimum 2-3 sentences.>",
         "whatsapp_number": "<DETAILED: Start with score, then: 1) Did agent ask (quote), 2) How well did they explain WHY (quote the explanation), 3) What was missing from the ask, 4) Better approach. Format: 'Score X/100. Agent asked [quote] which was good/weak because [reason]. Explanation was [quote] - this lost marks because [specific issue]. Better approach: [concrete example].' Minimum 2-3 sentences.>",
         "objection_handling": "<DETAILED: Start with score, then: 1) List each objection customer raised, 2) How agent responded to each (quotes), 3) Which responses were generic vs specific, 4) Missed opportunities. Format: 'Score X/100. Customer objected: [quote]. Agent responded: [quote] which was generic/specific because [reason]. Lost marks for: [each poor response]. Should have: [better response example].' Minimum 3-4 sentences covering multiple objections.>",
         "professionalism": "<DETAILED: Start with score, then: 1) Overall tone assessment (patient/rushed/rude), 2) Any red flag phrases (exact quotes), 3) Specific unprofessional moments, 4) How to maintain better professionalism. Format: 'Score X/100. Agent maintained [description of tone]. Red flag detected: [quote] which cost marks because [impact]. Professional gaps: [specific moments]. Should have: [concrete behavior change].' Minimum 2-3 sentences.>",
@@ -10734,5 +10745,4 @@ def manage_weights():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
 
-#end
 #end
