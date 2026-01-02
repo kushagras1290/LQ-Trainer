@@ -6822,7 +6822,7 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
             <!-- ASTRO Weights -->
             <div style="background:#f5f0ff; padding:20px; border-radius:10px; margin-bottom:20px; border:2px solid #8a2be2;">
                 <h3 style="color:#8a2be2; margin-top:0;">🔮 ASTRO Consultation Weights</h3>
-                <p style="font-size:14px; color:#666; margin-bottom:15px;">For astrology consultations (Budget & Buying not applicable)</p>
+                <p style="font-size:14px; color:#666; margin-bottom:15px;">For astrology consultations (includes carat & budget discussion)</p>
                 <div id="astroWeightControls" style="margin-top:10px;"></div>
                 <div style="margin-top:10px; padding:10px; background:#fff; border-radius:5px;">
                     <strong>Total: <span id="astroTotal" style="color:#8a2be2;">100</span>%</strong>
@@ -7543,9 +7543,11 @@ function loadWeights() {
         accuracy: 'Accuracy & Knowledge'
     };
     
-    // ASTRO weights - matching backend keys (no carat, no budget)
+    // ASTRO weights - matching backend keys (includes carat & budget now)
     const astroCategories = {
         gemstone: 'Gemstone Identification',
+        caratWeight: 'Carat Weight Discussion',
+        budget: 'Budget Qualification',
         objectionHandling: 'Objection Handling',
         whatsappNumber: 'WhatsApp Number Collection',
         professionalism: 'Professionalism',
@@ -7566,10 +7568,10 @@ function loadWeights() {
     }
     if (!adminState.astroWeights) {
         adminState.astroWeights = {
-            gemstone: 15, objectionHandling: 15,
-            whatsappNumber: 10, professionalism: 10,
-            opening: 10, closing: 10, astroDetailing: 15,
-            accuracy: 15
+            gemstone: 12, caratWeight: 10, budget: 10,
+            objectionHandling: 12, whatsappNumber: 8,
+            professionalism: 8, opening: 8, closing: 8,
+            astroDetailing: 12, accuracy: 12
         };
     }
     
@@ -7702,7 +7704,7 @@ async function saveWeights() {
 }
 // Reset weights to default
 function resetWeights() {
-    const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\n📊 SALES (Lead Qualifier):\n• Gemstone: 10%\n• Carat: 10%\n• Budget: 15%\n• Objection: 10%\n• WhatsApp: 10%\n• Professional: 10%\n• Opening: 10%\n• Closing: 10%\n• Accuracy: 15%\n\n🔮 ASTRO:\n• Gemstone: 15%\n• Objection: 15%\n• WhatsApp: 10%\n• Professional: 10%\n• Opening: 10%\n• Closing: 10%\n• Astro Detail: 15%\n• Accuracy: 15%');
+    const confirm = window.confirm('🔄 Reset all scoring weights to default values?\n\n📊 SALES (Lead Qualifier):\n• Gemstone: 10%\n• Carat: 10%\n• Budget: 15%\n• Objection: 10%\n• WhatsApp: 10%\n• Professional: 10%\n• Opening: 10%\n• Closing: 10%\n• Accuracy: 15%\n\n🔮 ASTRO:\n• Gemstone: 12%\n• Carat: 10%\n• Budget: 10%\n• Objection: 12%\n• WhatsApp: 8%\n• Professional: 8%\n• Opening: 8%\n• Closing: 8%\n• Astro Detail: 12%\n• Accuracy: 12%');
     
     if (confirm) {
         adminState.salesWeights = {
@@ -7717,18 +7719,20 @@ function resetWeights() {
             accuracy: 15
         };
         adminState.astroWeights = {
-            gemstone: 15,
-            objectionHandling: 15,
-            whatsappNumber: 10,
-            professionalism: 10,
-            opening: 10,
-            closing: 10,
-            astroDetailing: 15,
-            accuracy: 15
+            gemstone: 12,
+            caratWeight: 10,
+            budget: 10,
+            objectionHandling: 12,
+            whatsappNumber: 8,
+            professionalism: 8,
+            opening: 8,
+            closing: 8,
+            astroDetailing: 12,
+            accuracy: 12
         };
         saveAdminData();
         loadWeights();
-        alert(' Weights reset to default values!');
+        alert('✅ Weights reset to default values!');
     }
 }
 
