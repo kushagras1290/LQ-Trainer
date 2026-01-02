@@ -87,6 +87,7 @@ def load_weights():
         # Return default weights if file doesn't exist
         return {
             "sales": {
+                # Contains SALES percentages (10, 10, 15, 10, 10, 10, 10, 10, 15)
                 "gemstone": 10,
                 "caratWeight": 10,
                 "budget": 15,
@@ -98,16 +99,17 @@ def load_weights():
                 "accuracy": 15
             },
             "astro": {
-                "gemstone": 12,
-                "caratWeight": 10,
-                "budget": 10,
-                "objectionHandling": 12,
+                # Contains ASTRO percentages (10, 5, 15, 15, 8, 10, 8, 8, 11, 10)
+                "gemstone": 10,
+                "caratWeight": 5,
+                "budget": 15,
+                "objectionHandling": 15,
                 "whatsappNumber": 8,
-                "professionalism": 8,
+                "professionalism": 10,
                 "opening": 8,
                 "closing": 8,
-                "astroDetailing": 12,
-                "accuracy": 12
+                "astroDetailing": 11,
+                "accuracy": 10
             }
         }
     
@@ -121,6 +123,7 @@ def load_weights():
         # Return default weights on error
         return {
             "sales": {
+                # Contains SALES percentages (10, 10, 15, 10, 10, 10, 10, 10, 15)
                 "gemstone": 10,
                 "caratWeight": 10,
                 "budget": 15,
@@ -132,16 +135,17 @@ def load_weights():
                 "accuracy": 15
             },
             "astro": {
-                "gemstone": 12,
-                "caratWeight": 10,
-                "budget": 10,
-                "objectionHandling": 12,
+                # Contains ASTRO percentages (10, 5, 15, 15, 8, 10, 8, 8, 11, 10)
+                "gemstone": 10,
+                "caratWeight": 5,
+                "budget": 15,
+                "objectionHandling": 15,
                 "whatsappNumber": 8,
-                "professionalism": 8,
+                "professionalism": 10,
                 "opening": 8,
                 "closing": 8,
-                "astroDetailing": 12,
-                "accuracy": 12
+                "astroDetailing": 11,
+                "accuracy": 10
             }
         }
 
