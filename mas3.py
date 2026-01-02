@@ -7689,20 +7689,25 @@ async function saveWeights() {
     let summary = ' Scoring weights saved successfully!\n\n';
     summary += '📊 SALES WEIGHTS:\n';
     summary += `• Accuracy: ${adminState.salesWeights.accuracy}%\n`;
-    summary += `• Need Discovery: ${adminState.salesWeights.needDiscovery}%\n`;
-    summary += `• Budget Qualification: ${adminState.salesWeights.budgetQualification}%\n`;
+    summary += `• Gemstone Identification: ${adminState.salesWeights.gemstone}%\n`;
+    summary += `• Carat Weight: ${adminState.salesWeights.caratWeight}%\n`;
+    summary += `• Budget Qualification: ${adminState.salesWeights.budget}%\n`;
     summary += `• Professionalism: ${adminState.salesWeights.professionalism}%\n`;
     summary += `• Objection Handling: ${adminState.salesWeights.objectionHandling}%\n`;
-    summary += `• Buying Readiness: ${adminState.salesWeights.buyingReadiness}%\n`;
+    summary += `• WhatsApp Number: ${adminState.salesWeights.whatsappNumber}%\n`;
     summary += `• Call Closing: ${adminState.salesWeights.closing}%\n`;
     summary += `• Opening: ${adminState.salesWeights.opening}%\n\n`;
     summary += '🔮 ASTRO WEIGHTS:\n';
     summary += `• Accuracy: ${adminState.astroWeights.accuracy}%\n`;
-    summary += `• Need Discovery: ${adminState.astroWeights.needDiscovery}%\n`;
+    summary += `• Gemstone Identification: ${adminState.astroWeights.gemstone}%\n`;
+    summary += `• Carat Weight: ${adminState.astroWeights.caratWeight}%\n`;
+    summary += `• Budget Qualification: ${adminState.astroWeights.budget}%\n`;
     summary += `• Professionalism: ${adminState.astroWeights.professionalism}%\n`;
     summary += `• Objection Handling: ${adminState.astroWeights.objectionHandling}%\n`;
+    summary += `• WhatsApp Number: ${adminState.astroWeights.whatsappNumber}%\n`;
     summary += `• Call Closing: ${adminState.astroWeights.closing}%\n`;
-    summary += `• Opening: ${adminState.astroWeights.opening}%`;
+    summary += `• Opening: ${adminState.astroWeights.opening}%\n`;
+    summary += `• Astrology Detailing: ${adminState.astroWeights.astroDetailing || 0}%`;
     
     alert(summary);
 }
