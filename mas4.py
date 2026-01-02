@@ -218,14 +218,25 @@ def admin_auth():
         
         # Check regular admin users from database
         users_db = load_users_db()
-        if username in users_db and users_db[username]['password_hash'] == password_hash:
-            log_admin_login(username, ip_address, user_agent, success=True)
-            return jsonify({
-                "success": True,
-                "admin_hash": ADMIN_HASH,
-                "username": username,
-                "role": users_db[username].get('role', 'admin')
-            })
+        
+        print(f"[AUTH DEBUG] Login attempt for user: {username}")
+        print(f"[AUTH DEBUG] User exists in DB: {username in users_db}")
+        
+        if username in users_db:
+            stored_hash = users_db[username]['password_hash']
+            provided_hash = password_hash
+            print(f"[AUTH DEBUG] Stored hash: {stored_hash[:16]}...")
+            print(f"[AUTH DEBUG] Provided hash: {provided_hash[:16]}...")
+            print(f"[AUTH DEBUG] Hashes match: {stored_hash == provided_hash}")
+            
+            if stored_hash == provided_hash:
+                log_admin_login(username, ip_address, user_agent, success=True)
+                return jsonify({
+                    "success": True,
+                    "admin_hash": ADMIN_HASH,
+                    "username": username,
+                    "role": users_db[username].get('role', 'admin')
+                })
         
         # Failed login
         log_admin_login(username, ip_address, user_agent, success=False)
@@ -302,11 +313,14 @@ def manage_users():
             new_username = data.get("username", "").strip()
             new_password = data.get("password", "").strip()
             new_role = data.get("role", "admin").strip()
-            created_by = data.get("created_by", "Unknown")
+            created_by = data.get("requester_username") or data.get("created_by", "Unknown")
             
             # Validation
             if not new_username or not new_password:
                 return jsonify({"success": False, "error": "Username and password required"}), 400
+            
+            if len(new_password) < 6:
+                return jsonify({"success": False, "error": "Password must be at least 6 characters"}), 400
             
             if new_username in users_db:
                 return jsonify({"success": False, "error": "Username already exists"}), 400
@@ -328,7 +342,10 @@ def manage_users():
                 "created_by": created_by
             }
             
+            # CRITICAL: Save to database immediately
             save_users_db(users_db)
+            
+            print(f"[USER CREATED] Username: {new_username}, Role: {new_role}, Hash: {password_hash[:16]}...")
             
             return jsonify({
                 "success": True,
@@ -422,57 +439,8 @@ def modify_user(username):
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route("/api/admin/users", methods=["POST"])
-def create_user():
-    """Create new admin user - DEVELOPER & ADMIN access"""
-    try:
-        data = request.json
-        requester_username = data.get('requester_username', '')
-        admin_hash = data.get('admin_hash', '')
-        
-        # Check if requester has valid admin access
-        if admin_hash != ADMIN_HASH:
-            return jsonify({"success": False, "error": "Unauthorized"}), 403
-        
-        new_username = data.get('username', '').strip()
-        new_password = data.get('password', '').strip()
-        role = data.get('role', 'admin')
-        
-        if not new_username or not new_password:
-            return jsonify({"success": False, "error": "Username and password required"}), 400
-        
-        if len(new_password) < 6:
-            return jsonify({"success": False, "error": "Password must be at least 6 characters"}), 400
-        
-        # Load users database
-        users_db = load_users_db()
-        
-        # Check if username already exists
-        if new_username in users_db:
-            return jsonify({"success": False, "error": "Username already exists"}), 400
-        
-        # Hash password and create user
-        password_hash = hashlib.sha256(new_password.encode()).hexdigest()
-        users_db[new_username] = {
-            'password_hash': password_hash,
-            'role': role,
-            'created_at': datetime.datetime.now().isoformat(),
-            'created_by': requester_username
-        }
-        
-        # Save to database
-        save_users_db(users_db)
-        
-        return jsonify({
-            "success": True,
-            "message": f"User '{new_username}' created successfully"
-        })
-        
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route("/api/admin/users/<username>", methods=["DELETE"])
-def delete_user(username):
+@app.route("/api/admin/users/<username>", methods=["PUT", "DELETE"])
     """Delete admin user - DEVELOPER & ADMIN access (cannot delete master dev)"""
     try:
         data = request.json or {}
@@ -7833,6 +7801,11 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
     align-items:center;
     font-size:14px;
 }
+
+/* Admin view with checkbox column (9 columns total) */
+body .admin-content .performance-row {
+    grid-template-columns: 50px 100px 140px 120px 120px 90px 70px 70px 120px;
+}
 .performance-row:hover {
     background:#f9f9f9;
 }
@@ -8117,6 +8090,12 @@ async function verifyAdminPassword() {
         return false;
     }
     
+    console.log('[ADMIN AUTH] Login successful:', {
+        username: credentials.username,
+        role: credentials.role,
+        has_hash: !!credentials.admin_hash
+    });
+    
     // Store session with hash, username, and role for API calls
     sessionStorage.setItem('gp_admin_session', JSON.stringify({
         authenticated: true,
@@ -8126,10 +8105,13 @@ async function verifyAdminPassword() {
         role: credentials.role  // Store role
     }));
     
+    console.log('[ADMIN AUTH] Session stored in sessionStorage');
+    
     // Show/hide Users tab based on role (developer OR admin can see it)
     const tab5 = document.getElementById('tab5');
     if (tab5) {
         const canManageUsers = credentials.role === 'developer' || credentials.role === 'admin';
+        console.log('[ADMIN AUTH] Can manage users:', canManageUsers, '(role:', credentials.role + ')');
         tab5.style.display = canManageUsers ? 'block' : 'none';
     }
     
@@ -8201,10 +8183,10 @@ async function loadPerformance(page = 1) {
     if (isAdmin) {
         skeletonHtml += `<div class="performance-row performance-header">
             <div><input type="checkbox" disabled style="width:18px; height:18px;"></div>
-            <div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div>
+            <div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>PDF</div>
         </div>`;
     } else {
-        skeletonHtml += '<div class="performance-row performance-header"><div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>Actions</div></div>';
+        skeletonHtml += '<div class="performance-row performance-header"><div>Date</div><div>Trainee</div><div>Personality</div><div>Stone</div><div>Duration</div><div>Score</div><div>Grade</div><div>PDF</div></div>';
     }
     
     for (let i = 0; i < 5; i++) {
@@ -8406,6 +8388,9 @@ async function loadPerformance(page = 1) {
         }
         
         performanceDiv.innerHTML = html;
+        
+        // Render charts after loading sessions
+        renderAllCharts();
         
     } catch (error) {
         console.error('Error loading sessions:', error);
@@ -9270,7 +9255,16 @@ async function loadUsers() {
 async function createNewUser() {
     const session = JSON.parse(sessionStorage.getItem('gp_admin_session') || '{}');
     
+    console.log('[CREATE USER] Session data:', {
+        has_session: !!session,
+        username: session.username,
+        role: session.role,
+        has_hash: !!session.hash
+    });
+    
     const canManageUsers = session.role === 'developer' || session.role === 'admin';
+    console.log('[CREATE USER] Can manage users:', canManageUsers);
+    
     if (!canManageUsers) {
         alert('❌ Access Denied - Admin or Developer role required');
         return;
@@ -9290,6 +9284,12 @@ async function createNewUser() {
         return;
     }
     
+    console.log('[CREATE USER] Attempting to create user:', {
+        username: username,
+        role: role,
+        requester: session.username
+    });
+    
     try {
         const response = await fetch('/api/admin/users', {
             method: 'POST',
@@ -9305,6 +9305,8 @@ async function createNewUser() {
         
         const result = await response.json();
         
+        console.log('[CREATE USER] Server response:', result);
+        
         if (result.success) {
             alert(`✅ ${result.message}`);
             // Clear form
@@ -9317,6 +9319,7 @@ async function createNewUser() {
             alert(`❌ ${result.error}`);
         }
     } catch (error) {
+        console.error('[CREATE USER] Error:', error);
         alert(`❌ Error creating user: ${error.message}`);
     }
 }
