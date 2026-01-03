@@ -8008,10 +8008,8 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
             <div style="display:flex; justify-content:space-between; margin-bottom:20px; align-items:center;">
                 <h2 style="margin:0;">All Training Sessions</h2>
                 <div style="display:flex; gap:10px;">
-                    <button onclick="openComparison()" style="padding:10px 20px; background:#2196F3; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">📊 Compare Sessions</button>
-                    <button id="bulkPdfBtn" onclick="downloadBulkPDF()" style="padding:10px 20px; background:#9C27B0; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; display:none;">📦 Download PDFs (<span id="pdfCount">0</span>)</button>
-                    <button id="bulkDeleteBtn" onclick="deleteSelectedSessions()" style="padding:10px 20px; background:#dc3545; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; display:none;">🗑️ Delete Selected (<span id="selectedCount">0</span>)</button>
-                    <button onclick="exportExcel()" style="padding:10px 20px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">📥 Export to Excel</button>
+                    <button onclick="openComparison()" style="padding:14px 24px; background:#2196F3; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px;">📊 Compare Sessions</button>
+                    <button onclick="exportExcel()" style="padding:14px 24px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px;">📥 Export to Excel</button>
                 </div>
             </div>
             
@@ -8591,7 +8589,20 @@ function switchTab(num) {
         const content = document.getElementById('content' + i);
         const tab = document.getElementById('tab' + i);
         if (content) content.style.display = i === num ? 'block' : 'none';
-        if (tab) tab.classList.toggle('active', i === num);
+        if (tab) {
+            tab.classList.toggle('active', i === num);
+            
+            // Scroll active tab into center view (mobile UX improvement)
+            if (i === num) {
+                setTimeout(() => {
+                    tab.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        inline: 'center', 
+                        block: 'nearest' 
+                    });
+                }, 100);
+            }
+        }
     }
     if (num === 1) loadPerformance();
     if (num === 2) loadPersonalities();
@@ -8719,6 +8730,14 @@ async function loadPerformance(page = 1) {
         
         // Check if admin is logged in for delete button
         const isAdmin = !!getAdminHash();
+        
+        // Add bulk action buttons below stats (for admin only)
+        if (isAdmin && allSessions.length > 0) {
+            html += `<div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+                <button id="bulkPdfBtn" onclick="downloadBulkPDF()" style="padding:14px 24px; background:#9C27B0; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px; display:none;">📦 Download PDFs (<span id="pdfCount">0</span>)</button>
+                <button id="bulkDeleteBtn" onclick="deleteSelectedSessions()" style="padding:14px 24px; background:#dc3545; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px; display:none;">🗑️ Delete Selected (<span id="selectedCount">0</span>)</button>
+            </div>`;
+        }
         
         // Add header with checkbox column for admin
         if (isAdmin) {
