@@ -195,7 +195,7 @@ def admin_auth():
         username = data.get("username", "").strip()
         password = data.get("password", "").strip()
         
-        print(f"[ADMIN AUTH] Username: {username}")
+        print(f"[ADMIN AUTH] Username (original): {username}")
         print(f"[ADMIN AUTH] Password length: {len(password)}")
         
         ip_address = request.headers.get('X-Forwarded-For', request.remote_addr)
@@ -206,12 +206,16 @@ def admin_auth():
             log_admin_login(username or "unknown", ip_address, user_agent, success=False)
             return jsonify({"success": False, "error": "Username and password required"}), 400
         
+        # Normalize username to lowercase for comparison
+        username_lower = username.lower()
+        print(f"[ADMIN AUTH] Username (normalized): {username_lower}")
+        
         # Hash the provided password
         password_hash = hashlib.sha256(password.encode()).hexdigest()
         print(f"[ADMIN AUTH] Provided password hash: {password_hash[:16]}...")
         
-        # Check if master developer
-        is_master_dev = (username == MASTER_DEV_CREDENTIALS['username'] and 
+        # Check if master developer (case-insensitive username)
+        is_master_dev = (username_lower == MASTER_DEV_CREDENTIALS['username'].lower() and 
                         password_hash == MASTER_DEV_CREDENTIALS['password_hash'])
         
         print(f"[ADMIN AUTH] Is master dev: {is_master_dev}")
@@ -223,37 +227,44 @@ def admin_auth():
             return jsonify({
                 "success": True,
                 "admin_hash": ADMIN_HASH,
-                "username": username,
-                "role": "developer"  # Master developer role
+                "username": MASTER_DEV_CREDENTIALS['username'],  # Return actual username
+                "role": "developer"
             })
         
-        # Check regular admin users from database
+        # Check regular admin users from database (case-insensitive)
         users_db = load_users_db()
         
         print(f"[ADMIN AUTH] Total users in database: {len(users_db)}")
         print(f"[ADMIN AUTH] Users in DB: {list(users_db.keys())}")
-        print(f"[ADMIN AUTH] User '{username}' exists in DB: {username in users_db}")
         
-        if username in users_db:
-            stored_hash = users_db[username]['password_hash']
+        # Find user by case-insensitive username
+        actual_username = None
+        for db_username in users_db.keys():
+            if db_username.lower() == username_lower:
+                actual_username = db_username
+                break
+        
+        print(f"[ADMIN AUTH] User '{username_lower}' found: {actual_username is not None}")
+        
+        if actual_username:
+            stored_hash = users_db[actual_username]['password_hash']
             provided_hash = password_hash
-            user_role = users_db[username].get('role', 'admin')
+            user_role = users_db[actual_username].get('role', 'admin')
             
+            print(f"[ADMIN AUTH] Actual username in DB: {actual_username}")
             print(f"[ADMIN AUTH] Stored hash: {stored_hash[:16]}...")
             print(f"[ADMIN AUTH] Provided hash: {provided_hash[:16]}...")
-            print(f"[ADMIN AUTH] Full stored hash: {stored_hash}")
-            print(f"[ADMIN AUTH] Full provided hash: {provided_hash}")
             print(f"[ADMIN AUTH] Hashes match: {stored_hash == provided_hash}")
             print(f"[ADMIN AUTH] User role: {user_role}")
             
             if stored_hash == provided_hash:
                 print(f"[ADMIN AUTH] ✅ Regular admin login SUCCESS")
                 print(f"[ADMIN AUTH] === LOGIN ATTEMPT END ===\n")
-                log_admin_login(username, ip_address, user_agent, success=True)
+                log_admin_login(actual_username, ip_address, user_agent, success=True)
                 return jsonify({
                     "success": True,
                     "admin_hash": ADMIN_HASH,
-                    "username": username,
+                    "username": actual_username,  # Return actual username from DB
                     "role": user_role
                 })
             else:
@@ -349,8 +360,16 @@ def manage_users():
             if len(new_password) < 6:
                 return jsonify({"success": False, "error": "Password must be at least 6 characters"}), 400
             
-            if new_username in users_db:
-                return jsonify({"success": False, "error": "Username already exists"}), 400
+            # Check for case-insensitive duplicate usernames
+            new_username_lower = new_username.lower()
+            existing_usernames_lower = {uname.lower(): uname for uname in users_db.keys()}
+            
+            if new_username_lower in existing_usernames_lower:
+                existing_username = existing_usernames_lower[new_username_lower]
+                return jsonify({
+                    "success": False, 
+                    "error": f"Username already exists as '{existing_username}' (usernames are case-insensitive)"
+                }), 400
             
             if new_role not in ["admin", "viewer", "manager"]:
                 return jsonify({"success": False, "error": "Invalid role. Must be admin, viewer, or manager"}), 400
@@ -362,6 +381,7 @@ def manage_users():
             # Hash password and create user
             password_hash = hashlib.sha256(new_password.encode()).hexdigest()
             
+            # Store username with original case (preserve how user typed it)
             users_db[new_username] = {
                 "password_hash": password_hash,
                 "role": new_role,
@@ -420,35 +440,48 @@ def modify_user(username):
         
         users_db = load_users_db()
         
+        # Find user by case-insensitive username
+        username_lower = username.lower()
+        actual_username = None
+        for db_username in users_db.keys():
+            if db_username.lower() == username_lower:
+                actual_username = db_username
+                break
+        
+        print(f"[MODIFY USER] Looking for username: {username}")
+        print(f"[MODIFY USER] Found actual username: {actual_username}")
+        
         # Check if user exists
-        if username not in users_db:
+        if not actual_username:
+            print(f"[MODIFY USER] ❌ User not found")
             return jsonify({"success": False, "error": "User not found"}), 404
         
         # Prevent modifying developer accounts
-        if users_db[username].get("role") == "developer":
+        if users_db[actual_username].get("role") == "developer":
+            print(f"[MODIFY USER] ❌ Cannot modify developer account")
             return jsonify({"success": False, "error": "Cannot modify developer accounts"}), 403
         
         # DELETE: Remove user
         if request.method == "DELETE":
-            print(f"[MODIFY USER] DELETE operation for user: {username}")
-            print(f"[MODIFY USER] Target user role: {users_db[username].get('role')}")
+            print(f"[MODIFY USER] DELETE operation for user: {actual_username}")
+            print(f"[MODIFY USER] Target user role: {users_db[actual_username].get('role')}")
             
             # Prevent deleting the last admin
             admin_count = sum(1 for u in users_db.values() if u.get("role") == "admin")
             print(f"[MODIFY USER] Total admin count: {admin_count}")
             
-            if users_db[username].get("role") == "admin" and admin_count <= 1:
+            if users_db[actual_username].get("role") == "admin" and admin_count <= 1:
                 print(f"[MODIFY USER] ❌ Cannot delete last admin")
                 return jsonify({"success": False, "error": "Cannot delete the last admin user"}), 400
             
-            print(f"[MODIFY USER] ✅ Deleting user: {username}")
-            del users_db[username]
+            print(f"[MODIFY USER] ✅ Deleting user: {actual_username}")
+            del users_db[actual_username]
             save_users_db(users_db)
             
             print(f"[MODIFY USER] === REQUEST END ===\n")
             return jsonify({
                 "success": True,
-                "message": f"User '{username}' deleted successfully"
+                "message": f"User '{actual_username}' deleted successfully"
             })
         
         # PUT: Update user
@@ -459,7 +492,7 @@ def modify_user(username):
             if "password" in data and data["password"].strip():
                 new_password = data["password"].strip()
                 password_hash = hashlib.sha256(new_password.encode()).hexdigest()
-                users_db[username]["password_hash"] = password_hash
+                users_db[actual_username]["password_hash"] = password_hash
             
             # Update role if provided
             if "role" in data:
@@ -473,21 +506,21 @@ def modify_user(username):
                 
                 # Prevent removing the last admin
                 admin_count = sum(1 for u in users_db.values() if u.get("role") == "admin")
-                if users_db[username].get("role") == "admin" and new_role != "admin" and admin_count <= 1:
+                if users_db[actual_username].get("role") == "admin" and new_role != "admin" and admin_count <= 1:
                     return jsonify({"success": False, "error": "Cannot change the last admin user's role"}), 400
                 
-                users_db[username]["role"] = new_role
+                users_db[actual_username]["role"] = new_role
             
             save_users_db(users_db)
             
             return jsonify({
                 "success": True,
-                "message": f"User '{username}' updated successfully",
+                "message": f"User '{actual_username}' updated successfully",
                 "user": {
-                    "username": username,
-                    "role": users_db[username]["role"],
-                    "created_at": users_db[username].get("created_at", "Unknown"),
-                    "created_by": users_db[username].get("created_by", "Unknown")
+                    "username": actual_username,
+                    "role": users_db[actual_username]["role"],
+                    "created_at": users_db[actual_username].get("created_at", "Unknown"),
+                    "created_by": users_db[actual_username].get("created_by", "Unknown")
                 }
             })
         
@@ -510,30 +543,38 @@ def change_user_password(username):
         if len(new_password) < 6:
             return jsonify({"success": False, "error": "Password must be at least 6 characters"}), 400
         
-        # Cannot change master developer password via API
-        if username == MASTER_DEV_CREDENTIALS['username']:
+        # Cannot change master developer password via API (case-insensitive check)
+        if username.lower() == MASTER_DEV_CREDENTIALS['username'].lower():
             return jsonify({"success": False, "error": "Cannot change master developer password via API"}), 400
         
         users_db = load_users_db()
         
-        if username not in users_db:
+        # Find user by case-insensitive username
+        username_lower = username.lower()
+        actual_username = None
+        for db_username in users_db.keys():
+            if db_username.lower() == username_lower:
+                actual_username = db_username
+                break
+        
+        if not actual_username:
             return jsonify({"success": False, "error": "User not found"}), 404
         
         # Extra protection: cannot change developer role passwords
-        if users_db[username].get('role') == 'developer':
+        if users_db[actual_username].get('role') == 'developer':
             return jsonify({"success": False, "error": "Cannot change developer role passwords"}), 400
         
         # Hash and update password
         password_hash = hashlib.sha256(new_password.encode()).hexdigest()
-        users_db[username]['password_hash'] = password_hash
-        users_db[username]['password_changed_at'] = datetime.datetime.now().isoformat()
-        users_db[username]['password_changed_by'] = requester_username
+        users_db[actual_username]['password_hash'] = password_hash
+        users_db[actual_username]['password_changed_at'] = datetime.datetime.now().isoformat()
+        users_db[actual_username]['password_changed_by'] = requester_username
         
         save_users_db(users_db)
         
         return jsonify({
             "success": True,
-            "message": f"Password changed for user '{username}'"
+            "message": f"Password changed for user '{actual_username}'"
         })
         
     except Exception as e:
@@ -6680,6 +6721,7 @@ HTML_PAGE = r"""
             
             .charts-grid {
                 grid-template-columns: 1fr;
+                gap: 15px;
             }
             
             .chart-container {
@@ -6700,6 +6742,252 @@ HTML_PAGE = r"""
             
             .filter-btn {
                 width: 100%;
+            }
+            
+            /* ========================================== */
+            /* MOBILE ADMIN PANEL IMPROVEMENTS */
+            /* ========================================== */
+            
+            /* Admin panel container */
+            .admin-panel {
+                padding: 15px !important;
+                margin: 10px !important;
+            }
+            
+            /* Admin tabs - horizontal scroll */
+            .admin-panel > div:first-of-type {
+                overflow-x: auto;
+                overflow-y: hidden;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                margin-bottom: 20px !important;
+            }
+            
+            .admin-panel > div:first-of-type::-webkit-scrollbar {
+                display: none;
+            }
+            
+            .admin-tab {
+                display: inline-block;
+                padding: 10px 16px !important;
+                font-size: 13px !important;
+                min-width: auto;
+            }
+            
+            /* Hide filter panel by default on mobile */
+            .filter-panel {
+                position: relative;
+            }
+            
+            /* Collapsible filter toggle */
+            .filter-toggle {
+                display: block;
+                width: 100%;
+                padding: 12px;
+                background: #007bff;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-weight: 600;
+                margin-bottom: 10px;
+                cursor: pointer;
+            }
+            
+            .filter-panel.collapsed .filter-row,
+            .filter-panel.collapsed .filter-actions {
+                display: none;
+            }
+            
+            /* Search bar mobile */
+            .search-bar {
+                margin-bottom: 15px;
+            }
+            
+            .search-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+                padding: 14px 45px 14px 15px;
+            }
+            
+            /* Charts - horizontal scroll */
+            .charts-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+                gap: 10px;
+                padding-bottom: 10px;
+            }
+            
+            .chart-card {
+                flex: 0 0 85%;
+                scroll-snap-align: start;
+                padding: 15px;
+            }
+            
+            /* Action buttons - stack vertically */
+            .admin-content > div:first-child {
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+            
+            .admin-content > div:first-child > div {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                width: 100%;
+            }
+            
+            .admin-content > div:first-child button {
+                width: 100%;
+                padding: 12px !important;
+                font-size: 14px !important;
+            }
+            
+            /* MOBILE SESSION CARDS (instead of table) */
+            .performance-row.performance-header {
+                display: none !important; /* Hide table header on mobile */
+            }
+            
+            .performance-row:not(.performance-header) {
+                display: block !important;
+                background: white;
+                border: 1px solid #e0e0e0;
+                border-radius: 8px;
+                padding: 15px;
+                margin-bottom: 12px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            }
+            
+            body.dark-mode .performance-row:not(.performance-header) {
+                background: rgba(40, 40, 60, 0.8);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            .performance-row:not(.performance-header) > div {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 8px 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            
+            body.dark-mode .performance-row:not(.performance-header) > div {
+                border-bottom-color: rgba(255, 255, 255, 0.05);
+            }
+            
+            .performance-row:not(.performance-header) > div:last-child {
+                border-bottom: none;
+            }
+            
+            /* Add labels before each value on mobile */
+            .performance-row:not(.performance-header) > div:nth-child(1)::before { content: "Select: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(2)::before { content: "Date: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(3)::before { content: "Trainee: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(4)::before { content: "Personality: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(5)::before { content: "Stone: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(6)::before { content: "Duration: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(7)::before { content: "Score: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(8)::before { content: "Grade: "; font-weight: 600; }
+            .performance-row:not(.performance-header) > div:nth-child(9)::before { content: "PDF: "; font-weight: 600; }
+            
+            /* Skeleton loading mobile */
+            .skeleton-row {
+                display: block !important;
+                background: white;
+                border-radius: 8px;
+                padding: 15px;
+                margin-bottom: 12px;
+            }
+            
+            .skeleton-row .skeleton-item {
+                margin-bottom: 10px;
+            }
+            
+            /* Admin panel forms */
+            .admin-panel input[type="text"],
+            .admin-panel input[type="password"],
+            .admin-panel input[type="number"],
+            .admin-panel select,
+            .admin-panel textarea {
+                font-size: 16px !important; /* Prevent iOS zoom */
+                padding: 12px !important;
+            }
+            
+            /* Pagination on mobile */
+            .admin-content > div:last-child {
+                flex-wrap: wrap;
+                gap: 8px !important;
+            }
+            
+            .admin-content > div:last-child button,
+            .admin-content > div:last-child select {
+                font-size: 12px !important;
+                padding: 8px 12px !important;
+            }
+            
+            /* User list mobile */
+            #usersList > div {
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+            
+            #usersList > div > div:last-child {
+                width: 100%;
+                display: flex;
+                gap: 8px;
+            }
+            
+            #usersList > div > div:last-child button {
+                flex: 1;
+                font-size: 13px !important;
+                padding: 10px !important;
+            }
+            
+            /* Modal on mobile */
+            .comparison-modal {
+                padding: 10px;
+            }
+            
+            .comparison-content {
+                padding: 20px;
+                max-height: 85vh;
+            }
+            
+            /* Filter panel collapsible */
+            .filter-panel h3 {
+                cursor: pointer;
+                user-select: none;
+                position: relative;
+                padding-right: 30px;
+            }
+            
+            .filter-panel h3::after {
+                content: '▼';
+                position: absolute;
+                right: 0;
+                transition: transform 0.3s;
+            }
+            
+            .filter-panel.collapsed h3::after {
+                transform: rotate(-90deg);
+            }
+        }
+        
+        /* Very small mobile (< 400px) */
+        @media (max-width: 400px) {
+            .chart-card {
+                flex: 0 0 95%;
+            }
+            
+            .admin-tab {
+                padding: 8px 12px !important;
+                font-size: 12px !important;
+            }
+            
+            .toast {
+                font-size: 13px;
+                padding: 12px 15px;
             }
         }
     </style>
@@ -6827,6 +7115,49 @@ HTML_PAGE = r"""
     <audio id="remoteAudio" autoplay></audio>
     
     <script>
+        // ============================================
+        // CONSOLE ERROR/WARNING FILTER
+        // Suppress known external errors from browser extensions and libraries
+        // ============================================
+        (function() {
+            const originalError = console.error;
+            const originalWarn = console.warn;
+            
+            // Patterns to filter out
+            const errorFilters = [
+                /message port closed/i,
+                /blocked message from unauthorized origin/i,
+                /chrome-extension:/i,
+                /extensionservice/i,
+                /react router future flag/i,
+                /starttransition/i,
+                /relativesplatpath/i,
+                /v7_relativesplatpath/i,
+                /v7_starttransition/i,
+                /activate windows/i
+            ];
+            
+            console.error = function(...args) {
+                const message = args.join(' ');
+                // Only suppress if it matches known external errors
+                if (errorFilters.some(pattern => pattern.test(message))) {
+                    return; // Suppress
+                }
+                originalError.apply(console, args);
+            };
+            
+            console.warn = function(...args) {
+                const message = args.join(' ');
+                // Only suppress if it matches known external warnings
+                if (errorFilters.some(pattern => pattern.test(message))) {
+                    return; // Suppress
+                }
+                originalWarn.apply(console, args);
+            };
+            
+            console.log('✅ Console filter active - External errors suppressed');
+        })();
+        
         window.personalities = ###PERSONALITIES_DATA###;
         const personalities = window.personalities;
 
@@ -10161,6 +10492,104 @@ window.addEventListener('load', function() {
             }
         })
         .catch(err => console.error('Error populating filters:', err));
+});
+
+// ============================================
+// MOBILE UI ENHANCEMENTS
+// ============================================
+
+// Make filter panel collapsible on mobile
+window.addEventListener('load', function() {
+    if (window.innerWidth <= 768) {
+        const filterPanel = document.querySelector('.filter-panel');
+        if (filterPanel) {
+            // Start collapsed on mobile
+            filterPanel.classList.add('collapsed');
+            
+            // Make title clickable to toggle
+            const filterTitle = filterPanel.querySelector('h3');
+            if (filterTitle) {
+                filterTitle.style.cursor = 'pointer';
+                filterTitle.addEventListener('click', function() {
+                    filterPanel.classList.toggle('collapsed');
+                });
+            }
+        }
+        
+        // Add smooth scrolling indicator for charts
+        const chartsGrid = document.querySelector('.charts-grid');
+        if (chartsGrid && chartsGrid.children.length > 1) {
+            // Add scroll indicator
+            const indicator = document.createElement('div');
+            indicator.style.cssText = 'text-align:center; margin:10px 0; color:#666; font-size:12px;';
+            indicator.innerHTML = '← Swipe to see more charts →';
+            chartsGrid.parentNode.insertBefore(indicator, chartsGrid.nextSibling);
+            
+            // Hide indicator after first scroll
+            chartsGrid.addEventListener('scroll', function() {
+                if (indicator) {
+                    indicator.style.display = 'none';
+                }
+            }, { once: true });
+        }
+        
+        // Make tabs horizontally scrollable with indicator
+        const tabsContainer = document.querySelector('.admin-panel > div:first-of-type');
+        if (tabsContainer) {
+            const activeTab = tabsContainer.querySelector('.admin-tab.active');
+            if (activeTab) {
+                // Scroll active tab into view
+                activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+        
+        console.log('📱 Mobile UI enhancements loaded');
+    }
+});
+
+// Detect orientation change and adjust layout
+window.addEventListener('orientationchange', function() {
+    setTimeout(function() {
+        // Re-render charts on orientation change
+        if (typeof renderAllCharts === 'function') {
+            renderAllCharts();
+        }
+        console.log('📱 Orientation changed, charts re-rendered');
+    }, 300);
+});
+
+// Prevent iOS zoom on double-tap for specific elements
+document.addEventListener('touchend', function(event) {
+    const target = event.target;
+    if (target.tagName === 'INPUT' || target.tagName === 'BUTTON' || target.tagName === 'SELECT') {
+        const now = Date.now();
+        const lastTap = target.dataset.lastTap || 0;
+        const timeSinceLastTap = now - lastTap;
+        
+        if (timeSinceLastTap < 300 && timeSinceLastTap > 0) {
+            event.preventDefault();
+        }
+        
+        target.dataset.lastTap = now;
+    }
+});
+
+// Add haptic feedback on mobile (if supported)
+function vibrateOnClick(element) {
+    if ('vibrate' in navigator) {
+        element.addEventListener('click', function() {
+            navigator.vibrate(10); // 10ms gentle vibration
+        });
+    }
+}
+
+// Apply haptic feedback to buttons
+window.addEventListener('load', function() {
+    if (window.innerWidth <= 768) {
+        document.querySelectorAll('button').forEach(btn => {
+            vibrateOnClick(btn);
+        });
+    }
 });
 
 </script>
