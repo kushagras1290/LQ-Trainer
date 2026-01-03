@@ -7029,6 +7029,24 @@ HTML_PAGE = r"""
             .filter-panel.collapsed h3::after {
                 transform: rotate(-90deg);
             }
+            
+            /* STATS CARDS - 2 PER ROW ON MOBILE */
+            #performanceData > div:first-child {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 10px !important;
+            }
+            
+            #performanceData > div:first-child > div {
+                padding: 15px !important;
+            }
+            
+            #performanceData > div:first-child > div > div:first-child {
+                font-size: 24px !important;
+            }
+            
+            #performanceData > div:first-child > div > div:last-child {
+                font-size: 11px !important;
+            }
         }
         
         /* Very small mobile (< 400px) */
@@ -8584,7 +8602,7 @@ function switchTab(num) {
 // Load performance data
 // Admin Panel State
 let currentPage = 1;
-let pageSize = 20;
+let pageSize = window.innerWidth <= 768 ? 10 : 20; // 10 on mobile, 20 on desktop
 let allSessions = [];
 
 // Load performance data with pagination
@@ -10615,12 +10633,35 @@ window.addEventListener('load', function() {
 // Detect orientation change and adjust layout
 window.addEventListener('orientationchange', function() {
     setTimeout(function() {
+        // Update pageSize based on new orientation
+        const newPageSize = window.innerWidth <= 768 ? 10 : 20;
+        if (newPageSize !== pageSize) {
+            pageSize = newPageSize;
+            currentPage = 1; // Reset to first page
+            if (typeof loadPerformance === 'function') {
+                loadPerformance(1);
+            }
+        }
+        
         // Re-render charts on orientation change
         if (typeof renderAllCharts === 'function') {
             renderAllCharts();
         }
-        console.log('📱 Orientation changed, charts re-rendered');
+        console.log('📱 Orientation changed, pageSize:', pageSize, 'charts re-rendered');
     }, 300);
+});
+
+// Also handle window resize
+let resizeTimer;
+window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+        const newPageSize = window.innerWidth <= 768 ? 10 : 20;
+        if (newPageSize !== pageSize) {
+            pageSize = newPageSize;
+            console.log('📱 Window resized, new pageSize:', pageSize);
+        }
+    }, 250);
 });
 
 // Prevent iOS zoom on double-tap for specific elements
