@@ -6745,34 +6745,85 @@ HTML_PAGE = r"""
             }
             
             /* ========================================== */
-            /* MOBILE ADMIN PANEL IMPROVEMENTS */
+            /* MOBILE ADMIN PANEL MODAL FIX */
+            /* ========================================== */
+            
+            /* Admin panel outer container */
+            #adminPanel {
+                padding: 0 !important;
+            }
+            
+            /* Admin panel inner container */
+            #adminPanel > div {
+                margin: 0 !important;
+                padding: 15px !important;
+                border-radius: 0 !important;
+                min-height: 100vh;
+                max-width: 100% !important;
+            }
+            
+            /* Admin panel header */
+            #adminPanel > div > div:first-child {
+                flex-direction: column !important;
+                gap: 15px !important;
+                align-items: flex-start !important;
+                margin-bottom: 20px !important;
+            }
+            
+            #adminPanel > div > div:first-child h1 {
+                font-size: 24px !important;
+                width: 100%;
+            }
+            
+            /* Logout/Close buttons container */
+            #adminPanel > div > div:first-child > div {
+                width: 100%;
+                display: flex !important;
+                gap: 10px !important;
+            }
+            
+            #adminPanel > div > div:first-child > div button {
+                flex: 1;
+                padding: 12px 16px !important;
+                font-size: 14px !important;
+            }
+            
+            /* ========================================== */
+            /* MOBILE ADMIN PANEL TABS */
+            /* ========================================== */
+            
+            /* Tabs container - horizontal scroll */
+            #adminPanel > div > div:nth-child(2) {
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                white-space: nowrap !important;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                margin-bottom: 20px !important;
+                padding-bottom: 10px;
+                border-bottom: 2px solid #e0e0e0 !important;
+            }
+            
+            #adminPanel > div > div:nth-child(2)::-webkit-scrollbar {
+                display: none;
+            }
+            
+            .admin-tab {
+                display: inline-block !important;
+                padding: 10px 16px !important;
+                font-size: 13px !important;
+                min-width: auto !important;
+                white-space: nowrap;
+            }
+            
+            /* ========================================== */
+            /* MOBILE ADMIN CONTENT AREAS */
             /* ========================================== */
             
             /* Admin panel container */
             .admin-panel {
                 padding: 15px !important;
                 margin: 10px !important;
-            }
-            
-            /* Admin tabs - horizontal scroll */
-            .admin-panel > div:first-of-type {
-                overflow-x: auto;
-                overflow-y: hidden;
-                white-space: nowrap;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
-                margin-bottom: 20px !important;
-            }
-            
-            .admin-panel > div:first-of-type::-webkit-scrollbar {
-                display: none;
-            }
-            
-            .admin-tab {
-                display: inline-block;
-                padding: 10px 16px !important;
-                font-size: 13px !important;
-                min-width: auto;
             }
             
             /* Hide filter panel by default on mobile */
@@ -6825,10 +6876,16 @@ HTML_PAGE = r"""
                 padding: 15px;
             }
             
-            /* Action buttons - stack vertically */
+            /* Action buttons in content area - stack vertically */
             .admin-content > div:first-child {
                 flex-direction: column !important;
                 gap: 10px !important;
+                margin-bottom: 20px !important;
+            }
+            
+            .admin-content > div:first-child h2 {
+                font-size: 18px !important;
+                margin-bottom: 10px !important;
             }
             
             .admin-content > div:first-child > div {
@@ -6988,6 +7045,14 @@ HTML_PAGE = r"""
             .toast {
                 font-size: 13px;
                 padding: 12px 15px;
+            }
+            
+            #adminPanel > div {
+                padding: 10px !important;
+            }
+            
+            #adminPanel > div > div:first-child h1 {
+                font-size: 20px !important;
             }
         }
     </style>
@@ -10534,7 +10599,7 @@ window.addEventListener('load', function() {
         }
         
         // Make tabs horizontally scrollable with indicator
-        const tabsContainer = document.querySelector('.admin-panel > div:first-of-type');
+        const tabsContainer = document.querySelector('#adminPanel > div > div:nth-child(2)');
         if (tabsContainer) {
             const activeTab = tabsContainer.querySelector('.admin-tab.active');
             if (activeTab) {
