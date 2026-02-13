@@ -2003,9 +2003,9 @@ HTML_PAGE = r"""
         
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #dbe9ee 0%, #e0fbfc 100%);
+            background: linear-gradient(135deg, #69b7d3 0%, #e0fcef 100%);
             min-height: 100vh;
-            color: #57cc99;
+            color: #ffaa00;
             padding: 20px;
         }
         
@@ -2024,7 +2024,7 @@ HTML_PAGE = r"""
         .logo {
             font-size: 2.5rem;
             font-weight: 700;
-            color: #ffcdb2;
+            color: #f57d3d;
             margin-bottom: 16px;
             line-height: 1.2;
             white-space: nowrap;
@@ -2032,7 +2032,7 @@ HTML_PAGE = r"""
         }
         
         .subtitle {
-            color: #4b5a63;
+            color: #4e6d72;
             font-size: 0.95rem;
         }
         
@@ -2062,7 +2062,7 @@ HTML_PAGE = r"""
         
         /* Main Card */
         .main-card {
-            background: #a9def9;
+            background: #ffffff;
             border-radius: 24px;
             padding: 48px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
@@ -2082,7 +2082,7 @@ HTML_PAGE = r"""
             font-size: 1.8rem;
             font-weight: 600;
             margin-bottom: 10px;
-            color: #2f3e46;
+            color: #2c363b;
         }
         
         .setup-description {
@@ -2102,7 +2102,7 @@ HTML_PAGE = r"""
             width: 100%;
             padding: 14px 18px;
             font-size: 1.1rem;
-            border: 2px solid #dbe9ee;
+            border: 2px solid #899aa0;
             border-radius: 12px;
             outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
@@ -2110,7 +2110,7 @@ HTML_PAGE = r"""
         }
         
         .trainee-input input:focus {
-            border-color: #ffcdb2;
+            border-color: #44413f;
             box-shadow: 0 0 0 3px rgba(255, 205, 178, 0.25);
         }
         
