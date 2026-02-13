@@ -2005,7 +2005,7 @@ HTML_PAGE = r"""
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(135deg, #dbe9ee 0%, #e0fbfc 100%);
             min-height: 100vh;
-            color: #2f3e46;
+            color: #57cc99;
             padding: 20px;
         }
         
@@ -2062,7 +2062,7 @@ HTML_PAGE = r"""
         
         /* Main Card */
         .main-card {
-            background: #e0fbfc;
+            background: #a9def9;
             border-radius: 24px;
             padding: 48px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
@@ -2653,7 +2653,7 @@ HTML_PAGE = r"""
         
         body.dark-mode .main-card {
             background: rgba(224, 251, 252, 0.95);
-            border: 1px solid #dbe9ee;
+            border: 1px solid #dbe9ee; 
         }
         
         body.dark-mode .logo {
