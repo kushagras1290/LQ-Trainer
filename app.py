@@ -2003,9 +2003,9 @@ HTML_PAGE = r"""
         
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #9fd4c9 0%, #b8dfd8 100%);
+            background: linear-gradient(135deg, #dbe9ee 0%, #e0fbfc 100%);
             min-height: 100vh;
-            color: #333;
+            color: #2f3e46;
             padding: 20px;
         }
         
@@ -2024,7 +2024,7 @@ HTML_PAGE = r"""
         .logo {
             font-size: 2.5rem;
             font-weight: 700;
-            color: #ff8b7e;
+            color: #ffcdb2;
             margin-bottom: 16px;
             line-height: 1.2;
             white-space: nowrap;
@@ -2032,7 +2032,7 @@ HTML_PAGE = r"""
         }
         
         .subtitle {
-            color: #555;
+            color: #4b5a63;
             font-size: 0.95rem;
         }
         
@@ -2047,7 +2047,7 @@ HTML_PAGE = r"""
         
         .quick-links a {
             font-size: 0.8rem;
-            color: #666;
+            color: #4b5a63;
             text-decoration: none;
             padding: 4px 12px;
             background: rgba(255,255,255,0.5);
@@ -2056,13 +2056,13 @@ HTML_PAGE = r"""
         }
         
         .quick-links a:hover {
-            background: #ff8b7e;
-            color: white;
+            background: #ffcdb2;
+            color: #2f3e46;
         }
         
         /* Main Card */
         .main-card {
-            background: #f5e6d3;
+            background: #e0fbfc;
             border-radius: 24px;
             padding: 48px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
@@ -2082,11 +2082,11 @@ HTML_PAGE = r"""
             font-size: 1.8rem;
             font-weight: 600;
             margin-bottom: 10px;
-            color: #333;
+            color: #2f3e46;
         }
         
         .setup-description {
-            color: #666;
+            color: #4b5a63;
             font-size: 1.1rem;
             margin-bottom: 32px;
             line-height: 1.6;
@@ -2102,7 +2102,7 @@ HTML_PAGE = r"""
             width: 100%;
             padding: 14px 18px;
             font-size: 1.1rem;
-            border: 2px solid #e0e0e0;
+            border: 2px solid #dbe9ee;
             border-radius: 12px;
             outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
@@ -2110,12 +2110,12 @@ HTML_PAGE = r"""
         }
         
         .trainee-input input:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #ffcdb2;
+            box-shadow: 0 0 0 3px rgba(255, 205, 178, 0.25);
         }
         
         .trainee-input input::placeholder {
-            color: #999;
+            color: #5b6870;
         }
         
         /* Gemstone Selection */
@@ -2126,7 +2126,7 @@ HTML_PAGE = r"""
         
         .selection-label {
             font-size: 1rem;
-            color: #555;
+            color: #4b5a63;
             margin-bottom: 16px;
             text-align: left;
             font-weight: 600;
@@ -2139,7 +2139,7 @@ HTML_PAGE = r"""
         }
         
         .gemstone-card {
-            background: #ede0cf;
+            background: #dbe9ee;
             border: 2px solid transparent;
             border-radius: 16px;
             padding: 20px;
@@ -2153,14 +2153,14 @@ HTML_PAGE = r"""
         }
         
         .gemstone-card:hover {
-            border-color: #ecf39e;
+            border-color: #b2ff9e;
             transform: translateY(-2px);
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
         
         .gemstone-card.selected {
-            background: #ecf39e;
-            border-color: #ecf39e;
+            background: #b2ff9e;
+            border-color: #b2ff9e;
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
         }
         
@@ -2178,12 +2178,12 @@ HTML_PAGE = r"""
         .gemstone-name {
             font-size: 1.1rem;
             font-weight: 600;
-            color: #333;
+            color: #2f3e46;
         }
         
         .gemstone-planet {
             font-size: 0.85rem;
-            color: #888;
+            color: #5b6870;
             margin-bottom: 8px;
         }
         
@@ -2198,13 +2198,13 @@ HTML_PAGE = r"""
             background: rgba(255,255,255,0.6);
             border-radius: 12px;
             font-size: 0.75rem;
-            color: #555;
+            color: #4b5a63;
             font-weight: 500;
         }
         
         .gem-tag.difficulty {
-            background: #a8e6cf;
-            color: #2d6a4f;
+            background: #b2ff9e;
+            color: #2f3e46;
         }
         
         /* Mode Selection */
@@ -2213,10 +2213,10 @@ HTML_PAGE = r"""
         .start-btn {
             width: 100%;
             padding: 20px 40px;
-            background: #ff8b7e;
+            background: #ffcdb2;
             border: none;
             border-radius: 14px;
-            color: white;
+            color: #2f3e46;
             font-size: 1.2rem;
             font-weight: 600;
             cursor: pointer;
@@ -2229,9 +2229,9 @@ HTML_PAGE = r"""
         }
         
         .start-btn:hover:not(:disabled) {
-            background: #ff7b6b;
+            background: #ffcdb2;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255, 139, 126, 0.4);
+            box-shadow: 0 6px 20px rgba(255, 205, 178, 0.45);
         }
         
         .start-btn:disabled {
@@ -2243,11 +2243,11 @@ HTML_PAGE = r"""
         .help-text {
             margin-top: 16px;
             font-size: 0.75rem;
-            color: #888;
+            color: #5b6870;
         }
         
         .help-text a {
-            color: #ff8b7e;
+            color: #ffcdb2;
             text-decoration: none;
         }
         
@@ -2274,7 +2274,7 @@ HTML_PAGE = r"""
         
         .session-customer {
             font-size: 0.9rem;
-            color: #666;
+            color: #4b5a63;
             margin-bottom: 6px;
         }
         
@@ -2282,7 +2282,7 @@ HTML_PAGE = r"""
             font-size: 2.5rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
-            color: #ff8b7e;
+            color: #ffcdb2;
         }
         
         /* Voice Orb */
@@ -2298,14 +2298,14 @@ HTML_PAGE = r"""
             width: 180px;
             height: 180px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #ede0cf 0%, #f5e6d3 100%);
+            background: linear-gradient(135deg, #dbe9ee 0%, #e0fbfc 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
             cursor: pointer;
             transition: all 0.3s ease;
-            border: 3px solid #e8d4ba;
+            border: 3px solid #dbe9ee;
         }
         
         .voice-orb::before {
@@ -2314,7 +2314,7 @@ HTML_PAGE = r"""
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: #ff8b7e;
+            background: #ffcdb2;
             opacity: 0;
             transition: opacity 0.3s ease;
         }
@@ -2337,7 +2337,7 @@ HTML_PAGE = r"""
         .orb-ring {
             position: absolute;
             border-radius: 50%;
-            border: 2px solid rgba(255, 139, 126, 0.4);
+            border: 2px solid rgba(255, 205, 178, 0.6);
             opacity: 0;
         }
         
@@ -2364,7 +2364,7 @@ HTML_PAGE = r"""
             width: 100%;
             height: 100%;
             fill: none;
-            stroke: #ff8b7e;
+            stroke: #ffcdb2;
             stroke-width: 1.5;
         }
         
@@ -2375,23 +2375,23 @@ HTML_PAGE = r"""
         
         .status-label {
             font-size: 1rem;
-            color: #333;
+            color: #2f3e46;
             margin-bottom: 4px;
             font-weight: 500;
         }
         
         .status-hint {
             font-size: 0.8rem;
-            color: #888;
+            color: #5b6870;
         }
         
         /* End Button */
         .end-btn {
             padding: 12px 40px;
-            background: rgba(239, 68, 68, 0.1);
-            border: 2px solid #ef4444;
+            background: rgba(255, 205, 178, 0.2);
+            border: 2px solid #ffcdb2;
             border-radius: 50px;
-            color: #ef4444;
+            color: #2f3e46;
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
@@ -2402,8 +2402,8 @@ HTML_PAGE = r"""
         }
         
         .end-btn:hover {
-            background: #ef4444;
-            color: white;
+            background: #ffcdb2;
+            color: #2f3e46;
         }
         
         /* Transcript Panel (Voice) */
@@ -2412,7 +2412,7 @@ HTML_PAGE = r"""
             width: 100%;
             max-height: 150px;
             overflow-y: auto;
-            background: #ede0cf;
+            background: #dbe9ee;
             border-radius: 12px;
             padding: 14px;
         }
@@ -2437,11 +2437,11 @@ HTML_PAGE = r"""
         }
         
         .transcript-entry.user {
-            color: #2d6a4f;
+            color: #2f3e46;
         }
         
         .transcript-entry.ai {
-            color: #9b4d96;
+            color: #2f3e46;
         }
         
         .transcript-entry .speaker {
@@ -2469,9 +2469,9 @@ HTML_PAGE = r"""
             animation: slideDown 0.3s ease;
         }
         
-        .status-message.info { background: #ff8b7e; color: white; }
-        .status-message.success { background: #a8e6cf; color: #2d6a4f; }
-        .status-message.error { background: #ef4444; color: white; }
+        .status-message.info { background: #dbe9ee; color: #2f3e46; }
+        .status-message.success { background: #b2ff9e; color: #2f3e46; }
+        .status-message.error { background: #ffcdb2; color: #2f3e46; }
         
         @keyframes slideDown {
             from { transform: translateX(-50%) translateY(-20px); opacity: 0; }
@@ -2482,13 +2482,13 @@ HTML_PAGE = r"""
         .reports-section {
             margin-top: 32px;
             padding-top: 24px;
-            border-top: 2px solid #e8d4ba;
+            border-top: 2px solid #dbe9ee;
         }
         
         .reports-title {
             font-size: 1.1rem;
             font-weight: 600;
-            color: #555;
+            color: #4b5a63;
             margin-bottom: 16px;
         }
         
@@ -2497,7 +2497,7 @@ HTML_PAGE = r"""
             align-items: center;
             justify-content: space-between;
             padding: 12px 16px;
-            background: #ede0cf;
+            background: #dbe9ee;
             border-radius: 10px;
             margin-bottom: 10px;
         }
@@ -2506,8 +2506,8 @@ HTML_PAGE = r"""
             font-size: 1rem;
         }
         
-        .report-info .name { color: #333; font-weight: 500; }
-        .report-info .meta { color: #888; font-size: 0.85rem; }
+        .report-info .name { color: #2f3e46; font-weight: 500; }
+        .report-info .meta { color: #5b6870; font-size: 0.85rem; }
         
         .report-score {
             padding: 6px 14px;
@@ -2516,12 +2516,12 @@ HTML_PAGE = r"""
             font-weight: 600;
         }
         
-        .report-score.high { background: #a8e6cf; color: #2d6a4f; }
-        .report-score.medium { background: #ffe066; color: #7c6f00; }
-        .report-score.low { background: #ffb4a2; color: #9d2a2a; }
+        .report-score.high { background: #b2ff9e; color: #2f3e46; }
+        .report-score.medium { background: #e0fbfc; color: #2f3e46; }
+        .report-score.low { background: #ffcdb2; color: #2f3e46; }
         
         .report-link {
-            color: #ff8b7e;
+            color: #ffcdb2;
             text-decoration: none;
             font-size: 0.8rem;
             font-weight: 500;
@@ -2536,9 +2536,9 @@ HTML_PAGE = r"""
             display: inline-block;
             width: 16px;
             height: 16px;
-            border: 2px solid rgba(255, 139, 126, 0.3);
+            border: 2px solid rgba(255, 205, 178, 0.35);
             border-radius: 50%;
-            border-top-color: #ff8b7e;
+            border-top-color: #ffcdb2;
             animation: spin 1s linear infinite;
         }
         
@@ -2550,7 +2550,7 @@ HTML_PAGE = r"""
             margin-top: 32px;
             padding-top: 20px;
             font-size: 0.9rem;
-            color: #888;
+            color: #5b6870;
         }
         
         @media (max-width: 640px) {
@@ -2593,14 +2593,14 @@ HTML_PAGE = r"""
             align-items: center;
             gap: 12px;
             animation: slideIn 0.3s ease-out;
-            border-left: 4px solid #4CAF50;
+            border-left: 4px solid #b2ff9e;
             min-width: 300px;
         }
         
-        .toast.success { border-left-color: #4CAF50; }
-        .toast.error { border-left-color: #f44336; }
-        .toast.warning { border-left-color: #ff9800; }
-        .toast.info { border-left-color: #2196F3; }
+        .toast.success { border-left-color: #b2ff9e; }
+        .toast.error { border-left-color: #ffcdb2; }
+        .toast.warning { border-left-color: #dbe9ee; }
+        .toast.info { border-left-color: #dbe9ee; }
         
         .toast-icon {
             font-size: 24px;
@@ -2610,7 +2610,7 @@ HTML_PAGE = r"""
         .toast-content {
             flex: 1;
             font-size: 14px;
-            color: #333;
+            color: #2f3e46;
         }
         
         .toast-close {
@@ -2618,13 +2618,13 @@ HTML_PAGE = r"""
             border: none;
             font-size: 20px;
             cursor: pointer;
-            color: #999;
+            color: #5b6870;
             padding: 0;
             line-height: 1;
         }
         
         .toast-close:hover {
-            color: #333;
+            color: #2f3e46;
         }
         
         @keyframes slideIn {
@@ -2647,69 +2647,69 @@ HTML_PAGE = r"""
         
         /* DARK MODE STYLES */
         body.dark-mode {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: #e0e0e0;
+            background: linear-gradient(135deg, #dbe9ee 0%, #e0fbfc 100%);
+            color: #2f3e46;
         }
         
         body.dark-mode .main-card {
-            background: rgba(30, 30, 46, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(224, 251, 252, 0.95);
+            border: 1px solid #dbe9ee;
         }
         
         body.dark-mode .logo {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ffcdb2 0%, #b2ff9e 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         
         body.dark-mode .subtitle {
-            color: #b0b0b0;
+            color: #4b5a63;
         }
         
         body.dark-mode .gemstone-card {
-            background: rgba(40, 40, 60, 0.8);
-            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(219, 233, 238, 0.85);
+            border: 2px solid #dbe9ee;
         }
         
         body.dark-mode .gemstone-card:hover {
-            border-color: rgba(102, 126, 234, 0.5);
-            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+            border-color: #ffcdb2;
+            box-shadow: 0 8px 24px rgba(255, 205, 178, 0.35);
         }
         
         body.dark-mode .gemstone-card.selected {
-            border-color: #667eea;
-            background: rgba(102, 126, 234, 0.2);
+            border-color: #b2ff9e;
+            background: rgba(178, 255, 158, 0.35);
         }
         
         body.dark-mode input,
         body.dark-mode select,
         body.dark-mode textarea {
-            background: rgba(40, 40, 60, 0.8);
-            border-color: rgba(255, 255, 255, 0.1);
-            color: #e0e0e0;
+            background: rgba(224, 251, 252, 0.9);
+            border-color: #dbe9ee;
+            color: #2f3e46;
         }
         
         body.dark-mode .admin-panel {
-            background: rgba(30, 30, 46, 0.95);
-            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(224, 251, 252, 0.95);
+            border-color: #dbe9ee;
         }
         
         body.dark-mode .performance-row {
-            border-bottom-color: rgba(255, 255, 255, 0.05);
+            border-bottom-color: rgba(219, 233, 238, 0.85);
         }
         
         body.dark-mode .performance-header {
-            background: rgba(40, 40, 60, 0.8);
+            background: rgba(219, 233, 238, 0.95);
         }
         
         body.dark-mode .toast {
-            background: rgba(40, 40, 60, 0.95);
-            color: #e0e0e0;
+            background: rgba(224, 251, 252, 0.95);
+            color: #2f3e46;
             box-shadow: 0 4px 12px rgba(0,0,0,0.5);
         }
         
         body.dark-mode .toast-content {
-            color: #e0e0e0;
+            color: #2f3e46;
         }
         
         /* Dark Mode Toggle Button */
@@ -2720,7 +2720,7 @@ HTML_PAGE = r"""
             width: 50px;
             height: 50px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ffcdb2 0%, #b2ff9e 100%);
             border: none;
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
@@ -2742,14 +2742,14 @@ HTML_PAGE = r"""
         
         /* LOADING SKELETON SCREENS */
         .skeleton {
-            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background: linear-gradient(90deg, #e0fbfc 25%, #dbe9ee 50%, #e0fbfc 75%);
             background-size: 200% 100%;
             animation: shimmer 1.5s infinite;
             border-radius: 4px;
         }
         
         body.dark-mode .skeleton {
-            background: linear-gradient(90deg, #2a2a3e 25%, #3a3a4e 50%, #2a2a3e 75%);
+            background: linear-gradient(90deg, #dbe9ee 25%, #e0fbfc 50%, #dbe9ee 75%);
             background-size: 200% 100%;
         }
         
@@ -2762,7 +2762,7 @@ HTML_PAGE = r"""
             display: flex;
             gap: 15px;
             padding: 15px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #dbe9ee;
         }
         
         .skeleton-item {
@@ -2802,17 +2802,17 @@ HTML_PAGE = r"""
         .filter-label {
             font-size: 13px;
             font-weight: 600;
-            color: #666;
+            color: #4b5a63;
         }
         
         body.dark-mode .filter-label {
-            color: #b0b0b0;
+            color: #4b5a63;
         }
         
         .filter-input,
         .filter-select {
             padding: 10px 12px;
-            border: 2px solid #ddd;
+            border: 2px solid #dbe9ee;
             border-radius: 6px;
             font-size: 14px;
             outline: none;
@@ -2821,7 +2821,7 @@ HTML_PAGE = r"""
         
         .filter-input:focus,
         .filter-select:focus {
-            border-color: #007bff;
+            border-color: #ffcdb2;
         }
         
         .filter-actions {
@@ -2841,21 +2841,21 @@ HTML_PAGE = r"""
         }
         
         .filter-btn.primary {
-            background: #007bff;
+            background: #ffcdb2;
             color: white;
         }
         
         .filter-btn.primary:hover {
-            background: #0056b3;
+            background: #dbe9ee;
         }
         
         .filter-btn.secondary {
-            background: #6c757d;
+            background: #dbe9ee;
             color: white;
         }
         
         .filter-btn.secondary:hover {
-            background: #545b62;
+            background: #dbe9ee;
         }
         
         /* CHARTS SECTION */
@@ -2881,11 +2881,11 @@ HTML_PAGE = r"""
             font-size: 16px;
             font-weight: 600;
             margin-bottom: 15px;
-            color: #333;
+            color: #2f3e46;
         }
         
         body.dark-mode .chart-title {
-            color: #e0e0e0;
+            color: #2f3e46;
         }
         
         .chart-container {
@@ -2902,7 +2902,7 @@ HTML_PAGE = r"""
         .search-input {
             width: 100%;
             padding: 12px 45px 12px 15px;
-            border: 2px solid #ddd;
+            border: 2px solid #dbe9ee;
             border-radius: 8px;
             font-size: 15px;
             outline: none;
@@ -2910,7 +2910,7 @@ HTML_PAGE = r"""
         }
         
         .search-input:focus {
-            border-color: #007bff;
+            border-color: #ffcdb2;
         }
         
         .search-icon {
@@ -2918,7 +2918,7 @@ HTML_PAGE = r"""
             right: 15px;
             top: 50%;
             transform: translateY(-50%);
-            color: #999;
+            color: #5b6870;
             font-size: 18px;
         }
         
@@ -2969,7 +2969,7 @@ HTML_PAGE = r"""
         }
         
         .comparison-session {
-            border: 2px solid #ddd;
+            border: 2px solid #dbe9ee;
             border-radius: 8px;
             padding: 20px;
         }
@@ -3027,33 +3027,33 @@ HTML_PAGE = r"""
             width: 10px;
             height: 10px;
             border-radius: 50%;
-            background: #ddd;
+            background: #dbe9ee;
         }
         
         .tutorial-dot.active {
-            background: #007bff;
+            background: #ffcdb2;
         }
         
         .tutorial-title {
             font-size: 24px;
             font-weight: 700;
             margin-bottom: 15px;
-            color: #333;
+            color: #2f3e46;
         }
         
         body.dark-mode .tutorial-title {
-            color: #e0e0e0;
+            color: #2f3e46;
         }
         
         .tutorial-text {
             font-size: 16px;
             line-height: 1.6;
-            color: #666;
+            color: #4b5a63;
             margin-bottom: 30px;
         }
         
         body.dark-mode .tutorial-text {
-            color: #b0b0b0;
+            color: #4b5a63;
         }
         
         .tutorial-actions {
@@ -3073,21 +3073,21 @@ HTML_PAGE = r"""
         }
         
         .tutorial-btn.primary {
-            background: #007bff;
+            background: #ffcdb2;
             color: white;
         }
         
         .tutorial-btn.primary:hover {
-            background: #0056b3;
+            background: #dbe9ee;
         }
         
         .tutorial-btn.secondary {
-            background: #6c757d;
+            background: #dbe9ee;
             color: white;
         }
         
         .tutorial-btn.secondary:hover {
-            background: #545b62;
+            background: #dbe9ee;
         }
         
         /* MOBILE RESPONSIVENESS IMPROVEMENTS */
@@ -3194,7 +3194,7 @@ HTML_PAGE = r"""
                 scrollbar-width: none;
                 margin-bottom: 20px !important;
                 padding-bottom: 10px;
-                border-bottom: 2px solid #e0e0e0 !important;
+                border-bottom: 2px solid #dbe9ee !important;
             }
             
             #adminPanel > div > div:nth-child(2)::-webkit-scrollbar {
@@ -3229,7 +3229,7 @@ HTML_PAGE = r"""
                 display: block;
                 width: 100%;
                 padding: 12px;
-                background: #007bff;
+                background: #ffcdb2;
                 color: white;
                 border: none;
                 border-radius: 8px;
@@ -3302,7 +3302,7 @@ HTML_PAGE = r"""
             .performance-row:not(.performance-header) {
                 display: block !important;
                 background: white;
-                border: 1px solid #e0e0e0;
+                border: 1px solid #dbe9ee;
                 border-radius: 8px;
                 padding: 15px;
                 margin-bottom: 12px;
@@ -3319,7 +3319,7 @@ HTML_PAGE = r"""
                 justify-content: space-between;
                 align-items: center;
                 padding: 8px 0;
-                border-bottom: 1px solid #f0f0f0;
+                border-bottom: 1px solid #e0fbfc;
             }
             
             body.dark-mode .performance-row:not(.performance-header) > div {
@@ -3534,7 +3534,7 @@ HTML_PAGE = r"""
                 <div class="reports-section" id="reportsSection">
                     <div class="reports-title">Recent Sessions</div>
                     <div id="reports">
-                        <p style="color: #888; font-size: 0.85rem;">Complete a session to see your reports here.</p>
+                        <p style="color: #5b6870; font-size: 0.85rem;">Complete a session to see your reports here.</p>
                     </div>
                 </div>
             </div>
@@ -4250,7 +4250,7 @@ You are the buyer. The human is the seller. Stay in character.`;
                     downloadLink.click();
                     document.body.removeChild(downloadLink);
                     
-                    showStatus(`Score: ${result.score}/10 | <a href="${pdfUrl}" download style="color: white; text-decoration: underline; font-weight: bold;">Click to Download Report</a>`, 'success');
+                    showStatus(`Score: ${result.score}/10 | <a href="${pdfUrl}" download style="color: #2f3e46; text-decoration: underline; font-weight: bold;">Click to Download Report</a>`, 'success');
                 } else {
                     showStatus(`Error: ${result.error || 'Failed to generate report'}`, 'error');
                 }
@@ -4333,7 +4333,7 @@ You are the buyer. The human is the seller. Stay in character.`;
                         </div>`;
                     }).join('');
                 } else {
-                    container.innerHTML = '<p style="color: #888; font-size: 0.85rem;">Complete a session to see reports.</p>';
+                    container.innerHTML = '<p style="color: #5b6870; font-size: 0.85rem;">Complete a session to see reports.</p>';
                 }
             } catch (err) {
                 console.error('Error loading reports:', err);
@@ -4351,17 +4351,17 @@ You are the buyer. The human is the seller. Stay in character.`;
 
 <!-- Custom Password Modal -->
 <div id="passwordModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:20000; align-items:center; justify-content:center;">
-    <div style="background:#2c3e50; border-radius:12px; padding:30px; box-shadow:0 10px 40px rgba(0,0,0,0.5); min-width:400px;">
+    <div style="background:#e0fbfc; border-radius:12px; padding:30px; box-shadow:0 10px 40px rgba(0,0,0,0.5); min-width:400px;">
         <div style="display:flex; align-items:center; margin-bottom:20px;">
             <span style="font-size:24px; margin-right:10px;">Admin</span>
-            <h3 style="margin:0; color:white; font-size:18px;">Admin Login</h3>
+            <h3 style="margin:0; color:#2f3e46; font-size:18px;">Admin Login</h3>
         </div>
-        <input type="text" id="adminUsernameInput" placeholder="Username" style="width:100%; padding:12px; border:2px solid #34495e; border-radius:8px; font-size:16px; margin-bottom:12px; background:#34495e; color:white;" autofocus>
-        <input type="password" id="adminPasswordInput" placeholder="Password" style="width:100%; padding:12px; border:2px solid #34495e; border-radius:8px; font-size:16px; margin-bottom:20px; background:#34495e; color:white;">
-        <div id="loginError" style="color:#e74c3c; font-size:14px; margin-bottom:12px; display:none;"></div>
+        <input type="text" id="adminUsernameInput" placeholder="Username" style="width:100%; padding:12px; border:2px solid #dbe9ee; border-radius:8px; font-size:16px; margin-bottom:12px; background:#dbe9ee; color:#2f3e46;" autofocus>
+        <input type="password" id="adminPasswordInput" placeholder="Password" style="width:100%; padding:12px; border:2px solid #dbe9ee; border-radius:8px; font-size:16px; margin-bottom:20px; background:#dbe9ee; color:#2f3e46;">
+        <div id="loginError" style="color:#ffcdb2; font-size:14px; margin-bottom:12px; display:none;"></div>
         <div style="display:flex; justify-content:flex-end; gap:10px;">
-            <button onclick="cancelPasswordPrompt()" style="padding:10px 24px; background:#95a5a6; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Cancel</button>
-            <button onclick="submitPassword()" style="padding:10px 24px; background:#3498db; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Login</button>
+            <button onclick="cancelPasswordPrompt()" style="padding:10px 24px; background:#dbe9ee; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Cancel</button>
+            <button onclick="submitPassword()" style="padding:10px 24px; background:#dbe9ee; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Login</button>
         </div>
     </div>
 </div>
@@ -4372,13 +4372,13 @@ You are the buyer. The human is the seller. Stay in character.`;
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
             <h1 style="margin:0;">Admin Dashboard</h1>
             <div style="display:flex; gap:10px;">
-                <button onclick="logoutAdmin()" style="padding:10px 20px; background:#666; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Logout</button>
-                <button onclick="toggleAdmin()" style="padding:10px 20px; background:#ff6b6b; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Close</button>
+                <button onclick="logoutAdmin()" style="padding:10px 20px; background:#4b5a63; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Logout</button>
+                <button onclick="toggleAdmin()" style="padding:10px 20px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Close</button>
             </div>
         </div>
         
         <!-- Tabs -->
-        <div style="display:flex; gap:10px; margin-bottom:30px; border-bottom:2px solid #e0e0e0;">
+        <div style="display:flex; gap:10px; margin-bottom:30px; border-bottom:2px solid #dbe9ee;">
             <button id="tab1" class="admin-tab active" onclick="switchTab(1)">Performance</button>
             <button id="tab2" class="admin-tab" onclick="switchTab(2)">Personalities</button>
             <button id="tab4" class="admin-tab" onclick="switchTab(4)">Custom</button>
@@ -4390,8 +4390,8 @@ You are the buyer. The human is the seller. Stay in character.`;
             <div style="display:flex; justify-content:space-between; margin-bottom:20px; align-items:center;">
                 <h2 style="margin:0;">All Training Sessions</h2>
                 <div style="display:flex; gap:10px;">
-                    <button onclick="openComparison()" style="padding:14px 24px; background:#2196F3; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px;"> Compare Sessions</button>
-                    <button onclick="exportExcel()" style="padding:14px 24px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px;"> Export to Excel</button>
+                    <button onclick="openComparison()" style="padding:14px 24px; background:#dbe9ee; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px;"> Compare Sessions</button>
+                    <button onclick="exportExcel()" style="padding:14px 24px; background:#b2ff9e; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px;"> Export to Excel</button>
                 </div>
             </div>
             
@@ -4508,41 +4508,41 @@ You are the buyer. The human is the seller. Stay in character.`;
         <!-- Tab 2: Personalities -->
         <div id="content2" class="admin-content" style="display:none;">
             <h2>Enable/Disable Personalities</h2>
-            <p style="color:#666; margin-bottom:20px;">Toggle personalities on/off. Disabled personalities won't appear in random selection.</p>
+            <p style="color:#4b5a63; margin-bottom:20px;">Toggle personalities on/off. Disabled personalities won't appear in random selection.</p>
             <div id="personalityToggles" style="display:grid; gap:10px; margin-top:20px;"></div>
         </div>
         
         <!-- Tab 4: Custom Personalities -->
         <div id="content4" class="admin-content" style="display:none;">
             <h2>Create Custom Personality</h2>
-            <p style="color:#666; margin-bottom:20px;">Create a new customer personality. After saving, manually add the ID to the personality arrays in code.</p>
+            <p style="color:#4b5a63; margin-bottom:20px;">Create a new customer personality. After saving, manually add the ID to the personality arrays in code.</p>
             <div style="margin-top:20px;">
-                <input id="customId" placeholder="ID (e.g., diamond_amateur)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px; font-size:14px;">
-                <input id="customName" placeholder="Name (e.g., Diamond - Amateur)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px; font-size:14px;">
-                <input id="customStone" placeholder="Gemstone (e.g., Diamond)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px; font-size:14px;">
-                <input id="customBudget" placeholder="Budget Range (e.g., 1,00,000 - 10,00,000)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px; font-size:14px;">
-                <textarea id="customPrompt" placeholder="System Prompt (full customer personality description)" rows="10" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:5px; font-size:14px; font-family:monospace;"></textarea>
-                <button onclick="saveCustom()" style="margin-top:10px; padding:10px 30px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;"> Save Custom Personality</button>
+                <input id="customId" placeholder="ID (e.g., diamond_amateur)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px;">
+                <input id="customName" placeholder="Name (e.g., Diamond - Amateur)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px;">
+                <input id="customStone" placeholder="Gemstone (e.g., Diamond)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px;">
+                <input id="customBudget" placeholder="Budget Range (e.g., 1,00,000 - 10,00,000)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px;">
+                <textarea id="customPrompt" placeholder="System Prompt (full customer personality description)" rows="10" style="width:100%; padding:12px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px; font-family:monospace;"></textarea>
+                <button onclick="saveCustom()" style="margin-top:10px; padding:10px 30px; background:#b2ff9e; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600;"> Save Custom Personality</button>
             </div>
         </div>
         
         <!-- Tab 5: User Management (Developer & Admin) -->
         <div id="content5" class="admin-content" style="display:none;">
             <h2>User Management</h2>
-            <p style="color:#666; margin-bottom:20px;"> Admin & Developer Access - Manage admin panel users</p>
+            <p style="color:#4b5a63; margin-bottom:20px;"> Admin & Developer Access - Manage admin panel users</p>
             
             <!-- Add New User -->
-            <div style="background:#f0f8ff; padding:20px; border-radius:10px; margin-bottom:30px; border:2px solid #3498db;">
-                <h3 style="color:#3498db; margin-top:0;"> Add New User</h3>
-                <input id="newUsername" placeholder="Username" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px; font-size:14px;">
-                <input id="newPassword" type="password" placeholder="Password (min 6 characters)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px; font-size:14px;">
-                <select id="newUserRole" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:5px; font-size:14px;">
+            <div style="background:#e0fbfc; padding:20px; border-radius:10px; margin-bottom:30px; border:2px solid #dbe9ee;">
+                <h3 style="color:#2f3e46; margin-top:0;"> Add New User</h3>
+                <input id="newUsername" placeholder="Username" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px;">
+                <input id="newPassword" type="password" placeholder="Password (min 6 characters)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px;">
+                <select id="newUserRole" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #dbe9ee; border-radius:5px; font-size:14px;">
                     <option value="admin">Admin</option>
                     <option value="manager">Manager</option>
                     <option value="viewer">Viewer</option>
                 </select>
-                <p style="color:#999; font-size:12px; margin-bottom:10px;"> Note: New logins can be added via admin only</p>
-                <button onclick="createNewUser()" style="padding:10px 30px; background:#4CAF50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;"> Create User</button>
+                <p style="color:#5b6870; font-size:12px; margin-bottom:10px;"> Note: New logins can be added via admin only</p>
+                <button onclick="createNewUser()" style="padding:10px 30px; background:#b2ff9e; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600;"> Create User</button>
             </div>
             
             <!-- Existing Users List -->
@@ -4553,7 +4553,7 @@ You are the buyer. The human is the seller. Stay in character.`;
 </div>
 
 <!-- Admin Access Button -->
-<button onclick="toggleAdmin()" style="position:fixed; bottom:20px; right:20px; width:60px; height:60px; background:#FF6B6B; color:white; border:none; border-radius:50%; cursor:pointer; font-size:24px; box-shadow:0 4px 15px rgba(0,0,0,0.3); z-index:9999; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+<button onclick="toggleAdmin()" style="position:fixed; bottom:20px; right:20px; width:60px; height:60px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:50%; cursor:pointer; font-size:24px; box-shadow:0 4px 15px rgba(0,0,0,0.3); z-index:9999; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
     
 </button>
 
@@ -4568,18 +4568,18 @@ You are the buyer. The human is the seller. Stay in character.`;
     transition:0.3s;
 }
 .admin-tab:hover {
-    background:#f9f9f9;
+    background:#e0fbfc;
 }
 .admin-tab.active {
-    border-bottom-color:#FF6B6B;
-    color:#FF6B6B;
+    border-bottom-color:#ffcdb2;
+    color:#ffcdb2;
     font-weight:600;
 }
 .performance-row {
     display:grid;
     grid-template-columns:100px 140px 120px 120px 90px 70px 70px 120px;
     padding:12px;
-    border-bottom:1px solid #eee;
+    border-bottom:1px solid #dbe9ee;
     align-items:center;
     font-size:14px;
 }
@@ -4589,36 +4589,36 @@ body .admin-content .performance-row {
     grid-template-columns: 50px 100px 140px 120px 120px 90px 70px 70px 120px;
 }
 .performance-row:hover {
-    background:#f9f9f9;
+    background:#e0fbfc;
 }
 .performance-header {
     font-weight:600;
-    background:#f0f0f0;
-    border-bottom:2px solid #ddd;
+    background:#e0fbfc;
+    border-bottom:2px solid #dbe9ee;
 }
 .toggle-box {
     display:flex;
     justify-content:space-between;
     align-items:center;
     padding:15px;
-    background:#f9f9f9;
+    background:#e0fbfc;
     border-radius:8px;
     transition:0.2s;
 }
 .toggle-box:hover {
-    background:#f0f0f0;
+    background:#e0fbfc;
 }
 .toggle-switch {
     width:50px;
     height:25px;
-    background:#ccc;
+    background:#dbe9ee;
     border-radius:15px;
     position:relative;
     cursor:pointer;
     transition:0.3s;
 }
 .toggle-switch.on {
-    background:#4CAF50;
+    background:#b2ff9e;
 }
 .toggle-switch::after {
     content:'';
@@ -4753,7 +4753,7 @@ async function submitPassword() {
     
     // Show loading state
     errorDiv.textContent = ' Authenticating...';
-    errorDiv.style.color = '#f39c12';
+    errorDiv.style.color = '#ffcdb2';
     errorDiv.style.display = 'block';
     
     try {
@@ -4779,12 +4779,12 @@ async function submitPassword() {
             }
         } else {
             errorDiv.textContent = ' ' + (result.error || 'Invalid credentials');
-            errorDiv.style.color = '#e74c3c';
+            errorDiv.style.color = '#ffcdb2';
             errorDiv.style.display = 'block';
         }
     } catch (error) {
         errorDiv.textContent = ' Login failed: ' + error.message;
-        errorDiv.style.color = '#e74c3c';
+        errorDiv.style.color = '#ffcdb2';
         errorDiv.style.display = 'block';
     }
 }
@@ -4992,21 +4992,21 @@ async function loadPerformance(page = 1) {
         // Statistics cards
         if (allSessions.length > 0) {
             html += `<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:15px; margin-bottom:25px;">
-                <div style="background:#f0f9ff; padding:20px; border-radius:10px; border-left:4px solid #3b82f6;">
-                    <div style="font-size:28px; font-weight:700; color:#1e40af;">${allSessions.length}</div>
-                    <div style="color:#64748b; margin-top:5px;">Total Sessions</div>
+                <div style="background:#e0fbfc; padding:20px; border-radius:10px; border-left:4px solid #dbe9ee;">
+                    <div style="font-size:28px; font-weight:700; color:#2f3e46;">${allSessions.length}</div>
+                    <div style="color:#4b5a63; margin-top:5px;">Total Sessions</div>
                 </div>
-                <div style="background:#f0fdf4; padding:20px; border-radius:10px; border-left:4px solid #22c55e;">
-                    <div style="font-size:28px; font-weight:700; color:#15803d;">${completedSessions.length}</div>
-                    <div style="color:#64748b; margin-top:5px;">Completed</div>
+                <div style="background:#e0fbfc; padding:20px; border-radius:10px; border-left:4px solid #b2ff9e;">
+                    <div style="font-size:28px; font-weight:700; color:#2f3e46;">${completedSessions.length}</div>
+                    <div style="color:#4b5a63; margin-top:5px;">Completed</div>
                 </div>
-                <div style="background:#fef3c7; padding:20px; border-radius:10px; border-left:4px solid #f59e0b;">
-                    <div style="font-size:28px; font-weight:700; color:#b45309;">${avgScore}</div>
-                    <div style="color:#64748b; margin-top:5px;">Average Score</div>
+                <div style="background:#e0fbfc; padding:20px; border-radius:10px; border-left:4px solid #ffcdb2;">
+                    <div style="font-size:28px; font-weight:700; color:#2f3e46;">${avgScore}</div>
+                    <div style="color:#4b5a63; margin-top:5px;">Average Score</div>
                 </div>
-                <div style="background:#fce7f3; padding:20px; border-radius:10px; border-left:4px solid #ec4899;">
-                    <div style="font-size:28px; font-weight:700; color:#be185d;">${highestScore}</div>
-                    <div style="color:#64748b; margin-top:5px;">Highest Score</div>
+                <div style="background:#e0fbfc; padding:20px; border-radius:10px; border-left:4px solid #ffcdb2;">
+                    <div style="font-size:28px; font-weight:700; color:#2f3e46;">${highestScore}</div>
+                    <div style="color:#4b5a63; margin-top:5px;">Highest Score</div>
                 </div>
             </div>`;
         }
@@ -5017,8 +5017,8 @@ async function loadPerformance(page = 1) {
         // Add bulk action buttons below stats (for admin only)
         if (isAdmin && allSessions.length > 0) {
             html += `<div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
-                <button id="bulkPdfBtn" onclick="downloadBulkPDF()" style="padding:14px 24px; background:#9C27B0; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px; display:none;"> Download PDFs (<span id="pdfCount">0</span>)</button>
-                <button id="bulkDeleteBtn" onclick="deleteSelectedSessions()" style="padding:14px 24px; background:#dc3545; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px; display:none;"> Delete Selected (<span id="selectedCount">0</span>)</button>
+                <button id="bulkPdfBtn" onclick="downloadBulkPDF()" style="padding:14px 24px; background:#dbe9ee; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px; display:none;"> Download PDFs (<span id="pdfCount">0</span>)</button>
+                <button id="bulkDeleteBtn" onclick="deleteSelectedSessions()" style="padding:14px 24px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:16px; display:none;"> Delete Selected (<span id="selectedCount">0</span>)</button>
             </div>`;
         }
         
@@ -5033,7 +5033,7 @@ async function loadPerformance(page = 1) {
         }
         
         if (sessions.length === 0) {
-            html += '<div style="padding:40px; text-align:center; color:#999;"> No training sessions yet. Complete a session to see data here.</div>';
+            html += '<div style="padding:40px; text-align:center; color:#5b6870;"> No training sessions yet. Complete a session to see data here.</div>';
         } else {
             sessions.forEach(s => {
                 const date = s.created_at ? new Date(s.created_at).toLocaleDateString() : 'N/A';
@@ -5044,15 +5044,15 @@ async function loadPerformance(page = 1) {
                 
                 // Color coding for grades
                 const gradeColor = 
-                    grade === 'A' || grade === 'A-' ? '#4CAF50' :
-                    grade === 'B+' || grade === 'B' || grade === 'B-' ? '#8BC34A' :
-                    grade === 'C+' || grade === 'C' || grade === 'C-' ? '#FF9800' :
-                    grade === 'D+' || grade === 'D' || grade === 'D-' ? '#FF5722' :
-                    '#999';
+                    grade === 'A' || grade === 'A-' ? '#b2ff9e' :
+                    grade === 'B+' || grade === 'B' || grade === 'B-' ? '#dbe9ee' :
+                    grade === 'C+' || grade === 'C' || grade === 'C-' ? '#e0fbfc' :
+                    grade === 'D+' || grade === 'D' || grade === 'D-' ? '#ffcdb2' :
+                    '#5b6870';
                 
                 const statusBadge = status === 'completed' ? 
-                    '<span style="background:#4CAF50; color:white; padding:2px 8px; border-radius:10px; font-size:11px;"> Done</span>' :
-                    '<span style="background:#FF9800; color:white; padding:2px 8px; border-radius:10px; font-size:11px;"> Active</span>';
+                    '<span style="background:#b2ff9e; color:#2f3e46; padding:2px 8px; border-radius:10px; font-size:11px;"> Done</span>' :
+                    '<span style="background:#dbe9ee; color:#2f3e46; padding:2px 8px; border-radius:10px; font-size:11px;"> Active</span>';
                 
                 // Checkbox only for admin
                 const checkbox = isAdmin ? 
@@ -5060,8 +5060,8 @@ async function loadPerformance(page = 1) {
                 
                 // PDF button
                 const pdfBtn = status === 'completed' ? 
-                    `<button onclick="downloadReport('${s.session_id}')" style="padding:6px 14px; background:#007bff; color:white; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='#0056b3'" onmouseout="this.style.background='#007bff'"> Download</button>` :
-                    `<span style="color:#999; font-size:12px;"></span>`;
+                    `<button onclick="downloadReport('${s.session_id}')" style="padding:6px 14px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='#dbe9ee'" onmouseout="this.style.background='#ffcdb2'"> Download</button>` :
+                    `<span style="color:#5b6870; font-size:12px;"></span>`;
                 
                 if (isAdmin) {
                     html += `<div class="performance-row">
@@ -5094,26 +5094,26 @@ async function loadPerformance(page = 1) {
         if (totalPages > 1) {
             html += `<div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:25px; padding:20px;">
                 <button onclick="loadPerformance(1)" ${currentPage === 1 ? 'disabled' : ''} 
-                    style="padding:8px 12px; background:${currentPage === 1 ? '#ddd' : '#007bff'}; color:${currentPage === 1 ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === 1 ? 'not-allowed' : 'pointer'};">
+                    style="padding:8px 12px; background:${currentPage === 1 ? '#dbe9ee' : '#ffcdb2'}; color:${currentPage === 1 ? '#5b6870' : '#2f3e46'}; border:none; border-radius:5px; cursor:${currentPage === 1 ? 'not-allowed' : 'pointer'};">
                      First
                 </button>
                 <button onclick="loadPerformance(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
-                    style="padding:8px 12px; background:${currentPage === 1 ? '#ddd' : '#007bff'}; color:${currentPage === 1 ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === 1 ? 'not-allowed' : 'pointer'};">
+                    style="padding:8px 12px; background:${currentPage === 1 ? '#dbe9ee' : '#ffcdb2'}; color:${currentPage === 1 ? '#5b6870' : '#2f3e46'}; border:none; border-radius:5px; cursor:${currentPage === 1 ? 'not-allowed' : 'pointer'};">
                      Prev
                 </button>
-                <span style="padding:8px 16px; background:#f8f9fa; border-radius:5px; font-weight:600;">
+                <span style="padding:8px 16px; background:#e0fbfc; border-radius:5px; font-weight:600;">
                     Page ${currentPage} of ${totalPages} (${allSessions.length} total)
                 </span>
                 <button onclick="loadPerformance(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
-                    style="padding:8px 12px; background:${currentPage === totalPages ? '#ddd' : '#007bff'}; color:${currentPage === totalPages ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === totalPages ? 'not-allowed' : 'pointer'};">
+                    style="padding:8px 12px; background:${currentPage === totalPages ? '#dbe9ee' : '#ffcdb2'}; color:${currentPage === totalPages ? '#5b6870' : '#2f3e46'}; border:none; border-radius:5px; cursor:${currentPage === totalPages ? 'not-allowed' : 'pointer'};">
                     Next 
                 </button>
                 <button onclick="loadPerformance(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''} 
-                    style="padding:8px 12px; background:${currentPage === totalPages ? '#ddd' : '#007bff'}; color:${currentPage === totalPages ? '#999' : 'white'}; border:none; border-radius:5px; cursor:${currentPage === totalPages ? 'not-allowed' : 'pointer'};">
+                    style="padding:8px 12px; background:${currentPage === totalPages ? '#dbe9ee' : '#ffcdb2'}; color:${currentPage === totalPages ? '#5b6870' : '#2f3e46'}; border:none; border-radius:5px; cursor:${currentPage === totalPages ? 'not-allowed' : 'pointer'};">
                     Last 
                 </button>
                 <select onchange="pageSize = parseInt(this.value); loadPerformance(1);" 
-                    style="padding:8px 12px; border:1px solid #ddd; border-radius:5px; cursor:pointer;">
+                    style="padding:8px 12px; border:1px solid #dbe9ee; border-radius:5px; cursor:pointer;">
                     <option value="10" ${pageSize === 10 ? 'selected' : ''}>10 per page</option>
                     <option value="20" ${pageSize === 20 ? 'selected' : ''}>20 per page</option>
                     <option value="50" ${pageSize === 50 ? 'selected' : ''}>50 per page</option>
@@ -5129,9 +5129,9 @@ async function loadPerformance(page = 1) {
         
     } catch (error) {
         console.error('Error loading sessions:', error);
-        performanceDiv.innerHTML = `<div style="padding:40px; text-align:center; color:#ff6b6b;">
+        performanceDiv.innerHTML = `<div style="padding:40px; text-align:center; color:#ffcdb2;">
              Error loading sessions: ${error.message}<br>
-            <button onclick="loadPerformance()" style="margin-top:15px; padding:8px 20px; background:#007bff; color:white; border:none; border-radius:5px; cursor:pointer;"> Retry</button>
+            <button onclick="loadPerformance()" style="margin-top:15px; padding:8px 20px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:5px; cursor:pointer;"> Retry</button>
         </div>`;
     }
 }
@@ -5400,15 +5400,15 @@ function exportExcel() {
     `;
     
     modalContent.innerHTML = `
-        <h2 style="margin: 0 0 20px 0; color: #333; font-size: 24px;"> Export Sessions</h2>
-        <p style="color: #666; margin-bottom: 25px;">Select a date range or skip to export all sessions</p>
+        <h2 style="margin: 0 0 20px 0; color: #2f3e46; font-size: 24px;"> Export Sessions</h2>
+        <p style="color: #4b5a63; margin-bottom: 25px;">Select a date range or skip to export all sessions</p>
         
         <div style="margin-bottom: 20px;">
-            <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600;">Start Date:</label>
+            <label style="display: block; margin-bottom: 8px; color: #4b5a63; font-weight: 600;">Start Date:</label>
             <input type="date" id="exportStartDate" style="
                 width: 100%;
                 padding: 10px;
-                border: 2px solid #ddd;
+                border: 2px solid #dbe9ee;
                 border-radius: 6px;
                 font-size: 16px;
                 box-sizing: border-box;
@@ -5416,11 +5416,11 @@ function exportExcel() {
         </div>
         
         <div style="margin-bottom: 25px;">
-            <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 600;">End Date:</label>
+            <label style="display: block; margin-bottom: 8px; color: #4b5a63; font-weight: 600;">End Date:</label>
             <input type="date" id="exportEndDate" style="
                 width: 100%;
                 padding: 10px;
-                border: 2px solid #ddd;
+                border: 2px solid #dbe9ee;
                 border-radius: 6px;
                 font-size: 16px;
                 box-sizing: border-box;
@@ -5430,7 +5430,7 @@ function exportExcel() {
         <div style="display: flex; gap: 12px; justify-content: flex-end;">
             <button id="exportCancelBtn" style="
                 padding: 12px 24px;
-                background: #f44336;
+                background: #ffcdb2;
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -5441,7 +5441,7 @@ function exportExcel() {
             
             <button id="exportSkipBtn" style="
                 padding: 12px 24px;
-                background: #2196F3;
+                background: #dbe9ee;
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -5452,7 +5452,7 @@ function exportExcel() {
             
             <button id="exportConfirmBtn" style="
                 padding: 12px 24px;
-                background: #4CAF50;
+                background: #b2ff9e;
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -5615,7 +5615,7 @@ function loadPersonalities() {
     let html = '';
     
     if (all.length === 0) {
-        html = '<div style="padding:20px; text-align:center; color:#999;">No personalities found. Please refresh the page.</div>';
+        html = '<div style="padding:20px; text-align:center; color:#5b6870;">No personalities found. Please refresh the page.</div>';
     } else {
         all.forEach(id => {
             const p = personalities[id];
@@ -5624,7 +5624,7 @@ function loadPersonalities() {
                 html += `<div class="toggle-box">
                     <div>
                         <div style="font-weight:600;">${p.name}</div>
-                        <div style="font-size:12px; color:#666; margin-top:4px;">${p.stone_english}  ${p.difficulty}  ${p.budget}</div>
+                        <div style="font-size:12px; color:#4b5a63; margin-top:4px;">${p.stone_english}  ${p.difficulty}  ${p.budget}</div>
                     </div>
                     <div class="toggle-switch ${enabled ? 'on' : ''}" onclick="togglePersonality('${id}')"></div>
                 </div>`;
@@ -5709,7 +5709,7 @@ function saveCustom() {
         budget: budget,
         system_prompt: prompt,
         voice: 'alloy',
-        color: '#FF6B6B',
+        color: '#ffcdb2',
         difficulty: 'Custom',
         description: `Custom personality - ${stone}`,
         emoji: ''
@@ -5745,7 +5745,7 @@ async function loadUsers() {
     
     const canManageUsers = session.role === 'developer' || session.role === 'admin';
     if (!canManageUsers) {
-        document.getElementById('usersList').innerHTML = '<p style="color:#e74c3c;"> Access Denied - Admin or Developer role required</p>';
+        document.getElementById('usersList').innerHTML = '<p style="color:#ffcdb2;"> Access Denied - Admin or Developer role required</p>';
         return;
     }
     
@@ -5754,7 +5754,7 @@ async function loadUsers() {
         const result = await response.json();
         
         if (!result.success) {
-            document.getElementById('usersList').innerHTML = `<p style="color:#e74c3c;"> ${result.error}</p>`;
+            document.getElementById('usersList').innerHTML = `<p style="color:#ffcdb2;"> ${result.error}</p>`;
             return;
         }
         
@@ -5766,24 +5766,24 @@ async function loadUsers() {
         let html = '';
         
         if (filteredUsers.length === 0) {
-            html = '<p style="color:#999;">No users found</p>';
+            html = '<p style="color:#5b6870;">No users found</p>';
         } else {
             filteredUsers.forEach(user => {
-                const roleColor = user.role === 'admin' ? '#3498db' : '#95a5a6';
+                const roleColor = user.role === 'admin' ? '#dbe9ee' : '#dbe9ee';
                 html += `
-                    <div style="background:#f9f9f9; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="background:#e0fbfc; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
                         <div>
                             <div style="font-weight:600; font-size:16px; margin-bottom:5px;">
                                  ${user.username}
-                                <span style="background:${roleColor}; color:white; padding:2px 8px; border-radius:4px; font-size:12px; margin-left:10px;">${user.role}</span>
+                                <span style="background:${roleColor}; color:#2f3e46; padding:2px 8px; border-radius:4px; font-size:12px; margin-left:10px;">${user.role}</span>
                             </div>
-                            <div style="color:#666; font-size:13px;">
+                            <div style="color:#4b5a63; font-size:13px;">
                                 Created: ${user.created_at ? new Date(user.created_at).toLocaleString() : 'Unknown'} by ${user.created_by || 'Unknown'}
                             </div>
                         </div>
                         <div style="display:flex; gap:10px;">
-                            <button onclick="changeUserPassword('${user.username}')" style="padding:8px 16px; background:#f39c12; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;"> Change Password</button>
-                            <button onclick="deleteUser('${user.username}')" style="padding:8px 16px; background:#e74c3c; color:white; border:none; border-radius:5px; cursor:pointer; font-size:13px;"> Delete</button>
+                            <button onclick="changeUserPassword('${user.username}')" style="padding:8px 16px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:5px; cursor:pointer; font-size:13px;"> Change Password</button>
+                            <button onclick="deleteUser('${user.username}')" style="padding:8px 16px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:5px; cursor:pointer; font-size:13px;"> Delete</button>
                         </div>
                     </div>
                 `;
@@ -5792,7 +5792,7 @@ async function loadUsers() {
         
         document.getElementById('usersList').innerHTML = html;
     } catch (error) {
-        document.getElementById('usersList').innerHTML = `<p style="color:#e74c3c;"> Error loading users: ${error.message}</p>`;
+        document.getElementById('usersList').innerHTML = `<p style="color:#ffcdb2;"> Error loading users: ${error.message}</p>`;
     }
 }
 
@@ -6106,8 +6106,8 @@ function renderScoreTrendChart(sessions) {
     const scores = completedSessions.map(s => s.score);
     
     const isDark = document.body.classList.contains('dark-mode');
-    const textColor = isDark ? '#e0e0e0' : '#666';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const textColor = isDark ? '#2f3e46' : '#4b5a63';
+    const gridColor = isDark ? 'rgba(75, 90, 99, 0.2)' : 'rgba(0, 0, 0, 0.1)';
     
     if (scoreTrendChart) scoreTrendChart.destroy();
     
@@ -6118,8 +6118,8 @@ function renderScoreTrendChart(sessions) {
             datasets: [{
                 label: 'Score',
                 data: scores,
-                borderColor: '#007bff',
-                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderColor: '#ffcdb2',
+                backgroundColor: 'rgba(219, 233, 238, 0.35)',
                 tension: 0.4,
                 fill: true
             }]
@@ -6167,8 +6167,8 @@ function renderPersonalityChart(sessions) {
     const avgScores = labels.map(p => personalityScores[p].total / personalityScores[p].count);
     
     const isDark = document.body.classList.contains('dark-mode');
-    const textColor = isDark ? '#e0e0e0' : '#666';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const textColor = isDark ? '#2f3e46' : '#4b5a63';
+    const gridColor = isDark ? 'rgba(75, 90, 99, 0.2)' : 'rgba(0, 0, 0, 0.1)';
     
     if (personalityChart) personalityChart.destroy();
     
@@ -6179,8 +6179,8 @@ function renderPersonalityChart(sessions) {
             datasets: [{
                 label: 'Average Score',
                 data: avgScores,
-                backgroundColor: 'rgba(76, 175, 80, 0.7)',
-                borderColor: '#4CAF50',
+                backgroundColor: 'rgba(178, 255, 158, 0.7)',
+                borderColor: '#b2ff9e',
                 borderWidth: 2
             }]
         },
@@ -6226,8 +6226,8 @@ function renderGemstoneChart(sessions) {
     const avgScores = labels.map(g => gemstoneScores[g].total / gemstoneScores[g].count);
     
     const isDark = document.body.classList.contains('dark-mode');
-    const textColor = isDark ? '#e0e0e0' : '#666';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const textColor = isDark ? '#2f3e46' : '#4b5a63';
+    const gridColor = isDark ? 'rgba(75, 90, 99, 0.2)' : 'rgba(0, 0, 0, 0.1)';
     
     if (gemstoneChart) gemstoneChart.destroy();
     
@@ -6238,8 +6238,8 @@ function renderGemstoneChart(sessions) {
             datasets: [{
                 label: 'Average Score',
                 data: avgScores,
-                backgroundColor: 'rgba(255, 152, 0, 0.7)',
-                borderColor: '#FF9800',
+                backgroundColor: 'rgba(255, 205, 178, 0.7)',
+                borderColor: '#ffcdb2',
                 borderWidth: 2
             }]
         },
@@ -6282,7 +6282,7 @@ function renderGradeDistChart(sessions) {
     const counts = Object.values(gradeCounts);
     
     const isDark = document.body.classList.contains('dark-mode');
-    const textColor = isDark ? '#e0e0e0' : '#666';
+    const textColor = isDark ? '#2f3e46' : '#4b5a63';
     
     if (gradeDistChart) gradeDistChart.destroy();
     
@@ -6293,9 +6293,9 @@ function renderGradeDistChart(sessions) {
             datasets: [{
                 data: counts,
                 backgroundColor: [
-                    '#4CAF50', '#8BC34A', '#CDDC39',
-                    '#FFEB3B', '#FFC107', '#FF9800',
-                    '#FF5722', '#F44336', '#E91E63'
+                    '#b2ff9e', '#dbe9ee', '#e0fbfc',
+                    '#ffcdb2', '#b2ff9e', '#dbe9ee',
+                    '#e0fbfc', '#ffcdb2', '#b2ff9e'
                 ]
             }]
         },
@@ -6448,7 +6448,7 @@ function displayFilteredSessions(sessions) {
     }
     
     if (sessions.length === 0) {
-        html += '<div style="padding:40px; text-align:center; color:#999;">No sessions found matching your search.</div>';
+        html += '<div style="padding:40px; text-align:center; color:#5b6870;">No sessions found matching your search.</div>';
     } else {
         sessions.forEach(s => {
             const date = s.created_at ? new Date(s.created_at).toLocaleDateString() : 'N/A';
@@ -6458,17 +6458,17 @@ function displayFilteredSessions(sessions) {
             const status = s.status || 'unknown';
             
             const gradeColor = 
-                grade === 'A' || grade === 'A-' ? '#4CAF50' :
-                grade === 'B+' || grade === 'B' || grade === 'B-' ? '#8BC34A' :
-                grade === 'C+' || grade === 'C' || grade === 'C-' ? '#FF9800' :
-                grade === 'D+' || grade === 'D' || grade === 'D-' ? '#FF5722' : '#999';
+                grade === 'A' || grade === 'A-' ? '#b2ff9e' :
+                grade === 'B+' || grade === 'B' || grade === 'B-' ? '#dbe9ee' :
+                grade === 'C+' || grade === 'C' || grade === 'C-' ? '#e0fbfc' :
+                grade === 'D+' || grade === 'D' || grade === 'D-' ? '#ffcdb2' : '#5b6870';
             
             const checkbox = isAdmin ? 
                 `<input type="checkbox" class="session-checkbox" data-session-id="${s.session_id}" onchange="updateDeleteButton()" style="cursor:pointer; width:18px; height:18px;">` : '';
             
             const pdfBtn = status === 'completed' ? 
-                `<button onclick="downloadReport('${s.session_id}')" style="padding:6px 14px; background:#007bff; color:white; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='#0056b3'" onmouseout="this.style.background='#007bff'"> Download</button>` :
-                `<span style="color:#999; font-size:12px;"></span>`;
+                `<button onclick="downloadReport('${s.session_id}')" style="padding:6px 14px; background:#ffcdb2; color:#2f3e46; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='#dbe9ee'" onmouseout="this.style.background='#ffcdb2'"> Download</button>` :
+                `<span style="color:#5b6870; font-size:12px;"></span>`;
             
             if (isAdmin) {
                 html += `<div class="performance-row">
@@ -6557,7 +6557,7 @@ function displayComparison(sessions) {
             `).join('')}
         </div>
         
-        <div style="margin-top:30px; padding-top:20px; border-top:2px solid #ddd;">
+        <div style="margin-top:30px; padding-top:20px; border-top:2px solid #dbe9ee;">
             <h3>Comparison Summary</h3>
             <p><strong>Score Difference:</strong> ${Math.abs(sessions[0].score - sessions[1].score)} points</p>
             <p><strong>Better Performance:</strong> ${sessions[0].score > sessions[1].score ? sessions[0].trainee_name : sessions[1].trainee_name}</p>
@@ -6716,7 +6716,7 @@ window.addEventListener('load', function() {
         if (chartsGrid && chartsGrid.children.length > 1) {
             // Add scroll indicator
             const indicator = document.createElement('div');
-            indicator.style.cssText = 'text-align:center; margin:10px 0; color:#666; font-size:12px;';
+            indicator.style.cssText = 'text-align:center; margin:10px 0; color:#4b5a63; font-size:12px;';
             indicator.innerHTML = ' Swipe to see more charts ';
             chartsGrid.parentNode.insertBefore(indicator, chartsGrid.nextSibling);
             
