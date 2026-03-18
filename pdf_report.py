@@ -10,7 +10,7 @@ from pathlib import Path
 from fpdf import FPDF
 from flask import Blueprint, jsonify, request, send_file
 
-from config import REPORTS_DIR
+from config import ADMIN_HASH, REPORTS_DIR
 from personalities import PERSONALITIES
 from session_store import load_session, sessions
 
@@ -722,16 +722,19 @@ def get_report(session_id: str):
     trainee_name: str = session.get("trainee_name", "Unknown")
     session_device_id: str = session.get("device_id", "unknown_device")
 
-    verify_device_id = request.args.get("device_id", "").strip()
-    if verify_device_id and verify_device_id != session_device_id:
-        return jsonify(
-            {
-                "error": (
-                    "Access denied. You can only download reports from sessions "
-                    "completed on this device."
-                )
-            }
-        ), 403
+    admin_hash_param = request.args.get("admin_hash", "").strip()
+    is_admin = bool(admin_hash_param) and admin_hash_param == ADMIN_HASH
+    if not is_admin:
+        verify_device_id = request.args.get("device_id", "").strip()
+        if verify_device_id and verify_device_id != session_device_id:
+            return jsonify(
+                {
+                    "error": (
+                        "Access denied. You can only download reports from sessions "
+                        "completed on this device."
+                    )
+                }
+            ), 403
 
     trainee_name_safe = trainee_name.replace(" ", "_")
     report_path = REPORTS_DIR / f"{session_id}.pdf"

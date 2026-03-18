@@ -1364,16 +1364,28 @@
                 border-bottom: none;
             }
             
-            /* Add labels before each value on mobile */
-            .performance-row:not(.performance-header) > div:nth-child(1)::before { content: "Select: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(2)::before { content: "Date: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(3)::before { content: "Trainee: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(4)::before { content: "Personality: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(5)::before { content: "Stone: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(6)::before { content: "Duration: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(7)::before { content: "Score: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(8)::before { content: "Grade: "; font-weight: 600; }
-            .performance-row:not(.performance-header) > div:nth-child(9)::before { content: "PDF: "; font-weight: 600; }
+            /* Add labels before each value on mobile (admin: 10 cols, non-admin: 9 cols) */
+            /* Admin row: Select | Date | Trainee | Call | Personality | Stone | Duration | Score | Grade | Reports */
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(1)::before { content: "Select: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(2)::before { content: "Date: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(3)::before { content: "Trainee: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(4)::before { content: "Call: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(5)::before { content: "Personality: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(6)::before { content: "Stone: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(7)::before { content: "Duration: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(8)::before { content: "Score: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(9)::before { content: "Grade: "; font-weight: 600; }
+            .admin-content .performance-row:not(.performance-header) > div:nth-child(10)::before { content: "Reports: "; font-weight: 600; }
+            /* Non-admin row: Date | Trainee | Call | Personality | Stone | Duration | Score | Grade | Reports */
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(1)::before { content: "Date: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(2)::before { content: "Trainee: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(3)::before { content: "Call: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(4)::before { content: "Personality: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(5)::before { content: "Stone: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(6)::before { content: "Duration: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(7)::before { content: "Score: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(8)::before { content: "Grade: "; font-weight: 600; }
+            .performance-row:not(.performance-header):not(.admin-content *) > div:nth-child(9)::before { content: "Reports: "; font-weight: 600; }
             
             /* Skeleton loading mobile */
             .skeleton-row {
@@ -2921,16 +2933,16 @@ IF YOU FIND YOURSELF ASKING "HOW CAN I HELP YOU?" - YOU ARE WRONG. YOU ARE THE C
 }
 .performance-row {
     display:grid;
-    grid-template-columns:100px 140px 120px 120px 90px 70px 70px 120px;
+    grid-template-columns: 100px 140px 55px 120px 90px 70px 60px 60px 130px;
     padding:12px;
     border-bottom:1px solid #eee;
     align-items:center;
     font-size:14px;
 }
 
-/* Admin view with checkbox column (9 columns total) */
+/* Admin view with checkbox column (10 columns total) */
 body .admin-content .performance-row {
-    grid-template-columns: 50px 100px 140px 120px 120px 90px 70px 70px 120px;
+    grid-template-columns: 40px 95px 130px 55px 110px 80px 65px 55px 55px 130px;
 }
 .performance-row:hover {
     background:#f9f9f9;
@@ -3592,7 +3604,12 @@ async function loadPerformance(page = 1) {
 
 // Download report PDF
 function downloadReport(sessionId) {
-    window.open(`/api/report/${sessionId}`, '_blank');
+    const adminHash = getAdminHash();
+    // Admin bypasses device check via admin_hash; regular users send device_id
+    const param = adminHash
+        ? `admin_hash=${encodeURIComponent(adminHash)}`
+        : `device_id=${encodeURIComponent(DEVICE_ID)}`;
+    window.open(`/api/report/${sessionId}?${param}`, '_blank');
 }
 
 // Delete session (Admin only)
