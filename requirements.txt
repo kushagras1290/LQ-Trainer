@@ -1,6 +1,0 @@
-flask
-python-dotenv
-openai
-fpdf2
-requests
-gunicorn
